@@ -32,6 +32,12 @@ echo "-------TMPFILE end."
 
 RETRY_CASES=$(cat "${TMPFILE}" | grep -E '^FAIL\s+k8s.io/kubernetes' | awk '{print $2}' || echo "")
 
+if [[ -z "${RETRY_CASES}" ]]; then
+    echo "!!! Test failed without FAIL cases; treating as a build or setup error"
+    cat "${TMPFILE}"
+    exit 1
+fi
+
 TAG=$(helper::workdir::version)
 
 FAILURES_TOLERATED=$(helper::config::get_test_integration_failures_tolerated ${TAG})

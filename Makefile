@@ -97,6 +97,7 @@ select-releases:
 test-select-releases:
 	./hack/select_releases_test.sh
 	./hack/verify_patch_test.sh
+	./hack/fix_docker_rsync_ip_test.sh
 	./hack/gen_verify_workflows.sh
 
 .PHONY: push-image
