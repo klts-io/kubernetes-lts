@@ -237,6 +237,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -248,6 +249,7 @@ releases:
       - bump-go-1-25-9.1.32
       - fix-allocsperrun-parallel
       - CVE-2025-1767
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -261,6 +263,7 @@ releases:
       - fix-go1.25-compat.1.31
       - CVE-2025-13281
       - CVE-2025-1767
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -276,6 +279,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -291,6 +295,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -306,6 +311,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -321,6 +327,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -338,6 +345,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -354,6 +362,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -369,6 +378,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -384,6 +394,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -399,6 +410,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -413,6 +425,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -430,6 +443,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -449,6 +463,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275.1.18
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -467,6 +482,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275.1.18
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/volume/csi
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -486,6 +502,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2025-5187
+      - CVE-2026-124275.1.18
     test_failures_tolerated:
       # - k8s.io/kubernetes/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions # Fix by fix-test.1.16
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -577,6 +594,14 @@ releases:
 
 patches:
   # CVSS Score >= 8.0
+
+  # CVSS Score 8.0, <= k8s1.35.11 (code since k8s1.11), https://github.com/kubernetes/kubernetes/issues/144789
+  - name: CVE-2026-124275
+    patch:
+      - https://github.com/kubernetes/kubernetes/pull/144798.patch
+  - name: CVE-2026-124275.1.18
+    patch:
+      - patches/CVE-2026-124275.1.18.patch # Backport for <=1.18, FindResults still tracks range scope in j.cur/j.stack
 
   # CVSS Score 8.1, <= k8s1.28.11, https://www.cvedetails.com/cve/CVE-2024-10220/
   - name: CVE-2024-10220
