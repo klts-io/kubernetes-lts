@@ -242,6 +242,8 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
       - bump-go-1-25-9.1.28
+      - fix-allocsperrun-parallel
+      - fix-kubeadm-preflight-host-url-construction
       - fix-go1.25-compat.1.28
       - CVE-2024-9042
       - CVE-2025-0426
@@ -360,6 +362,8 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
       - bump-go-1-25-9.1.27
+      - fix-allocsperrun-parallel
+      - fix-kubeadm-preflight-host-url-construction
       - fix-go1.25-compat.1.27
       - CVE-2024-10220
       - CVE-2024-9042
@@ -382,6 +386,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
       - bump-go-1-25-9.1.26
+      - fix-kubeadm-preflight-host-url-construction
       - fix-go1.25-compat.1.26
       - CVE-2024-10220
       - CVE-2025-0426
@@ -405,6 +410,7 @@ releases:
       - fix-etcd-put-key.1.24
       - codegens-to-scripts.1.25
       - bump-go-1-25-9.1.25
+      - fix-kubeadm-preflight-host-url-construction
       - fix-go1.25-compat.1.25
       - CVE-2024-10220
       - CVE-2025-0426
@@ -428,6 +434,7 @@ releases:
       - fix-etcd-put-key.1.24
       - codegens-to-scripts.1.24
       - bump-go-1-25-9.1.24
+      - fix-kubeadm-preflight-host-url-construction
       - fix-go1.25-compat.1.24
       - CVE-2024-10220
       - CVE-2025-13281
@@ -449,6 +456,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.23
       - bump-go-1-25-9.1.23
+      - fix-kubeadm-preflight-host-url-construction
       - fix-go1.25-compat.1.23
       - CVE-2024-10220
       - CVE-2025-13281
@@ -470,6 +478,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.23
       - bump-go-1-25-9.1.22
+      - fix-kubeadm-preflight-host-url-construction
       - fix-go1.25-compat.1.22
       - CVE-2024-10220
       - CVE-2025-13281
@@ -491,6 +500,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.23
       - bump-go-1-25-9.1.21
+      - fix-kubeadm-preflight-host-url-construction
       - fix-go1.25-compat.1.21
       - CVE-2024-10220
       - CVE-2025-13281

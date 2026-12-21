@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 01:10:33 -0700
-Subject: [PATCH] go1.25: fix printf-style vet failures
+Subject: [PATCH 1/3] go1.25: fix printf-style vet failures
 
 Unit tests run in GOPATH mode, so files are vetted at the toolchain
 language version and go1.24+ reports non-constant format strings in
@@ -1647,3 +1647,245 @@ index 7c9c0407053..8662a552b0c 100644
  	}
  	return &summary, nil
  }
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 02:17:55 -0700
+Subject: [PATCH 2/3] go1.25: fix unit tests
+
+- vendor/golang.org/x/tools: since go1.21 types.SizesFor no longer
+  returns a *types.StdSizes; convert it instead of dropping it, which
+  made test/typecheck panic.
+- apiserver webhook: accept the go1.21 "unknown certificate authority"
+  alert (upstream f4acd5bbf5a).
+- upstream test fixes: d8db9640fab (kubeadm workflow function pointers),
+  510287d3444 (git_repo loop variables), bc8ed497fd4 (azure retry jitter
+  with a random seed).
+- pkg/kubelet/nodeshutdown: TestRestart restored systemDbus while the
+  manager could still reconnect and read it, which the race detector
+  reports with go1.25; wait for the last reconnect first.
+---
+ .../app/cmd/phases/workflow/runner_test.go     |  6 ------
+ .../nodeshutdown_manager_linux_test.go         |  8 ++++++++
+ pkg/volume/git_repo/git_repo_test.go           | 18 ++++++++++++++++--
+ .../apiserver/pkg/util/webhook/webhook_test.go |  2 +-
+ .../azure/retry/azure_retry_test.go            | 14 +++++++++-----
+ .../golang.org/x/tools/go/packages/golist.go   | 14 ++++++++++++--
+ 6 files changed, 46 insertions(+), 16 deletions(-)
+
+diff --git a/cmd/kubeadm/app/cmd/phases/workflow/runner_test.go b/cmd/kubeadm/app/cmd/phases/workflow/runner_test.go
+index ef546fdd367..0a5594a579c 100644
+--- a/cmd/kubeadm/app/cmd/phases/workflow/runner_test.go
++++ b/cmd/kubeadm/app/cmd/phases/workflow/runner_test.go
+@@ -401,14 +401,8 @@ func TestBindToCommandArgRequirements(t *testing.T) {
+ 					continue
+ 				}
+ 
+-				// Ensure it is the expected function
+-				if reflect.ValueOf(cCmd.Args).Pointer() != reflect.ValueOf(args.args).Pointer() {
+-					t.Error("The function poiners where not equal.")
+-				}
+-
+ 				// Test passing argument set
+ 				err := cCmd.Args(cCmd, args.pass)
+-
+ 				if err != nil {
+ 					t.Errorf("command %s should validate the args: %v\n %v", cCmd.Name(), args.pass, err)
+ 				}
+diff --git a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
+index 028364c2367..7acd259a7d3 100644
+--- a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
++++ b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
+@@ -414,6 +414,14 @@ func TestRestart(t *testing.T) {
+ 		close(shutdownChan)
+ 		shutdownChanMut.Unlock()
+ 	}
++
++	// Wait for the manager to reconnect once more, so it no longer reads
++	// systemDbus when the deferred function restores it.
++	select {
++	case <-time.After(dbusReconnectPeriod * 5):
++		t.Fatal("wait dbus connect timeout")
++	case <-connChan:
++	}
+ }
+ 
+ func Test_migrateConfig(t *testing.T) {
+diff --git a/pkg/volume/git_repo/git_repo_test.go b/pkg/volume/git_repo/git_repo_test.go
+index 3b855239dc3..22d04367ec8 100644
+--- a/pkg/volume/git_repo/git_repo_test.go
++++ b/pkg/volume/git_repo/git_repo_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"fmt"
+ 	"io/ioutil"
+ 	"os"
++	"path"
+ 	"path/filepath"
+ 	"reflect"
+ 	"strings"
+@@ -390,10 +391,20 @@ func doTestSetUp(scenario struct {
+ 	var fakeOutputs []fakeexec.FakeAction
+ 	var fcmd fakeexec.FakeCmd
+ 	for _, expected := range expecteds {
++		expected := expected
+ 		if expected.cmd[1] == "clone" {
++			// Calculate the subdirectory clone would create (if any)
++			// git clone -- https://github.com/kubernetes/kubernetes.git target_dir --> target_dir
++			// git clone -- https://github.com/kubernetes/kubernetes.git            --> kubernetes
++			// git clone -- https://github.com/kubernetes/kubernetes.git .          --> .
++			// git clone -- https://github.com/kubernetes/kubernetes.git ./.        --> .
++			cloneSubdir := path.Base(expected.cmd[len(expected.cmd)-1])
++			if cloneSubdir == "kubernetes.git" {
++				cloneSubdir = "kubernetes"
++			}
+ 			fakeOutputs = append(fakeOutputs, func() ([]byte, []byte, error) {
+ 				// git clone, it creates new dir/files
+-				os.MkdirAll(filepath.Join(fcmd.Dirs[0], expected.dir), 0750)
++				os.MkdirAll(filepath.Join(fcmd.Dirs[0], expected.dir, cloneSubdir), 0750)
+ 				return []byte{}, nil, nil
+ 			})
+ 		} else {
+@@ -422,7 +433,10 @@ func doTestSetUp(scenario struct {
+ 	g := mounter.(*gitRepoVolumeMounter)
+ 	g.exec = &fake
+ 
+-	g.SetUp(volume.MounterArgs{})
++	err := g.SetUp(volume.MounterArgs{})
++	if err != nil {
++		allErrs = append(allErrs, err)
++	}
+ 
+ 	if fake.CommandCalls != len(expecteds) {
+ 		allErrs = append(allErrs,
+diff --git a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+index 475c7e3cfdb..df11f6a86e3 100644
+--- a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+@@ -47,7 +47,7 @@ import (
+ )
+ 
+ const (
+-	errBadCertificate    = "Get .*: remote error: tls: bad certificate"
++	errBadCertificate    = "Get .*: remote error: tls: (bad certificate|unknown certificate authority)"
+ 	errNoConfiguration   = "invalid configuration: no configuration has been provided"
+ 	errMissingCertPath   = "invalid configuration: unable to read %s %s for %s due to open %s: .*"
+ 	errSignedByUnknownCA = "Get .*: x509: certificate signed by unknown authority"
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/retry/azure_retry_test.go b/staging/src/k8s.io/legacy-cloud-providers/azure/retry/azure_retry_test.go
+index 9cf08cab045..0fab8734117 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/retry/azure_retry_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/retry/azure_retry_test.go
+@@ -80,13 +80,17 @@ func TestJitterWithNegativeMaxFactor(t *testing.T) {
+ 	// jitter := duration + time.Duration(rand.Float64()*maxFactor*float64(duration))
+ 	// If maxFactor is 0.0 or less than 0.0, a suggested default value will be chosen.
+ 	// rand.Float64() returns, as a float64, a pseudo-random number in [0.0,1.0).
+-	duration := time.Duration(time.Second)
++	duration := time.Second
+ 	maxFactor := -3.0
+ 	res := jitter(duration, maxFactor)
+-	defaultMaxFactor := 1.0
+-	expected := jitter(duration, defaultMaxFactor)
+-	assert.Equal(t, expected-res >= time.Duration(0.0*float64(duration)), true)
+-	assert.Equal(t, expected-res < time.Duration(1.0*float64(duration)), true)
++	// jitter with negative maxFactor should not be negative
++	assert.Equal(t, res >= duration, true)
++	assert.Equal(t, res <= 2*duration, true)
++
++	maxFactor = 2.0
++	res = jitter(duration, maxFactor)
++	assert.Equal(t, res >= duration, true)
++	assert.Equal(t, res <= 3*duration, true)
+ }
+ 
+ func TestDoExponentialBackoffRetry(t *testing.T) {
+diff --git a/vendor/golang.org/x/tools/go/packages/golist.go b/vendor/golang.org/x/tools/go/packages/golist.go
+index de881562de1..0b7b1b1f6f6 100644
+--- a/vendor/golang.org/x/tools/go/packages/golist.go
++++ b/vendor/golang.org/x/tools/go/packages/golist.go
+@@ -154,8 +154,18 @@ func goListDriver(cfg *Config, patterns ...string) (*driverResponse, error) {
+ 		go func() {
+ 			var sizes types.Sizes
+ 			sizes, sizeserr = packagesdriver.GetSizesGolist(ctx, state.cfgInvocation(), cfg.gocmdRunner)
+-			// types.SizesFor always returns nil or a *types.StdSizes.
+-			response.dr.Sizes, _ = sizes.(*types.StdSizes)
++			// Since go1.21, types.SizesFor may return a value that is not a
++			// *types.StdSizes, so convert it instead of dropping it.
++			switch s := sizes.(type) {
++			case nil:
++			case *types.StdSizes:
++				response.dr.Sizes = s
++			default:
++				response.dr.Sizes = &types.StdSizes{
++					WordSize: s.Sizeof(types.Typ[types.Uintptr]),
++					MaxAlign: s.Alignof(types.Typ[types.Float64]),
++				}
++			}
+ 			sizeswg.Done()
+ 		}()
+ 	}
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 02:24:35 -0700
+Subject: [PATCH 3/3] go1.25: fix vSphere thumbprint verification
+
+Since go1.20, crypto/tls wraps certificate verification failures in a
+*tls.CertificateVerificationError. The vendored govmomi v0.20.3 checks
+the error type directly, so it never falls back to thumbprint
+verification and connections to vCenter with a configured thumbprint
+fail. Unwrap the error with errors.As instead.
+
+Also pick upstream 178f4898636 ("vclib: Modify
+x509.UnknownAuthorityError unwrap check") for the matching unit test.
+---
+ .../vsphere/vclib/connection_test.go                   | 10 ++++------
+ vendor/github.com/vmware/govmomi/vim25/soap/client.go  |  9 +++++----
+ 2 files changed, 9 insertions(+), 10 deletions(-)
+
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
+index 70301ebbbc5..5663afa4a2e 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"crypto/sha1"
+ 	"crypto/tls"
+ 	"crypto/x509"
++	"errors"
+ 	"fmt"
+ 	"io/ioutil"
+ 	"net/http"
+@@ -187,12 +188,9 @@ func verifyWrappedX509UnkownAuthorityErr(t *testing.T, err error) {
+ 	if !ok {
+ 		t.Fatalf("Expected to receive an url.Error, got '%s' (%#v)", err.Error(), err)
+ 	}
+-	x509Err, ok := urlErr.Err.(x509.UnknownAuthorityError)
+-	if !ok {
+-		t.Fatalf("Expected to receive a wrapped x509.UnknownAuthorityError, got: '%s' (%#v)", urlErr.Error(), urlErr)
+-	}
+-	if msg := x509Err.Error(); msg != "x509: certificate signed by unknown authority" {
+-		t.Fatalf("Expected 'signed by unknown authority' error, got: '%s'", msg)
++	var x509err x509.UnknownAuthorityError
++	if !errors.As(urlErr.Err, &x509err) {
++		t.Fatalf("Expected to receive a wrapped x509.UnknownAuthorityError, got: '%s' (%#v)", urlErr.Err.Error(), urlErr.Err)
+ 	}
+ }
+ 
+diff --git a/vendor/github.com/vmware/govmomi/vim25/soap/client.go b/vendor/github.com/vmware/govmomi/vim25/soap/client.go
+index 90b9fbe16f6..c73cec5b172 100644
+--- a/vendor/github.com/vmware/govmomi/vim25/soap/client.go
++++ b/vendor/github.com/vmware/govmomi/vim25/soap/client.go
+@@ -323,10 +323,11 @@ func (c *Client) dialTLS(network string, addr string) (net.Conn, error) {
+ 		return conn, nil
+ 	}
+ 
+-	switch err.(type) {
+-	case x509.UnknownAuthorityError:
+-	case x509.HostnameError:
+-	default:
++	// Since go1.20, crypto/tls wraps verification errors in a
++	// *tls.CertificateVerificationError, so unwrap them before checking.
++	var unknownAuthorityErr x509.UnknownAuthorityError
++	var hostnameErr x509.HostnameError
++	if !errors.As(err, &unknownAuthorityErr) && !errors.As(err, &hostnameErr) {
+ 		return nil, err
+ 	}
+ 
