@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: codex <codex@local>
-Date: Wed, 15 Apr 2026 17:29:29 +0800
-Subject: [PATCH] build: bump Go to 1.25.9 for release-1.28
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 00:00:00 +0000
+Subject: [PATCH] build: bump Go to 1.27.4 for release-1.27
 
 ---
  .go-version                     | 2 +-
@@ -13,85 +13,87 @@ Subject: [PATCH] build: bump Go to 1.25.9 for release-1.28
  6 files changed, 8 insertions(+), 8 deletions(-)
 
 diff --git a/.go-version b/.go-version
-index 0793194ffc1..9b9ebced0e9 100644
+index 054c858fbf3..d8bc5963a6d 100644
 --- a/.go-version
 +++ b/.go-version
 @@ -1 +1 @@
--1.22.8
+-1.22.5
 \ No newline at end of file
-+1.25.9
++1.27.4
 \ No newline at end of file
 diff --git a/build/build-image/cross/VERSION b/build/build-image/cross/VERSION
-index 6a30a4d5d3f..306a07c99c8 100644
+index 48c90f22660..b3673342344 100644
 --- a/build/build-image/cross/VERSION
 +++ b/build/build-image/cross/VERSION
 @@ -1 +1 @@
--v1.28.0-go1.22.8-bullseye.0
-+v1.33.0-go1.25.9-bullseye.0
+-v1.27.0-go1.22.5-bullseye.0
++v1.38.0-go1.27.4-bullseye.0
 diff --git a/build/common.sh b/build/common.sh
-index 8328a460873..04805c891a2 100755
+index 83878cb7cfc..ab6cad83ee0 100755
 --- a/build/common.sh
 +++ b/build/common.sh
-@@ -97,7 +97,7 @@ readonly KUBE_CONTAINER_RSYNC_PORT=8730
+@@ -96,7 +96,7 @@ readonly KUBE_CONTAINER_RSYNC_PORT=8730
  
  # These are the default versions (image tags) for their respective base images.
- readonly __default_distroless_iptables_version=v0.5.9
--readonly __default_go_runner_version=v2.3.1-go1.22.8-bookworm.0
-+readonly __default_go_runner_version=v2.4.0-go1.25.9-bookworm.0
- readonly __default_setcap_version=bookworm-v1.0.3
+ readonly __default_distroless_iptables_version=v0.5.6
+-readonly __default_go_runner_version=v2.3.1-go1.22.5-bookworm.0
++readonly __default_go_runner_version=v2.4.0-go1.27.4-bookworm.0
+ readonly __default_setcap_version=bullseye-v1.4.2
  
  # These are the base images for the Docker-wrapped binaries.
 diff --git a/build/dependencies.yaml b/build/dependencies.yaml
-index 4da1f08e188..d6c68d78425 100644
+index 82e2f7ca4e2..ef3ae6e677a 100644
 --- a/build/dependencies.yaml
 +++ b/build/dependencies.yaml
-@@ -114,7 +114,7 @@ dependencies:
+@@ -95,7 +95,7 @@ dependencies:
  
    # Golang
    - name: "golang: upstream version"
--    version: 1.22.8
-+    version: 1.25.9
+-    version: 1.22.5
++    version: 1.27.4
      refPaths:
      - path: .go-version
      - path: build/build-image/cross/VERSION
-@@ -137,7 +137,7 @@ dependencies:
+@@ -118,7 +118,7 @@ dependencies:
      #   match: minimum_go_version=go([0-9]+\.[0-9]+)
  
    - name: "registry.k8s.io/kube-cross: dependents"
--    version: v1.28.0-go1.22.8-bullseye.0
-+    version: v1.33.0-go1.25.9-bullseye.0
+-    version: v1.27.0-go1.22.5-bullseye.0
++    version: v1.38.0-go1.27.4-bullseye.0
      refPaths:
      - path: build/build-image/cross/VERSION
  
-@@ -167,7 +167,7 @@ dependencies:
+@@ -148,7 +148,7 @@ dependencies:
        match: configs\[DistrolessIptables\] = Config{list\.BuildImageRegistry, "distroless-iptables", "v([0-9]+)\.([0-9]+)\.([0-9]+)"}
  
    - name: "registry.k8s.io/go-runner: dependents"
--    version: v2.3.1-go1.22.8-bookworm.0
-+    version: v2.4.0-go1.25.9-bookworm.0
+-    version: v2.3.1-go1.22.5-bookworm.0
++    version: v2.4.0-go1.27.4-bookworm.0
      refPaths:
      - path: build/common.sh
        match: __default_go_runner_version=
 diff --git a/staging/publishing/rules.yaml b/staging/publishing/rules.yaml
-index 13460867f24..f0584c1aa0d 100644
+index 78e364f1353..ac9b0d50910 100644
 --- a/staging/publishing/rules.yaml
 +++ b/staging/publishing/rules.yaml
-@@ -2570,4 +2570,4 @@ rules:
-       dir: staging/src/k8s.io/endpointslice
+@@ -2095,4 +2095,4 @@ rules:
+       dir: staging/src/k8s.io/dynamic-resource-allocation
  recursive-delete-patterns:
  - '*/.gitattributes'
--default-go-version: 1.22.8
-+default-go-version: 1.25.9
+-default-go-version: 1.22.5
+\ No newline at end of file
++default-go-version: 1.27.4
+\ No newline at end of file
 diff --git a/test/images/Makefile b/test/images/Makefile
-index dfeec973f79..26d4d3546b1 100644
+index 56bbb67fd63..081a3f4679f 100644
 --- a/test/images/Makefile
 +++ b/test/images/Makefile
 @@ -16,7 +16,7 @@ REGISTRY ?= registry.k8s.io/e2e-test-images
  GOARM ?= 7
  DOCKER_CERT_BASE_PATH ?=
  QEMUVERSION=v5.1.0-2
--GOLANG_VERSION=1.22.8
-+GOLANG_VERSION=1.25.9
+-GOLANG_VERSION=1.22.5
++GOLANG_VERSION=1.27.4
  export
  
  ifndef WHAT

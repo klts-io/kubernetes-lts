@@ -1,0 +1,152 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 14:01:38 +0000
+Subject: [PATCH] go1.27: fix unit test expectations for release-1.25
+
+---
+ .../tools/events/eventseries_test.go          |  4 ++--
+ test/e2e/framework/log_test.go                | 22 +++++++++----------
+ test/e2e/framework/pod/wait_test.go           |  8 +++----
+ 3 files changed, 17 insertions(+), 17 deletions(-)
+
+diff --git a/staging/src/k8s.io/client-go/tools/events/eventseries_test.go b/staging/src/k8s.io/client-go/tools/events/eventseries_test.go
+index a7bedc71eda..ea1d980e4a2 100644
+--- a/staging/src/k8s.io/client-go/tools/events/eventseries_test.go
++++ b/staging/src/k8s.io/client-go/tools/events/eventseries_test.go
+@@ -198,8 +198,8 @@ func TestEventSeriesWithEventSinkImplRace(t *testing.T) {
+ 
+ 	recorder := eventBroadcaster.NewRecorder(scheme.Scheme, "test")
+ 
+-	recorder.Eventf(&v1.ObjectReference{}, nil, v1.EventTypeNormal, "reason", "action", "", "")
+-	recorder.Eventf(&v1.ObjectReference{}, nil, v1.EventTypeNormal, "reason", "action", "", "")
++	recorder.Eventf(&v1.ObjectReference{}, nil, v1.EventTypeNormal, "reason", "action", "%s", "")
++	recorder.Eventf(&v1.ObjectReference{}, nil, v1.EventTypeNormal, "reason", "action", "%s", "")
+ 
+ 	err := wait.PollImmediate(100*time.Millisecond, 5*time.Second, func() (done bool, err error) {
+ 		events, err := kubeClient.EventsV1().Events(metav1.NamespaceDefault).List(context.TODO(), metav1.ListOptions{})
+diff --git a/test/e2e/framework/log_test.go b/test/e2e/framework/log_test.go
+index 5009b597682..1942cbd1f92 100644
+--- a/test/e2e/framework/log_test.go
++++ b/test/e2e/framework/log_test.go
+@@ -82,7 +82,7 @@ to equal
+     <bool>: false
+ 
+ Full Stack Trace
+-k8s.io/kubernetes/test/e2e/framework_test.glob..func1.2()
++k8s.io/kubernetes/test/e2e/framework_test.init.func1.2()
+ 	log_test.go:52
+ `
+ 
+@@ -98,14 +98,14 @@ to equal
+     <bool>: true
+ 
+ Full Stack Trace
+-k8s.io/kubernetes/test/e2e/framework_test.glob..func1.4()
++k8s.io/kubernetes/test/e2e/framework_test.init.func1.4()
+ 	log_test.go:60` + commonOutput,
+ 			Failure: `false is never true
+ Expected
+     <bool>: false
+ to equal
+     <bool>: true`,
+-			Stack: `k8s.io/kubernetes/test/e2e/framework_test.glob..func1.4()
++			Stack: `k8s.io/kubernetes/test/e2e/framework_test.init.func1.4()
+ 	log_test.go:60`,
+ 		},
+ 		output.TestResult{
+@@ -118,14 +118,14 @@ to equal
+     <int>: 1
+ 
+ Full Stack Trace
+-k8s.io/kubernetes/test/e2e/framework_test.glob..func1.6()
++k8s.io/kubernetes/test/e2e/framework_test.init.func1.6()
+ 	log_test.go:67` + commonOutput,
+ 			Failure: `of course it's not equal...
+ Expected
+     <int>: 0
+ to equal
+     <int>: 1`,
+-			Stack: `k8s.io/kubernetes/test/e2e/framework_test.glob..func1.6()
++			Stack: `k8s.io/kubernetes/test/e2e/framework_test.init.func1.6()
+ 	log_test.go:67`,
+ 		},
+ 		output.TestResult{
+@@ -138,10 +138,10 @@ INFO: Unexpected error: hard-coded error:
+ FAIL: hard-coded error: an error with a long, useless description
+ 
+ Full Stack Trace
+-k8s.io/kubernetes/test/e2e/framework_test.glob..func1.5()
++k8s.io/kubernetes/test/e2e/framework_test.init.func1.5()
+ 	log_test.go:64` + commonOutput,
+ 			Failure: `hard-coded error: an error with a long, useless description`,
+-			Stack: `k8s.io/kubernetes/test/e2e/framework_test.glob..func1.5()
++			Stack: `k8s.io/kubernetes/test/e2e/framework_test.init.func1.5()
+ 	log_test.go:64`,
+ 		},
+ 		output.TestResult{
+@@ -150,10 +150,10 @@ k8s.io/kubernetes/test/e2e/framework_test.glob..func1.5()
+ FAIL: I'm failing.
+ 
+ Full Stack Trace
+-k8s.io/kubernetes/test/e2e/framework_test.glob..func1.3()
++k8s.io/kubernetes/test/e2e/framework_test.init.func1.3()
+ 	log_test.go:57` + commonOutput,
+ 			Failure: "I'm failing.",
+-			Stack: `k8s.io/kubernetes/test/e2e/framework_test.glob..func1.3()
++			Stack: `k8s.io/kubernetes/test/e2e/framework_test.init.func1.3()
+ 	log_test.go:57`,
+ 		},
+ 		output.TestResult{
+@@ -164,12 +164,12 @@ FAIL: I'm failing with helper.
+ Full Stack Trace
+ k8s.io/kubernetes/test/e2e/framework_test.failHelper()
+ 	log_test.go:43
+-k8s.io/kubernetes/test/e2e/framework_test.glob..func1.7()
++k8s.io/kubernetes/test/e2e/framework_test.init.func1.7()
+ 	log_test.go:70` + commonOutput,
+ 			Failure: "I'm failing with helper.",
+ 			Stack: `k8s.io/kubernetes/test/e2e/framework_test.failHelper()
+ 	log_test.go:43
+-k8s.io/kubernetes/test/e2e/framework_test.glob..func1.7()
++k8s.io/kubernetes/test/e2e/framework_test.init.func1.7()
+ 	log_test.go:70`,
+ 		},
+ 	}
+diff --git a/test/e2e/framework/pod/wait_test.go b/test/e2e/framework/pod/wait_test.go
+index 5939fba6ab5..d4afd8d465c 100644
+--- a/test/e2e/framework/pod/wait_test.go
++++ b/test/e2e/framework/pod/wait_test.go
+@@ -104,14 +104,14 @@ INFO: Unexpected error:
+ FAIL: error while waiting for pod default/no-such-pod to be running: pods "no-such-pod" not found
+ 
+ Full Stack Trace
+-k8s.io/kubernetes/test/e2e/framework/pod_test.glob..func1.1()
++k8s.io/kubernetes/test/e2e/framework/pod_test.init.func1.1()
+ 	wait_test.go:56
+ `,
+ 			NormalizeOutput: func(output string) string {
+ 				return trimDuplicateLines(output, "INFO: Ignoring NotFound error while getting pod default/no-such-pod")
+ 			},
+ 			Failure: `error while waiting for pod default/no-such-pod to be running: pods "no-such-pod" not found`,
+-			Stack: `k8s.io/kubernetes/test/e2e/framework/pod_test.glob..func1.1()
++			Stack: `k8s.io/kubernetes/test/e2e/framework/pod_test.init.func1.1()
+ 	wait_test.go:56`,
+ 		},
+ 		output.TestResult{
+@@ -206,14 +206,14 @@ INFO: Unexpected error: wait for pod pending-pod running:
+ FAIL: wait for pod pending-pod running: timed out while waiting for pod default/pending-pod to be running
+ 
+ Full Stack Trace
+-k8s.io/kubernetes/test/e2e/framework/pod_test.glob..func1.2()
++k8s.io/kubernetes/test/e2e/framework/pod_test.init.func1.2()
+ 	wait_test.go:60
+ `,
+ 			NormalizeOutput: func(output string) string {
+ 				return trimDuplicateLines(output, `INFO: Pod "pending-pod": Phase="", Reason="", readiness=false. Elapsed: <elapsed>`)
+ 			},
+ 			Failure: `wait for pod pending-pod running: timed out while waiting for pod default/pending-pod to be running`,
+-			Stack: `k8s.io/kubernetes/test/e2e/framework/pod_test.glob..func1.2()
++			Stack: `k8s.io/kubernetes/test/e2e/framework/pod_test.init.func1.2()
+ 	wait_test.go:60`,
+ 		},
+ 	}

@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 13:12:14 +0000
+Subject: [PATCH] go1.27: fix runtime and test failures for release-1.25
+
+---
+ .../k8s.io/cli-runtime/pkg/resource/builder_example_test.go    | 2 +-
+ vendor/golang.org/x/tools/go/packages/golist.go                | 3 +--
+ vendor/golang.org/x/tools/go/packages/packages.go              | 2 +-
+ 3 files changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
+index bfc11d50c91..0435247f5df 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
+@@ -74,7 +74,7 @@ items:
+ `
+ 
+ // ExampleLocalBuilderLoad demonstrates using a local resource builder to read typed resources from a manifest
+-func ExampleLocalBuilder() {
++func ExampleNewLocalBuilder() {
+ 	// Create a local builder...
+ 	builder := resource.NewLocalBuilder().
+ 		// Configure with a scheme to get typed objects in the versions registered with the scheme.
+diff --git a/vendor/golang.org/x/tools/go/packages/golist.go b/vendor/golang.org/x/tools/go/packages/golist.go
+index 6bb7168d2e3..e396b3f887b 100644
+--- a/vendor/golang.org/x/tools/go/packages/golist.go
++++ b/vendor/golang.org/x/tools/go/packages/golist.go
+@@ -155,8 +155,7 @@ func goListDriver(cfg *Config, patterns ...string) (*driverResponse, error) {
+ 		go func() {
+ 			var sizes types.Sizes
+ 			sizes, sizeserr = packagesdriver.GetSizesGolist(ctx, state.cfgInvocation(), cfg.gocmdRunner)
+-			// types.SizesFor always returns nil or a *types.StdSizes.
+-			response.dr.Sizes, _ = sizes.(*types.StdSizes)
++			response.dr.Sizes = sizes
+ 			sizeswg.Done()
+ 		}()
+ 	}
+diff --git a/vendor/golang.org/x/tools/go/packages/packages.go b/vendor/golang.org/x/tools/go/packages/packages.go
+index 0f1505b808a..d1e071d20a0 100644
+--- a/vendor/golang.org/x/tools/go/packages/packages.go
++++ b/vendor/golang.org/x/tools/go/packages/packages.go
+@@ -221,7 +221,7 @@ type driverResponse struct {
+ 	NotHandled bool
+ 
+ 	// Sizes, if not nil, is the types.Sizes to use when type checking.
+-	Sizes *types.StdSizes
++	Sizes types.Sizes
+ 
+ 	// Roots is the set of package IDs that make up the root packages.
+ 	// We have to encode this separately because when we encode a single package

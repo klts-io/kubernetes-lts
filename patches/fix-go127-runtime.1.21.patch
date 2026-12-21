@@ -1,0 +1,707 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 12:16:36 +0000
+Subject: [PATCH] go1.27: fix runtime and test failures for release-1.21
+
+---
+ .../validation/validation_test.go             |   2 +-
+ pkg/volume/git_repo/git_repo_test.go          |  13 +-
+ .../serviceaccount/admission_test.go          |   6 +-
+ .../pkg/util/validation/validation_test.go    |   4 +-
+ .../apiserver/pkg/util/webhook/certs_test.go  | 374 +++++++++---------
+ .../pkg/util/webhook/webhook_test.go          |   4 +-
+ .../pkg/resource/builder_example_test.go      |   2 +-
+ .../k8s.io/kube-scheduler/config/v1/types.go  |   4 +-
+ .../vsphere/vclib/connection_test.go          |   5 +-
+ .../vmware/govmomi/vim25/soap/client.go       |   8 +-
+ .../x/net/internal/socket/sys_unix.go         |  40 +-
+ .../golang.org/x/tools/go/packages/golist.go  |   3 +-
+ .../x/tools/go/packages/packages.go           |   6 +-
+ 13 files changed, 254 insertions(+), 217 deletions(-)
+
+diff --git a/pkg/apis/certificates/validation/validation_test.go b/pkg/apis/certificates/validation/validation_test.go
+index 6c197e0e4bc..58496166e2d 100644
+--- a/pkg/apis/certificates/validation/validation_test.go
++++ b/pkg/apis/certificates/validation/validation_test.go
+@@ -1063,7 +1063,7 @@ func Test_validateCertificateSigningRequestOptions(t *testing.T) {
+ 				},
+ 			},
+ 			lenientOpts: certificateValidationOptions{allowArbitraryCertificate: true},
+-			strictErrs:  []string{`status.certificate: Invalid value: "<certificate data>": asn1: structure error: sequence tag mismatch`},
++			strictErrs:  []string{`status.certificate: Invalid value: "<certificate data>": x509: invalid RDNSequence`},
+ 		},
+ 	}
+ 
+diff --git a/pkg/volume/git_repo/git_repo_test.go b/pkg/volume/git_repo/git_repo_test.go
+index cf62ebf809f..73c6e6b015b 100644
+--- a/pkg/volume/git_repo/git_repo_test.go
++++ b/pkg/volume/git_repo/git_repo_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"fmt"
+ 	"io/ioutil"
+ 	"os"
++	"path"
+ 	"path/filepath"
+ 	"reflect"
+ 	"strings"
+@@ -404,10 +405,20 @@ func doTestSetUp(scenario struct {
+ 	var fakeOutputs []fakeexec.FakeAction
+ 	var fcmd fakeexec.FakeCmd
+ 	for _, expected := range expecteds {
++		expected := expected
+ 		if expected.cmd[1] == "clone" {
++			// Calculate the subdirectory clone would create (if any)
++			// git clone -- https://github.com/kubernetes/kubernetes.git target_dir --> target_dir
++			// git clone -- https://github.com/kubernetes/kubernetes.git            --> kubernetes
++			// git clone -- https://github.com/kubernetes/kubernetes.git .          --> .
++			// git clone -- https://github.com/kubernetes/kubernetes.git ./.        --> .
++			cloneSubdir := path.Base(expected.cmd[len(expected.cmd)-1])
++			if cloneSubdir == "kubernetes.git" {
++				cloneSubdir = "kubernetes"
++			}
+ 			fakeOutputs = append(fakeOutputs, func() ([]byte, []byte, error) {
+ 				// git clone, it creates new dir/files
+-				os.MkdirAll(filepath.Join(fcmd.Dirs[0], expected.dir), 0750)
++				os.MkdirAll(filepath.Join(fcmd.Dirs[0], expected.dir, cloneSubdir), 0750)
+ 				return []byte{}, nil, nil
+ 			})
+ 		} else {
+diff --git a/plugin/pkg/admission/serviceaccount/admission_test.go b/plugin/pkg/admission/serviceaccount/admission_test.go
+index 14fe7f223b3..da5018cd345 100644
+--- a/plugin/pkg/admission/serviceaccount/admission_test.go
++++ b/plugin/pkg/admission/serviceaccount/admission_test.go
+@@ -869,7 +869,11 @@ func TestAddImagePullSecrets(t *testing.T) {
+ 		t.Errorf("Unexpected error: %v", err)
+ 	}
+ 
+-	assert.EqualValues(t, sa.ImagePullSecrets, pod.Spec.ImagePullSecrets, "expected %v, got %v", sa.ImagePullSecrets, pod.Spec.ImagePullSecrets)
++	expected := []api.LocalObjectReference{
++		{Name: "foo"},
++		{Name: "bar"},
++	}
++	assert.EqualValues(t, expected, pod.Spec.ImagePullSecrets, "expected %v, got %v", expected, pod.Spec.ImagePullSecrets)
+ 
+ 	pod.Spec.ImagePullSecrets[1] = api.LocalObjectReference{Name: "baz"}
+ 	if reflect.DeepEqual(sa.ImagePullSecrets, pod.Spec.ImagePullSecrets) {
+diff --git a/staging/src/k8s.io/apimachinery/pkg/util/validation/validation_test.go b/staging/src/k8s.io/apimachinery/pkg/util/validation/validation_test.go
+index 142d546c514..df1d7631a5e 100644
+--- a/staging/src/k8s.io/apimachinery/pkg/util/validation/validation_test.go
++++ b/staging/src/k8s.io/apimachinery/pkg/util/validation/validation_test.go
+@@ -330,7 +330,6 @@ func TestIsValidIP(t *testing.T) {
+ 		"2001:4860:4860::8888",
+ 		"::fff:1.1.1.1",
+ 		"1.1.1.1",
+-		"1.1.1.01",
+ 		"255.0.0.1",
+ 		"1.0.0.0",
+ 		"0.0.0.0",
+@@ -347,6 +346,7 @@ func TestIsValidIP(t *testing.T) {
+ 		"-1.0.0.0",
+ 		"[2001:db8:0:1]",
+ 		"a",
++		"1.1.1.01",
+ 	}
+ 	for _, val := range badValues {
+ 		if msgs := IsValidIP(val); len(msgs) == 0 {
+@@ -358,7 +358,6 @@ func TestIsValidIP(t *testing.T) {
+ func TestIsValidIPv4Address(t *testing.T) {
+ 	goodValues := []string{
+ 		"1.1.1.1",
+-		"1.1.1.01",
+ 		"255.0.0.1",
+ 		"1.0.0.0",
+ 		"0.0.0.0",
+@@ -375,6 +374,7 @@ func TestIsValidIPv4Address(t *testing.T) {
+ 		"-1.0.0.0",
+ 		"[2001:db8:0:1]",
+ 		"a",
++		"1.1.1.01",
+ 		"2001:4860:4860::8888",
+ 		"::fff:1.1.1.1",
+ 		"::1",
+diff --git a/staging/src/k8s.io/apiserver/pkg/util/webhook/certs_test.go b/staging/src/k8s.io/apiserver/pkg/util/webhook/certs_test.go
+index e6b63e2b253..f63f78a4fde 100644
+--- a/staging/src/k8s.io/apiserver/pkg/util/webhook/certs_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/util/webhook/certs_test.go
+@@ -19,196 +19,206 @@ limitations under the License.
+ 
+ package webhook
+ 
+-var caKey = []byte(`-----BEGIN RSA PRIVATE KEY-----
+-MIIEpAIBAAKCAQEAwmdGuDsPPyirvNqlqoDmwf/bmF3zTJBFYQRsJK0vKBAdrfMY
+-MVwoPEpM5ZZ+VCHEB6vSuGYbC0PyO97H/kIV22FsMwN7zifhJP2T2Hb+B7Nc6s8W
+-tAQn1J4xUY31xOXOEcXe2nuGezrlKfX3DpA1FVXp6/Cf8vhyUQ0fJXwuZE/Pbhvp
+-bBUciQLqfPSH6EnShZvzjJBP5Bs13UqzaRobhUf9A3pyk2Mb3PXkTetET7hLc4J2
+-uIp5BxOoNZSvgQCvCjRyV5s1his7BNRALKG3qz/48i6JRyO7FvNoxDkWC09zIqD8
+-1bw9I1d/+EwWdqAPZLa8iLpSsd0gD03gDSFbOwIDAQABAoIBAQC0JPO5oLDePBf4
+-pzxBJbWwLCIXrWfZmQ9RecGksv8xxs1Z9hyDEP0P8WIUlkJ2P9vhp+1ahvOkmtAL
+-fsQg7qhGZJ7ZHu9I+Fd/6aNpQcrg4+rEhCZrpjYqpnTZOA146eLtQUjjePgDlW3q
+-Vk0cJ7GpFbXwt0fg5S05wkkMeWib9mKvme3vooNbog52164U1wo/p4WBTpbAMoYA
+-XlJSqXeoxBpsLWBZHlRG+AYfYpk7BXk8MkIslcKh97RmLsZt52Fh3SbsFJeIEmD5
+-2hQDvn/PJojAnM6SMkUqfvv87SdkryvqQYJ80b2D6qd+y8o7gUFr8WkEqVRCqVLh
+-GaD2C06hAoGBAO9JOe+typoQUPi24aj5BoqWcpyrHQkCdjLlxS805oLsPfmb+EqF
+-1HwnA8UHNMlrdiczJ8f2M7Y4cSUIEXv6LSE5r4teSiYWASidDLREi0q8scw21CGH
+-BnCc7PUhUnBngXJ3B1MtCj+r3TFfpOEEi1J1HtMK1AxAaq7zEFzdOrtjAoGBAM/7
+-fC89Awvd7yJsgTVumKVx/bA+Q54YJOFMkdba3JbcLsQyn4TBaFv0pwqqXqmkTLZz
+-WHjkNscomRf9VY34D4q07nO4YGXCBNqm3MaV3mE0xhIyBsATRZnf03O2a/pnRPu/
+-yTE1EyuIqK/l4+5iv2O5mWzxorC4qdV34Wf5WCRJAoGBANfmfjvf1zoDFswSVrGb
+-X2eUL31kdyI18mgiITRiysm+VnztWa4D6qDKowAXbG2AZG8iHPazEh2L96quCPiP
+-1kBwSA+717Ndj1YRvfC5F+UrNFFJ90T5C7p4HOVgV33MJmQdOaK2tNSWQVHXNnFB
+-JGQWAOXykzkqthd8gHsJsYB5AoGAd7BfKAQxg5vFqYbN2MT7vYJbHxjF6u40Ex/w
+-cbfj6EFv/GKxoEF5YCnsE1w2O+QcbYb1rCSRTY2UhNS6bogJ0aYL77Z0azr7diU+
+-ul226zPmpMP7VIACtumzE00w2JqjfUlCbDoB/TSY9xkSUbasM6S0oZhxKsgqnHlv
+-01kQG1kCgYBPZfZiqKwnnsOSRy8UBN4Oo5zg9QrbMki472/s4FhHaunXF0pFmIUG
+-QU/9kYteJ8DlCppvvtU5C3qmEkW6c2u8KAfJXRmA51uS6v36kEx/8313ZJ5afwLU
+-i2ZMmS8OabHjIhdnCSA2N7geqaAZa7BCLqt8735Doys1p0KB0y+ZNw==
+------END RSA PRIVATE KEY-----`)
++var caKey = []byte(`-----BEGIN PRIVATE KEY-----
++MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDDhISzaqCC41w3
++Rk1rPAa1GldTRy+XZqY0WT35nwp3CqEYxJutzSMmycEpeEyM1pbyaKyvhSUmiVu6
++6vyVdTcXC0vqXl4pRbdkBDFqB2SgtLuZL9i+EewZbNgRr0V4nzGrRJ4aaVsuhyG2
++6XSU2Dah16O7KNc+HX/5UaMykXkL4vhkLd+TZW6Ej3waXnrEjLRDrVQ7YoKIJD6M
++pAgKPHD5veW09F5/M5O5dqKts0/0y63W867FM1p8yM07BgUjbKmgnRm0Zc3Srg32
++cV/3/KwxlQqYtwJksYPf0Xx/34xZE0UOFpHgZzhyBDCFOaP+Ly/la3NIFodN5P55
++6fHS1w9bAgMBAAECggEALFBu21OBiekKT6TpizKRup57yG5MBR7I8PiBKYC4mH6a
++QMjfGCd0nigAVevkPc+tasf6y9V7tB5R4i28jguBLwHqdPZqlSQuCsdAg+2lCx+r
++nW7Qy1O4lZKr7mYxcsNyOIVW6FmUxxjttU14lPvkdg4wGA2Lq5J4HQQ53w5Fx0GG
++o50l+GMdkkKw17BYu1RwMI99bBjddu2ekG/M3ylVLZ8KFILGzpgrevtWIkPjpd+L
++PUyC5228CqTAA8HMl1Ykfs+YHbsJP7UV+EeaGpQohOTy8a2cygIZNqFGThxUuNus
++KZj754LQtrrgO5xrPFUdHzBtThr6DzJhzhBNcur5EQKBgQDxILbhu7WHzKVBbK18
++2qTxcN8qts/op54MbQQhW6ujWqoQJ192LFZ8LSkxwsl+5i+ubu93+JHWkB3iFIJg
++nGR7rCEOM75QsYZiJVvSDqxxWnHLOw6mG/OIqdnxBEvbjQlnzrvYFSJvDg6s68bq
++E7okqz7Ffermt+Zi5U6nSXRBtQKBgQDPk6SZ20DPFWPQ9L7gI2EQq9xuvQcULQ+Q
++FagmrIdIsXITvhlZOE5JTRtoV31hEmo0nJXx3NrPyKsmA7Q0CT4XdwQ3HgTh5098
++/AosSuPgGav0JOC+Ue4UJ1gBylPFY46EZj/8jTZf9UllBGTJRqfBxNm0MRbon25x
++G3Jikyr2zwKBgDVVpx4HBwAio+r0vur+8bz12mb4SMSNTsgw1NkMDcr0Iumvy823
++wOl2k8YN78PB5ooOv6kpshhjiDiZkL0N2qwARs99Yns2ySKsYML1u+7WspThWzwi
++sptn9mz5Jk5Jw+rSL3p8MkGeOmDFRhpAgsvZlOjaETs3Mh5t2hfmh3CBAoGBAJqB
++TfqLfVDmnfZxxgW1r9El6xyuLK+y3qujwxaOQuAz3DKfw+RqCbN75lOjE5sGhvEE
++QIPXnTMeLW5NQXueCY6TsxqHiKDReJQSUkwnrjgnQ5ulO3fOKgTsSBCFFheNhA4+
++wY/tWDTSsb+0JoS+x61uJZF/HIsn6J/eCyUeX9N3AoGBAO88uyA1VeCcciZL32Gt
++jYKw6kF/4+7Shs9S29UuSdeN5uZQP+iNARzJDkISb6rlumxG2uapW9uSZ+MMYkEM
++6EJ4Z7X1pThUn5sW2j05YINgGJ1g9EjEiCAnFAVy7Y7gXbG5XLGL0RoDVraVO4gA
++GOjU2vfxB1iWQ/N9KL7EpB+D
++-----END PRIVATE KEY-----
++`)
+ 
+ var caCert = []byte(`-----BEGIN CERTIFICATE-----
+-MIIDNzCCAh+gAwIBAgIJAM1Z9H27fWCyMA0GCSqGSIb3DQEBBQUAMBsxGTAXBgNV
+-BAMUEHdlYmhvb2tfdGVzdHNfY2EwIBcNMTcwMjExMDAyMjUzWhgPMjI5MDExMjcw
+-MDIyNTNaMBsxGTAXBgNVBAMUEHdlYmhvb2tfdGVzdHNfY2EwggEiMA0GCSqGSIb3
+-DQEBAQUAA4IBDwAwggEKAoIBAQDCZ0a4Ow8/KKu82qWqgObB/9uYXfNMkEVhBGwk
+-rS8oEB2t8xgxXCg8Skzlln5UIcQHq9K4ZhsLQ/I73sf+QhXbYWwzA3vOJ+Ek/ZPY
+-dv4Hs1zqzxa0BCfUnjFRjfXE5c4Rxd7ae4Z7OuUp9fcOkDUVVenr8J/y+HJRDR8l
+-fC5kT89uG+lsFRyJAup89IfoSdKFm/OMkE/kGzXdSrNpGhuFR/0DenKTYxvc9eRN
+-60RPuEtzgna4inkHE6g1lK+BAK8KNHJXmzWGKzsE1EAsoberP/jyLolHI7sW82jE
+-ORYLT3MioPzVvD0jV3/4TBZ2oA9ktryIulKx3SAPTeANIVs7AgMBAAGjfDB6MB0G
+-A1UdDgQWBBS0/gwwXmdxIe8o+a7WKbdiTYPy+TBLBgNVHSMERDBCgBS0/gwwXmdx
+-Ie8o+a7WKbdiTYPy+aEfpB0wGzEZMBcGA1UEAxQQd2ViaG9va190ZXN0c19jYYIJ
+-AM1Z9H27fWCyMAwGA1UdEwQFMAMBAf8wDQYJKoZIhvcNAQEFBQADggEBAHGUdTCN
+-rm0Mx6V5SmSIGbOB/+3QMqE1ZBIWwPsVFKHhROLaouELZFO+QysfLufB8SS54aM6
+-ewufjfSz4KL26DnoSwOFirPxpG0+Sdry55lCjmZ50KtENZDu6g288Qx9GBzqgVHz
+-kGi/eciV4fZ4HYIhZY+oR29n3YYQOID4UqbQ86lSoN781dmsEQLL+TEK4mJJFcNg
+-SKHM526WdwJ15zqpKNlcqXtTyx3UfBFlNwvrxHNFbth1vOfdTW8zAs9Xzcr5vSm2
+-G8nJ3FF/UF4dYpjDzggO3ALZZqUJHnl/XusETo5kYY3Ozp0xQYg2beR8irElqP8f
+-oNcE4Ycfe10Hmec=
+------END CERTIFICATE-----`)
++MIIDGTCCAgGgAwIBAgIUeOxJnOLEtXkR2jrO4ZJXD3o0ah0wDQYJKoZIhvcNAQEL
++BQAwGzEZMBcGA1UEAwwQd2ViaG9va190ZXN0c19jYTAgFw0yNjEyMjExMjE0MTla
++GA8yMTI2MTEyNzEyMTQxOVowGzEZMBcGA1UEAwwQd2ViaG9va190ZXN0c19jYTCC
++ASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAMOEhLNqoILjXDdGTWs8BrUa
++V1NHL5dmpjRZPfmfCncKoRjEm63NIybJwSl4TIzWlvJorK+FJSaJW7rq/JV1NxcL
++S+peXilFt2QEMWoHZKC0u5kv2L4R7Bls2BGvRXifMatEnhppWy6HIbbpdJTYNqHX
++o7so1z4df/lRozKReQvi+GQt35NlboSPfBpeesSMtEOtVDtigogkPoykCAo8cPm9
++5bT0Xn8zk7l2oq2zT/TLrdbzrsUzWnzIzTsGBSNsqaCdGbRlzdKuDfZxX/f8rDGV
++Cpi3AmSxg9/RfH/fjFkTRQ4WkeBnOHIEMIU5o/4vL+Vrc0gWh03k/nnp8dLXD1sC
++AwEAAaNTMFEwHQYDVR0OBBYEFIZ2Gv3vfHg9bQ00LGUeq4McsweXMB8GA1UdIwQY
++MBaAFIZ2Gv3vfHg9bQ00LGUeq4McsweXMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI
++hvcNAQELBQADggEBAA9qmpk3nKIaC3TDHLG9BQkaGIP1ri1IfOE3NCvgoAEgGZgz
++UjUHKAMfryE/ssuG/WsX33CqEeDgd++CVStepOB9voIS6hhAxMzBo5ZSC8JXuW0f
++ciw+YZD/KCCQPe5+b0MP8odTjQ7SQI64wpL6nQvbugsmRTZFkeRbpHBJeFXHsirJ
++ndVDgUiSyiUFOE93RBX/Y8ynz/buC5CLBQD3uLQoVSez6DULEmjfIQLrRzu9MZXi
++nI0Z+wGuFka40VKQerME3sCvQZHNiJtvtKsrxbLlSWCfeg+mTwxxy9bdsEm2R6uJ
++MINnrvliO0J+Z0+ek3PXnZc9SeGXy547XCpul8s=
++-----END CERTIFICATE-----
++`)
+ 
+-var badCAKey = []byte(`-----BEGIN RSA PRIVATE KEY-----
+-MIIEpQIBAAKCAQEAxrCZsZHIeKuYSUYw4qKB8P+HeU81VP7F0tVbLOffj587sfDu
+-N2QsOsnmiWKS9HiNVUs5ap/Zg3rekbnZV5eBeS5qOPC95c8Oyac7A2HNYSRp08kQ
+-dUUo3ueDqwmZ5dNiDp0SriQCWfPYxiWHdWSacqDxxzXPFWCs6z3vwFYV35VxDFhr
+-M8gPWgSqjWdqj+p5cHrL88me7vWWsj6ceL/i2KWo8lmuHuhUzggn0ekU/aKsavHi
+-X/MNVd5tPzGIR+B49aywQZ9KyrJ7V8SdFqKYEGfH6RaiDhaNNUOv9E9668PdupnG
+-qei0260zB8SDY4j6VKPGOS90YBA66qOP6J11rwIDAQABAoIBAQCsgs0PNep/i01v
+-4Xe0bzCvVM4Fb9Z4c7TDN+gv9ytOggzMlMngYiNc78wwYNwDU2AzPFsfzqaG1/nD
+-QUAKI0uRMdGcmrnmfH70azR73UD7JSiVb6/QgjnYP988c9uhhoVO9uYvOKip/WSr
+-tg4EyVKoUEFcm8WvY/7/SQmPT68yLf5VpbtuCysAkSLPUjcBer4A6eWwlZ9PWrtj
+-rLjUCGXXDKRgMmQRAwL+tpBgMwb1+euriv4+M6ddZCkcyaohW076qA3aaq3+XtAB
+-RTGQubWshuri3N1WRQcn1ZvGURLCAhI8q+9i/wXADKrAlL6imDuYzTW+LMQdZLuH
+-bwHvq/yRAoGBAP3beuc2R/jjkDttFsSce2dMx6F8AKPpmdbzVw7/DhflzNRDM/Yo
+-dfVOabRLqcAyfhNm2L6CdUaIJuHRKyRJT3X5wgxUapAjXFUE0kH+qnaq3BxZCCjU
+-fwDUZ4SUVDAuyaMo5OfVbqkI/L3rvSSgklNOnSkXMPtftDkz8pVljLo9AoGBAMhd
+-6uiddCt3Dpt75C1BDRX0xGKc4KwtPK0CnQeQmQNXUx192m6IhfPW7YUoKvIZibWB
+-f9NNJ/KCxDGG+QP7X+0sWQZMfdp5f1l6EsM6HFPLAOgjQ4PyBVWqxknJyxy6GCnt
+-vI3s6cwMxN7B7QJ/87ffO23elEu7bCdg0lrOAmpbAoGBALN6fI+B6irGwU+ylflV
+-5U2olC/Q2ycIXtMBYpjgrRcqSsH77X3pJ1TTJprpL9AKIucWvMEcvUursUnQt97E
+-0iBH//D1sg3MYlhdu0Ybhmu16z9Dlyg+7LgqdDHhKRCT082+ePCMDtwF1aN1S1nd
+-CPdLSoQluGTRSjtzRdxoWrHFAoGAJqNlz2G9qzwURwuHHuryeQ9wZ4vVD57RmpNs
+-cK8Dss8+KevBGZueKT2DJDBwx6sBEU1dtwOj9nIdH2fl0UzCXNw2dq59fon7cufF
+-gnxMRiRZkmpqdKFRQgninwwY7Ps9+afsunm7RCwaMtK2v8qo1wZnUXKgqlIEMzvK
+-lNQxRw0CgYEA0uT5TkrZ3S+GAbyQtwb6FtXiLoocL+8QyBw6d1+5Fy7D0pYYQDLw
+-TMeR2NOEqQGLgsqCnbuKzKBIuIY8wm0VIzOqRGmk4fWiOGxrtEBrfPl+A21bexyC
+-qv5UBMLcEinZEM3x1e/rloDwKi0IGfyKiRfVpxdVKebs7dJfFYkhmw0=
+------END RSA PRIVATE KEY-----`)
++var badCAKey = []byte(`-----BEGIN PRIVATE KEY-----
++MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDqdy57CGuE0bw/
++izDtUY9dG8sm7I9cFvVvIhdKJwbfFPwJiShI4SutcGzpXtGA1cvr7kq/V35MEo2O
++RgQMv3Zhs6Q6/elNWLDdvKVgOWvFLheERPmVSeaz6OoXdv5BOmX2pWatm9cKIoKb
++kDLDjlpcZioy+S1geCyBTKxN7qkXm3Se6CPlqnDCIZbOJzl+dKTBi9Po6HeknZly
++2MUs61VPp7/5LHgAlEdk0hdgCuBzReDrKPD4rBeimRvSDm7FIWgCMhINvxHKoqGn
++bnv5eB0YhCLeyfUjrgEUGkoILlUg05DutZyYA2cagpYCJeX/9qQR85HmrbPEje0y
++A1R9R3E9AgMBAAECggEAB8IOyyphqGDqOi4IXenjdQC87ZpJOhJWZ6l4nM8CxrHi
++jww3RYYR1GjSabxl8T3hw/o8Be3Gs4yvm2QMsUFKkPwJNJx/Mjx7ibK6xB7SRpF6
++XLmNipeJ5y0PRdx9mDnu8sTRS3BLIr42lSAl1dupeMI2pj4hdr4zNsoLL370oF/H
++uijlKja3ntrPAlrL4Z3KnDyqwDY3GmGD+wkulQys/UT3+vtrKQWnxwpE+28E4Phx
++iG5IK0VqKv+llkbn9Asv3FKFYw/vUWW929DPajFqTcoNgwss1Z0p8/Jb2qza77Je
++xpbC5wkbqTwdKpqgiw/bkqtetb1Rgrov0A8wvTiU4QKBgQD5+BdUaPR6PYQW/Oul
++a4T8fByT83ky/XA5wOrCt3KNAd5zEGClfONaoTRWmXDt3g4B4aoW30Ldq4Qq72TN
++us6wTKIxlSgPk76QEC9zYbM2Dk07ZFNZbV9spAVMyCr7x6iowKdP2Tje4PxNceTv
++Scfzd1GxZSvZAKmgg9EO0XN+UQKBgQDwH1WVNvRu3ZPGoWKCI9tEKHqGgqGUvcVE
++Pc3xqvqUAy5iV4rvU5sbyRml5QAHAehrp3k7i+naeEEzehFP8XTJl+KqvyXtVrML
++zKVM0+Dw0HGo1uCilYwT+2hq+ijRZy4J455Tncs3nMaENssRyF/X6a0bOYzN1Tjw
++gqJUQuYtLQKBgARHjQ6y5UyadQJ3vgkM+C/iaBLYXkDTOfKjLOG8hkeHuqk5pI3w
++v2uzytOYuOg5nv/FP0Y4+EoXP6IEizNCeXtnNHeo2BC8NMz+mfFdwNWyFPxpUUv8
++pV+Ux0pzOtkop+iLs9GYJHMcYvVod8To/HVcm5dv5fpHGqBW4WNhjpqhAoGAQZZ9
++fPV2zLWPQMkiLCP5J2PbG9SgqA0xzdMH5sPqD/XSfKAm3fo7OtqyO8MSP9fAkW88
++SQyNgtQoExR7mBd+6/WlvzfY9zwgSc/LMvII1h5JfXG8CAzLJ0YbnmTYM2J4i9D1
++lSdbs8QJ4WFKFIBj1YkJdI9Cq5JbLC6ygkuHrb0CgYBHI+KmoV95NukheHeoaN0y
++MnzE16s4Eda+R3apqOjnrn937XKPqlyIMSewuwJtG5kFzHoYKxvedfknIOunSdHO
++nX4xeWXG7MLBiPZ1lvuE07ob3aZsW5DzTHYfP8dmvPyON1q8ruEzvTJOldVOk5np
++xENwukBgkCa44Avg6RWYcg==
++-----END PRIVATE KEY-----
++`)
+ 
+ var badCACert = []byte(`-----BEGIN CERTIFICATE-----
+-MIIDNzCCAh+gAwIBAgIJAPbb5w6p8Cw8MA0GCSqGSIb3DQEBBQUAMBsxGTAXBgNV
+-BAMUEHdlYmhvb2tfdGVzdHNfY2EwIBcNMTcwMjExMDAyMjUzWhgPMjI5MDExMjcw
+-MDIyNTNaMBsxGTAXBgNVBAMUEHdlYmhvb2tfdGVzdHNfY2EwggEiMA0GCSqGSIb3
+-DQEBAQUAA4IBDwAwggEKAoIBAQDGsJmxkch4q5hJRjDiooHw/4d5TzVU/sXS1Vss
+-59+Pnzux8O43ZCw6yeaJYpL0eI1VSzlqn9mDet6RudlXl4F5Lmo48L3lzw7JpzsD
+-Yc1hJGnTyRB1RSje54OrCZnl02IOnRKuJAJZ89jGJYd1ZJpyoPHHNc8VYKzrPe/A
+-VhXflXEMWGszyA9aBKqNZ2qP6nlwesvzyZ7u9ZayPpx4v+LYpajyWa4e6FTOCCfR
+-6RT9oqxq8eJf8w1V3m0/MYhH4Hj1rLBBn0rKsntXxJ0WopgQZ8fpFqIOFo01Q6/0
+-T3rrw926mcap6LTbrTMHxINjiPpUo8Y5L3RgEDrqo4/onXWvAgMBAAGjfDB6MB0G
+-A1UdDgQWBBTTHlbuK0loVSNNa+TCM0Bt7dLEcTBLBgNVHSMERDBCgBTTHlbuK0lo
+-VSNNa+TCM0Bt7dLEcaEfpB0wGzEZMBcGA1UEAxQQd2ViaG9va190ZXN0c19jYYIJ
+-APbb5w6p8Cw8MAwGA1UdEwQFMAMBAf8wDQYJKoZIhvcNAQEFBQADggEBACrsdqfQ
+-7be0HI4+/cz/VwzvbQwjr9O6Ybxqs/eKOprh8RWRtjYeuagvTc6f5jH39W9kZdjs
+-E3ktCG3RJJ/SyooeJlzNhgaAaATnMqEf7GyiQv3ch0B/Mc4TOPJeQ2E/pzFj3snq
+-Edm8Xu9+WLwTTF4j/WlSY1sgVSnFk3Yzl5cn0ip00DVCOsL2sP3JlX9HRG4IrdiX
+-jYXb+nGUPYFultSGSUw+5SiL2yM1ZyHfOBaO1RH8QIRA1/aFTfE+1QRuja5YtCwl
+-ahpWVRhii7GVR3zKEgKFTxjELHm8x3vBC/HAhj5J3433nlRrgvwZXsZYplqp8422
+-IpexMtsutA+y9aE=
+------END CERTIFICATE-----`)
++MIIDGTCCAgGgAwIBAgIUcqjRRGFRCagZT4GdnVrTu1hqhU4wDQYJKoZIhvcNAQEL
++BQAwGzEZMBcGA1UEAwwQd2ViaG9va190ZXN0c19jYTAgFw0yNjEyMjExMjE0MTla
++GA8yMTI2MTEyNzEyMTQxOVowGzEZMBcGA1UEAwwQd2ViaG9va190ZXN0c19jYTCC
++ASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAOp3LnsIa4TRvD+LMO1Rj10b
++yybsj1wW9W8iF0onBt8U/AmJKEjhK61wbOle0YDVy+vuSr9XfkwSjY5GBAy/dmGz
++pDr96U1YsN28pWA5a8UuF4RE+ZVJ5rPo6hd2/kE6ZfalZq2b1woigpuQMsOOWlxm
++KjL5LWB4LIFMrE3uqRebdJ7oI+WqcMIhls4nOX50pMGL0+jod6SdmXLYxSzrVU+n
++v/kseACUR2TSF2AK4HNF4Oso8PisF6KZG9IObsUhaAIyEg2/Ecqioadue/l4HRiE
++It7J9SOuARQaSgguVSDTkO61nJgDZxqClgIl5f/2pBHzkeats8SN7TIDVH1HcT0C
++AwEAAaNTMFEwHQYDVR0OBBYEFFGCUd5Os1sfeR8Bml6GsoVfjM46MB8GA1UdIwQY
++MBaAFFGCUd5Os1sfeR8Bml6GsoVfjM46MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI
++hvcNAQELBQADggEBACcbGbWJ675TK0Mdud/hxn3wQf/d1MTWvjliK65KzfbRZUbE
++69bS1zG/BypiRBxrLE1o400EGj0ixyddqVvbXUyp/YBpw8twPX3668o/vpm9ACNy
++MzyaW7SI1IvK5XpJe3Iv6OS23BwWR2Xev2hkJxToGxq8PyzQ3pLc6fo/5JwXTNWD
++m8JYR512KZ688B7GD7MQWFMBi/w+GOBphMB7AS7V/zEURcfqUhzb5iInLK9+iuwj
++pmDnmsGUUV6rT16Ar90ZiGeibRU0+Sx0CNQW4/se5/cLy23+CI1cyCENj+l2rAsM
++8h3J9UVLWBsFL3sCqUQJySHgiz0A33sSsT5mRxs=
++-----END CERTIFICATE-----
++`)
+ 
+-var serverKey = []byte(`-----BEGIN RSA PRIVATE KEY-----
+-MIIEpAIBAAKCAQEA2lF1EXRYzsUIwM1vrMM/OIinPvOzqSQSQ0euiUYgcNTw2Y87
+-2fNWnQXOP3JDHgzZw231kJbdRxeWgRdeTnvCFUaBzA63GXMMCljs1sgAVLXnAmWR
+-sE/TzG/OwsZUnyYzQMdG49PAEpw8GlX9t0eojmXPy7C/M0GnyAMx/UyMrq40lht6
+-gdUI2gYRUofRRtHFs+a0EX8/q+49ciwgQx5inj2BX3Jc2cvc35Y3bSY86CYsAZic
+-PZP84wP5iWkYmvFhJUoS/JY2FMC6CvRFPcTi8Dnp28kHEaqrocmwajSfyiJe/1qJ
+-dMlHAInvTxp9E53cOzfCP6nmHbSKQPxm5u8hSQIDAQABAoIBAQCDhfNbEpa16qn9
+-TUZr9CxQKLNpD3Q6/8oo0jRp6t98WizHRK0v/pM9gdPhETsyDVfbjpEUDG8+dw1q
+-s+NSsOgZ3SIxBuRz5oVobm4wbskUP4nuPbZpW44jaXBMkyNDxcW2ztb8RgM+svTa
+-gNea5Qa80sU+1zo47OLhcltZWBag3KCU/JQT+3LThVZDHt3GRx4QCASTJx3v/vBB
+-o9M5wCYZp6sP7wmFUZfwEpkTfJ5M7sG1h7ibD/8kjIvpnQj+OFpcoylDxTINvqsN
+-ADAe1NPK00Rx6vE9GNQ8ZA/lg0pih+EpK4PpE5cDDkYs3VchUlYHBSrsc7+K6kUk
+-mMTdmVvpAoGBAP7sHhKMEpmPIUqxb5M95l+PX5uOS0x08HM40Vr8mxgx4z849CpW
+-1vcQlZwcXwkxUfJyXZCPx9CK0Sw877Afpac1OL4RiEKZ3qmwLeI9RnRTeKC5qXJ9
+-u31l+dgoSbRZDUdcM1ZwFs9+V8+zId58SifDaBjm3466VCMnD7KQUz4jAoGBANs9
+-udy4Os+SvCYVUaiVvtoYMdcyym+VQzf3ycVAk91dO8Qha/5uFYD/f7ykgEgg7QCd
+-jQp+ZVYPD7Hbh8XNwAt/6T+bF1qe8TSM3K8uk2Wt/tlk1ZqRnNNYsIZ8BO8c4T+f
+-pbu/mCDdmTKWQWVEwCj2kKNBHptmlLO5Ie2nebujAoGBAIqoZccS138dAi+9iYHe
+-VnM96fQTltN0e+FAU2eZJMcpQ4D8+poY9/4U0DvEltDKOdeU612ZR0cgapwUXQ9A
+-d3sWkNGZebM4PIux35NCXxMg3+kUc51p1FRl5lrztvtYwMdC2E241D9yalL4DYEV
+-u8QbHoEE+y6IHQGt2nT22cBfAoGAWmZuT+uLHHIFsLJTtG7ifi1Bx9lCjZX/XIGI
+-qhQBpGJANZQOYp/jsAgqFI/D8XnaH8nXET+i60RUlWLO7inziQpaFAcQLyagkKmQ
+-iY9r6Z5AGkWwqgZmouLMDvfuVOYUntZmUS8kPFEDTU+VcXtSvNFGPHqqcytuH1kz
+-+zl2QX8CgYB9nFMpqARHl0kJp1UXtq9prUei+Lyu2gvrl3a74w96gqg3yx9+fU/n
+-FzGF2VXnC5n1KvCvQi3xjLNzCOXKM3igu7u50CiaA/HEYmyWyOJw2Nt2+ICvxcCH
+-rnsA8P8I/R5Esl0rvv2BbA1Q1O6SLC+Dfnhf7KulWmNgqVXKllj+Ng==
+------END RSA PRIVATE KEY-----`)
++var serverKey = []byte(`-----BEGIN PRIVATE KEY-----
++MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC33ussVBTRNlQm
++uf8RKOXjPX99onpLwjPdVIYlviwinlEweM13D0BTHFHygOJFiQNGaSiwnaQrj4oy
++T+QtqfYM8f9xN1zXWB+dHRuDAiWzSL8J/jrRDJKLLpfh7ppvQlJfTCbwn79sgb3i
++wCSo7e7Ecp1dkQ9ELzfL2vGh6xZgrUKfdADRYtV/txHEwRHYTvzQZ+AqTQzeenVr
++rzxUJmuk7d+IRFGbxAOvKisMuSacJ/9f2JolQZatQhVfZEYM+9lHpAmXGOguOHp1
++mBL4HxKj+Q5nUmOUQZT+ZUqdlJC5rvan6f/7pnx5Qx/9ysZHe9HGWw2HG7Fkw4Ee
++AzPwkPhxAgMBAAECggEAAMBccGzP1xEiy9o4FdrXjqoav8zdG4gAHejpcYgxWYf3
++v7jJdfgF9j9jQXHf16Ynnhi4eEYapiyfq7s3Ga2SqKsIztUDUBd6ejIRlNbA4fA1
++PkFi8UwDR//60hGFx/7d9vXI4nQ0RdY4mQ+NNTOf6+WM6YizjRhbmpc+JDN7K5rq
++R8yQ3do9IDIuYVPE0yVhoFbbhumMODEwp8fs4d0LIvOYgVwABSWBZ6rxu8+zJCe1
++z5PdfnRqwx4Wscdj4ta1Qe2nAUmChhhouMaWIyhBDdtA0g3VKmhjtmdGKZ/3JPLY
++1IoXuOZRtXWlfpBGk68J6ycxYaHgLqyaVE05CljeyQKBgQDo+AmDO1/odNVk1c+t
++Ri2R2gFs4Z8qosL8iindSz3cM2R8MM2TaQcgK+RlEcqLiuomshGxTx6R0mYOTOw3
++B+Y7QLLMSuoegduQwgli5R9f1FPl9QEkORfJsB4xZ1Xsoq9o0jdKLoH+m9UojqRL
++YnSuLOWXsmq5t0TC1hRUlBkwyQKBgQDKDE8phoWD/EY6xfAf2uN7PW9lVV5NiXEf
++xpu/0zygjtOURrUblnri0kxLsq+QqvboPzVQMT4TwcqkxTQPR20If2rjE1fnFaRe
++vFHDjj1dG/ZtVRbZqbqiL+shbuZTf5moLm07lF+ULjGTuslXfs8TjIs+m0MOC2vc
++phUEtz1GaQKBgQDHaIe77HaLYnXFeb3pcshOr2vI5tZ2iBqeTyTGZkDs2pCIPL26
++D4wp3WgBmtjj2GPT+1dpjW99Ibp5Qx5tfDV1QkvI0dbThhOKNIwUOkpAnF2z16LC
++fpv95uHxJ6JEinvaHRV2SZi7dmdd77pxTDTTYVqkHfN8Q4J3wwZj3uAxAQKBgAJe
++7JrfIjfvQN+1rOCiz+KFUQZOXyHnx/UIfpFcqCx2IJNv1PYy6NQ6hXyp5xd6ehU1
++kKmVOlY/AuK2EatQOj5MSHPLqU9j2J7n9MmnpJ6wEk8sHW2GaVM33rlwtLEsISBx
++EwUM86YoeJp0KaKmMUXYc1XTupCyn5xiMoLwp35pAoGAFmmhpolchEumwmEnIbVl
++pWX6OUMSBiVibmvJNJMzMzOOwe1Z2Y3VE87QKHn97ruftKf+CWh8z717iK0vabeN
++v59oIdqVOra16RmpH1QwV4DQe89rCWCjggi4pOFOiWaX1jX4hOZWFLOR48CTpsy3
++TM+dIMX8CCpN+fNqOCZ9yEE=
++-----END PRIVATE KEY-----
++`)
+ 
+ var serverCert = []byte(`-----BEGIN CERTIFICATE-----
+-MIIDCTCCAfGgAwIBAgIJAPJbY53f15/vMA0GCSqGSIb3DQEBBQUAMBsxGTAXBgNV
+-BAMUEHdlYmhvb2tfdGVzdHNfY2EwIBcNMTcwMjExMDAyMjU0WhgPMjI5MDExMjcw
+-MDIyNTRaMB8xHTAbBgNVBAMMFHdlYmhvb2tfdGVzdHNfc2VydmVyMIIBIjANBgkq
+-hkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2lF1EXRYzsUIwM1vrMM/OIinPvOzqSQS
+-Q0euiUYgcNTw2Y872fNWnQXOP3JDHgzZw231kJbdRxeWgRdeTnvCFUaBzA63GXMM
+-Cljs1sgAVLXnAmWRsE/TzG/OwsZUnyYzQMdG49PAEpw8GlX9t0eojmXPy7C/M0Gn
+-yAMx/UyMrq40lht6gdUI2gYRUofRRtHFs+a0EX8/q+49ciwgQx5inj2BX3Jc2cvc
+-35Y3bSY86CYsAZicPZP84wP5iWkYmvFhJUoS/JY2FMC6CvRFPcTi8Dnp28kHEaqr
+-ocmwajSfyiJe/1qJdMlHAInvTxp9E53cOzfCP6nmHbSKQPxm5u8hSQIDAQABo0ow
+-SDAJBgNVHRMEAjAAMAsGA1UdDwQEAwIF4DAdBgNVHSUEFjAUBggrBgEFBQcDAgYI
+-KwYBBQUHAwEwDwYDVR0RBAgwBocEfwAAATANBgkqhkiG9w0BAQUFAAOCAQEAX/CG
+-3C1nwCWabpBw6h0k7UlDI55nnTH6xHdSX9EFmHz49NmAym9gUwXK5xDPVDNYURjb
+-TD3R2e76Cov7wXRzw99BMzKOhNrMgjiOrc0WT4Ck5MOaKgjzZEIXRSSBllsrF9ut
+-hnnuSaaKwUVn4D/9vPMp/TuZoK7yZaW3Pyv0ScQfpkECDLKYIkXOlyhC/I5Tfbof
+-+zReStbTsc0EWMVLLIAbP7uPf1VcH5HnElh1ignxRAPBsXwF8jQzjUBTWcZ5dEi9
+-ofIrWo+AVKvcoRlyZZyLjOKPzhA5+pwG4yBkWJB5Cshq2trOYVf3+uUN8lz6i57M
+-wqxS1Q1MmtLhyhy79Q==
+------END CERTIFICATE-----`)
++MIIDHTCCAgWgAwIBAgIUZ0416wjaGExJG0AE4HkwjEKsxi4wDQYJKoZIhvcNAQEL
++BQAwGzEZMBcGA1UEAwwQd2ViaG9va190ZXN0c19jYTAgFw0yNjEyMjExMjE0MjBa
++GA8yMTI2MTEyNzEyMTQyMFowHzEdMBsGA1UEAwwUd2ViaG9va190ZXN0c19zZXJ2
++ZXIwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC33ussVBTRNlQmuf8R
++KOXjPX99onpLwjPdVIYlviwinlEweM13D0BTHFHygOJFiQNGaSiwnaQrj4oyT+Qt
++qfYM8f9xN1zXWB+dHRuDAiWzSL8J/jrRDJKLLpfh7ppvQlJfTCbwn79sgb3iwCSo
++7e7Ecp1dkQ9ELzfL2vGh6xZgrUKfdADRYtV/txHEwRHYTvzQZ+AqTQzeenVrrzxU
++Jmuk7d+IRFGbxAOvKisMuSacJ/9f2JolQZatQhVfZEYM+9lHpAmXGOguOHp1mBL4
++HxKj+Q5nUmOUQZT+ZUqdlJC5rvan6f/7pnx5Qx/9ysZHe9HGWw2HG7Fkw4EeAzPw
++kPhxAgMBAAGjUzBRMA8GA1UdEQQIMAaHBH8AAAEwHQYDVR0OBBYEFMS42S8eN/vo
++FKfnjfmR32sF82EIMB8GA1UdIwQYMBaAFIZ2Gv3vfHg9bQ00LGUeq4McsweXMA0G
++CSqGSIb3DQEBCwUAA4IBAQCwMa0sqKXTcpYV+odRqMxKNo/3C3xYwcd1H4KEFLY0
++QbygZLDiPWb4xb4RwmCpWX4rC/tYfOZSA8uZElCTbjp4mzz94XvLNdFZair5mUoi
+++nX7GOUGSqX4nZXAP0S84TyEMyp7TbQ2uqHbGmN7BnY1US5pwJ7cN3d9tqS5bPsD
++jqwAc8FgaibfQGATPnM11II1oRQZhWoxKAUKI4lLbYLcsMifTTcsT+NxGl3m0p+f
++HAJNLnjUIlImPrOU8Bu8u5k+vbpE7XsrUmoRz/MfKGANdxJM9sxDBDihfB6r3+zk
++WGzNxtjSWKi/dkNGX6lCyvnf6gL0FudQK8I3Gp+M1J0x
++-----END CERTIFICATE-----
++`)
+ 
+-var clientKey = []byte(`-----BEGIN RSA PRIVATE KEY-----
+-MIIEowIBAAKCAQEAt6auF7X7jl94ilPpJid6k15/Tnt/hFWMRv2eGeuSBT1YMjDP
+-X5pIaseeIVdXl0ePKzPeyYJma4t7EpGhUO7TX12Cr1e5S8IMExNDpYGti3ncLf1O
+-HP+faJNAlbKMTgf2xr0HPg8Q2lsDKfam/OEn+7jqv3FpZ5guwQQy7beQhWV38YuR
+-vf2ChNJVcalN0h+MRNkT+hsGKGM9XKgKFGknDuCP8N0H7HrP7LLf/tLOMNq/PeMz
+-I6MXMlXmB4VRPMlf1zJGfvE6i0sSbNM0p2ZjArpjhjdveLuvBwan/Guk9vW970ON
+-sNn9gdLiwCSLqzhRy0cTlIJsSnlkhbuOQZsqKwIDAQABAoIBAE2gCVQCWsrJ9dRa
+-NWEoLLpfpeXRc4vG8R0MlCgWl0jZrg7A7NZXCyb/KwqitWY/G/fB2/hGwu3QLfwi
+-TBI+cF+N0fA1Xx/zbFEfwmcRkf4zSuqxd7PwJDv6icD8kCtnWFqWiZokmhYBhCvX
+-kquuq8zNU4QJ9uiPvateD/zEqzSGgMeL+j7RGJsRmh2TnSBgKXLwadRhYLeHiFu/
+-AwoWljlhLNXrCzCLx2kJPIA9CNYYtShhQncfZfkfC0I02vPWX9hu8lMpKQp2MmD9
+-b3DvVW3H6cjAtm/nsjGghYNCngep8uPX2twcrLOZfzJgsZJf+yn/KLWb/yhGBXjd
+-TERHRCECgYEA2i5OfkIrBIPQcjhQCtkjYBgKUKVS54KTTPQQ0zoiGRPkXb6kpqrt
+-kaCKGYXT4oqvQQapNZQykrLUQ/xzbdAAzdIwZ8hTWS5K5cxHOnkmOcPiKu2+jM4I
+-zT7sdAYn0aSbrh1pNRQDV0tQZcI1Urp/OcEuniaEblWhq5/VRCmpCBECgYEA13wg
+-jKRobq4QBoQM8pu1Ha7waeJZ26NcZwCxno0TwH2JZ6X9e4iXfhywUOgVW7hXzcs5
+-2nBciVX5h31u1EDPJz6aPyzzQHi0YspDy/zuO0GWEJxLKm5QMyjh5vakhF5bVP6f
+-Dh3rXts/ZYKk3+p4ezXs2b+uTelowuq8Kk55qnsCgYAy/tvN2v1fAsg3yj27K2F/
+-Vl8i1mF4RybSt8Eu/cl2fxXDa4nkgtMgVJuyt3r82ll4I2xtX4Qqka3Xbiw0oIdv
+-lA9IUqRYld9fss17N1Hd8pDsY8FD++xGvMxbmgy4jXbtzWYHx/O39ZyHDEuWWIzg
+-HO0effY6K72r9aHNWsdtYQKBgQDNXUw8Hbg1u4gkXZdlZEYxevc/Qmz3KXK36+5b
+-uAJaEopwkL7LC/utQjQ7d2RbnI154TRK3Ykjjh+ZJE8K1JVYxo4EpZdTG3Z3LGN+
+-tphpOvGE9R+h2a5vg4gAMZHLYY3TrDL0JkmahoOd/+uYR4L5kgQf5lF9iXTBRyt7
+-enzznwKBgBr9rHUsdd8whEo/UntKaGQ6sqevd/ESxDErUqkTkiTtDAT2vuLQwgA0
+-JnzYUv1/wmoLCz6Nbe6Fg9shAgRY/tz7GI75NBi4HBjp286df6Uu6qEJ4LAELc0+
+-Yh/uRF/H4WkpmBckEXobnRxoX/0HWFY5SETLoG/nwaxJG9YL/Acr
+------END RSA PRIVATE KEY-----`)
++var clientKey = []byte(`-----BEGIN PRIVATE KEY-----
++MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC++0rGrh563ffo
++1i3CAtb2943RDxdcGldIjFt4MrxKWT1x2X0wxLDFHGgjs9KsC3xW8dwcaIUgFWJT
++cZElRGEWaqIhlARTIBTGfHSkW4B5Kw1PPjNhLPiuR5Z7e9Ta4Rxx0UF1lBKJwFgz
++mhrvh+R2b7EVetldztRF5z/BMoqsUha6lCUn9IUofxUs9LWUZLXPP+4C4z0ppH7C
++24wLBAszTC/d32oTs5YxjjDNf56GcbL7RbsHDxiruwLdi28/VGtX5FdcsE5w9E5x
++3PJPwQ022yAB9bxaghyoka9lFGWSJFzUWH3ng4tie0d+OfR6JtED09Dn8RUQL7vc
++K1Fl8vA3AgMBAAECggEADrsVTnPZuAJs/9GdX+yWJiB8GNcAJ0OE3fythXzsVxPB
++EIoFBQD23Y1OXwqcwlZ0dcRcBPju48Wieus0ldpLXs5EyTBAkSTVVWX+HTtNkosG
++kMksb19noxG0grvPdD6O0hyg3u/X6jYi14AYecdSkOwWjaCXKYwthWLL4RwD5Dyi
++fjjpKmdP81uzR+0MdASiwciztz119I+SSan72hsyyDUrAFP+BqRXqrOWa6tLCxg1
++C3abMjKnu2io0VyswZlBD0QrMmq/wWsGqnN5kMoPi8EWDWwXBVjTFu5Xr3jK+GXG
++3XJ3iHp4mv0W1KOGMxo8ddkICulsLGI8bF4dmaZBoQKBgQDuAl5pxSmv892F67eW
++rSa9oeA/nGBDYlVcMoJr/H//7kIfxudbGJaTx9sZW34WtiGBbujZWtS585VoOroP
++IKjoW9WhmZ2MDB4oZrP17MU8WgNQLWRdEecRSZGqwz3+yqpDwCSzYr0He4u7z7pp
++oFw302yDGnecS+maIbKWa0cqxwKBgQDNauiIUmkS9LzF6uA47iz2/b8EPj3WlKO3
++ZDlyf7M/txb3WdFmaLyR1NjdcjkZskTxmluh+VBnOV4pJOUE2O8jJE6ZEYWb2J4I
++MNTRBd7HzpSRXKNg7sXdwRLTd6CylP+uQvrEpZeDrR3xlseDoLHbLCzeFlN8OGCg
++tdX3NJ0fEQKBgA5kcEcfGA0+xueBQIHJCK2w6zmNgDiy6ox/tWlIRIk6ZB89zOGy
++U/Ctxi77XF2NN+t2xHfYSULRWviJjJS7mdsrKnjyLBe659vzkfBOGAM1QjwH8qi6
++G2ntM/TKh6YvpSohpVZ/owSf0OxTfGdEvi7WBxrKb+8wm/ipDv6PkCcjAoGATl5q
++JpAiTDwYxP1t2+pqNzTpqknAt9vvdekDzb4Qec91MJsQu5xbzNtCfYG1bStJCE/W
++g74lQaxuUw4jXa0R1vtkDRvVOHb1G7TdjH1L2DjlD2wjXLjbvlWJxCnQojEcNrSR
++DXMLkg367Y+TwJEPKcn5uCUWZr7vhoC5B94Hz7ECgYEA4NTN7f6FIMS/Bd3kuiVb
++OdS6xsSxMfqZxwbizw93BxrhxHb0vkGuop5SpX4UK8/O78J4UuSLsf8XnCuw2ESZ
++4DehA+yEEG3LwrBLUdcLmVQ+xD1IHnGkJNJkF0CuHJOE5lX6d9vJKEkey2yWFH+H
++6JfVENkOUCZm2yMSuHg4Dj0=
++-----END PRIVATE KEY-----
++`)
+ 
+ var clientCert = []byte(`-----BEGIN CERTIFICATE-----
+-MIIDCTCCAfGgAwIBAgIJAPJbY53f15/wMA0GCSqGSIb3DQEBBQUAMBsxGTAXBgNV
+-BAMUEHdlYmhvb2tfdGVzdHNfY2EwIBcNMTcwMjExMDAyMjU0WhgPMjI5MDExMjcw
+-MDIyNTRaMB8xHTAbBgNVBAMMFHdlYmhvb2tfdGVzdHNfY2xpZW50MIIBIjANBgkq
+-hkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt6auF7X7jl94ilPpJid6k15/Tnt/hFWM
+-Rv2eGeuSBT1YMjDPX5pIaseeIVdXl0ePKzPeyYJma4t7EpGhUO7TX12Cr1e5S8IM
+-ExNDpYGti3ncLf1OHP+faJNAlbKMTgf2xr0HPg8Q2lsDKfam/OEn+7jqv3FpZ5gu
+-wQQy7beQhWV38YuRvf2ChNJVcalN0h+MRNkT+hsGKGM9XKgKFGknDuCP8N0H7HrP
+-7LLf/tLOMNq/PeMzI6MXMlXmB4VRPMlf1zJGfvE6i0sSbNM0p2ZjArpjhjdveLuv
+-Bwan/Guk9vW970ONsNn9gdLiwCSLqzhRy0cTlIJsSnlkhbuOQZsqKwIDAQABo0ow
+-SDAJBgNVHRMEAjAAMAsGA1UdDwQEAwIF4DAdBgNVHSUEFjAUBggrBgEFBQcDAgYI
+-KwYBBQUHAwEwDwYDVR0RBAgwBocEfwAAATANBgkqhkiG9w0BAQUFAAOCAQEAD8aZ
+-E0nof9Rh7s+uwtF70KPgcz71ft0c1+vSmeLm4IkN0f+amcvgaT8xZLwNv1b77NZo
+-uMWXvit24eIuiqzq7umKiHP/UrFv+Rl+9ue+lA3N0e3WikRoJsh3aoIn8BQUBbnX
+-Nr9R69SeRYYRpMrs19N5Wn4gN7Nfie+1FKWsL3myJYDFsg+8GMEcOJ0YdOMALMy0
+-tIJdYji28mTQ++lpGbekjhf7p9wazQ/6CVd8WNpIbGO84QbGCcpCaVM2XxOSiV/F
+-hIGO1Z30SBq8rQw51XbhdRX+uvRM1ya4RuBMCSX/hpsMu9lVRqCzbkU4PvuUTqLA
+-CebKCgjYbM0CWrP9kw==
+------END CERTIFICATE-----`)
++MIIDHTCCAgWgAwIBAgIUZ0416wjaGExJG0AE4HkwjEKsxi8wDQYJKoZIhvcNAQEL
++BQAwGzEZMBcGA1UEAwwQd2ViaG9va190ZXN0c19jYTAgFw0yNjEyMjExMjE0MjBa
++GA8yMTI2MTEyNzEyMTQyMFowHzEdMBsGA1UEAwwUd2ViaG9va190ZXN0c19jbGll
++bnQwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC++0rGrh563ffo1i3C
++Atb2943RDxdcGldIjFt4MrxKWT1x2X0wxLDFHGgjs9KsC3xW8dwcaIUgFWJTcZEl
++RGEWaqIhlARTIBTGfHSkW4B5Kw1PPjNhLPiuR5Z7e9Ta4Rxx0UF1lBKJwFgzmhrv
++h+R2b7EVetldztRF5z/BMoqsUha6lCUn9IUofxUs9LWUZLXPP+4C4z0ppH7C24wL
++BAszTC/d32oTs5YxjjDNf56GcbL7RbsHDxiruwLdi28/VGtX5FdcsE5w9E5x3PJP
++wQ022yAB9bxaghyoka9lFGWSJFzUWH3ng4tie0d+OfR6JtED09Dn8RUQL7vcK1Fl
++8vA3AgMBAAGjUzBRMA8GA1UdEQQIMAaHBH8AAAEwHQYDVR0OBBYEFDE9IuUFBfOd
++cG8QjxvLFowtQsnpMB8GA1UdIwQYMBaAFIZ2Gv3vfHg9bQ00LGUeq4McsweXMA0G
++CSqGSIb3DQEBCwUAA4IBAQApCPXBVEjBcZSTy/dIX3tkUnxVfsszsK4wt++LH9uA
++CdYgTnKd7Q8E0wmRhhhUzGnRY/jyKgSqI3MyjdJf6Ejy7F13ugFEh7yZFStZffHI
++MW2WE5WzqMp+/7NJp3RIe9bSOfCqSz7M/Eaee47TYSTiEIeEnWUNWNRUmQIdhpMD
++Np4PBRoV7v2I8dM9Ol63K1CTCp6hopiSDRaKe+T15MiQARUWUg7ejvTxk31PKxnq
++5SCcoZw/HiyDIaYDZHuaWhiALERamOrBhtADIisKf4+VPuV93T6lYmWgO2XrahtS
++pFAEqwqjt3QW4jwQt1ymtHZTj442ucVCF2dBa8uivQiY
++-----END CERTIFICATE-----
++`)
+diff --git a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+index 0c4f208cfb3..117ec4ea95b 100644
+--- a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+@@ -43,10 +43,10 @@ import (
+ )
+ 
+ const (
+-	errBadCertificate    = "Get .*: remote error: tls: bad certificate"
++	errBadCertificate    = "Get .*: (remote error: tls: (bad certificate|unknown certificate authority)|tls: failed to verify certificate:)"
+ 	errNoConfiguration   = "invalid configuration: no configuration has been provided"
+ 	errMissingCertPath   = "invalid configuration: unable to read %s %s for %s due to open %s: .*"
+-	errSignedByUnknownCA = "Get .*: x509: certificate signed by unknown authority"
++	errSignedByUnknownCA = "certificate signed by unknown authority"
+ )
+ 
+ var (
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
+index bfc11d50c91..0435247f5df 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
+@@ -74,7 +74,7 @@ items:
+ `
+ 
+ // ExampleLocalBuilderLoad demonstrates using a local resource builder to read typed resources from a manifest
+-func ExampleLocalBuilder() {
++func ExampleNewLocalBuilder() {
+ 	// Create a local builder...
+ 	builder := resource.NewLocalBuilder().
+ 		// Configure with a scheme to get typed objects in the versions registered with the scheme.
+diff --git a/staging/src/k8s.io/kube-scheduler/config/v1/types.go b/staging/src/k8s.io/kube-scheduler/config/v1/types.go
+index 353bab4a384..d5dbdac7845 100644
+--- a/staging/src/k8s.io/kube-scheduler/config/v1/types.go
++++ b/staging/src/k8s.io/kube-scheduler/config/v1/types.go
+@@ -238,5 +238,7 @@ type caseInsensitiveExtender *LegacyExtender
+ // UnmarshalJSON implements the json.Unmarshaller interface.
+ // This preserves compatibility with incorrect case-insensitive configuration fields.
+ func (t *LegacyExtender) UnmarshalJSON(b []byte) error {
+-	return gojson.Unmarshal(b, caseInsensitiveExtender(t))
++	// A value alias strips UnmarshalJSON. A named pointer alias recurses under Go 1.27 encoding/json.
++	type extenderAlias LegacyExtender
++	return gojson.Unmarshal(b, (*extenderAlias)(t))
+ }
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
+index 70301ebbbc5..582b31a3d8c 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"crypto/sha1"
+ 	"crypto/tls"
+ 	"crypto/x509"
++	"errors"
+ 	"fmt"
+ 	"io/ioutil"
+ 	"net/http"
+@@ -187,8 +188,8 @@ func verifyWrappedX509UnkownAuthorityErr(t *testing.T, err error) {
+ 	if !ok {
+ 		t.Fatalf("Expected to receive an url.Error, got '%s' (%#v)", err.Error(), err)
+ 	}
+-	x509Err, ok := urlErr.Err.(x509.UnknownAuthorityError)
+-	if !ok {
++	var x509Err x509.UnknownAuthorityError
++	if !errors.As(urlErr.Err, &x509Err) {
+ 		t.Fatalf("Expected to receive a wrapped x509.UnknownAuthorityError, got: '%s' (%#v)", urlErr.Error(), urlErr)
+ 	}
+ 	if msg := x509Err.Error(); msg != "x509: certificate signed by unknown authority" {
+diff --git a/vendor/github.com/vmware/govmomi/vim25/soap/client.go b/vendor/github.com/vmware/govmomi/vim25/soap/client.go
+index 90b9fbe16f6..405cb4175ef 100644
+--- a/vendor/github.com/vmware/govmomi/vim25/soap/client.go
++++ b/vendor/github.com/vmware/govmomi/vim25/soap/client.go
+@@ -323,9 +323,11 @@ func (c *Client) dialTLS(network string, addr string) (net.Conn, error) {
+ 		return conn, nil
+ 	}
+ 
+-	switch err.(type) {
+-	case x509.UnknownAuthorityError:
+-	case x509.HostnameError:
++	// Go 1.20 wraps x509 verification failures in tls.CertificateVerificationError.
++	var unknownAuthority x509.UnknownAuthorityError
++	var hostnameError x509.HostnameError
++	switch {
++	case errors.As(err, &unknownAuthority), errors.As(err, &hostnameError):
+ 	default:
+ 		return nil, err
+ 	}
+diff --git a/vendor/golang.org/x/net/internal/socket/sys_unix.go b/vendor/golang.org/x/net/internal/socket/sys_unix.go
+index d203e2984ca..d46e348d003 100644
+--- a/vendor/golang.org/x/net/internal/socket/sys_unix.go
++++ b/vendor/golang.org/x/net/internal/socket/sys_unix.go
+@@ -8,36 +8,40 @@
+ package socket
+ 
+ import (
+-	"syscall"
+ 	"unsafe"
+-)
+-
+-//go:linkname syscall_getsockopt syscall.getsockopt
+-func syscall_getsockopt(s, level, name int, val unsafe.Pointer, vallen *uint32) error
+-
+-//go:linkname syscall_setsockopt syscall.setsockopt
+-func syscall_setsockopt(s, level, name int, val unsafe.Pointer, vallen uintptr) error
+ 
+-//go:linkname syscall_recvmsg syscall.recvmsg
+-func syscall_recvmsg(s int, msg *syscall.Msghdr, flags int) (int, error)
+-
+-//go:linkname syscall_sendmsg syscall.sendmsg
+-func syscall_sendmsg(s int, msg *syscall.Msghdr, flags int) (int, error)
++	"golang.org/x/sys/unix"
++)
+ 
+ func getsockopt(s uintptr, level, name int, b []byte) (int, error) {
+ 	l := uint32(len(b))
+-	err := syscall_getsockopt(int(s), level, name, unsafe.Pointer(&b[0]), &l)
+-	return int(l), err
++	_, _, errno := unix.Syscall6(unix.SYS_GETSOCKOPT, s, uintptr(level), uintptr(name), uintptr(unsafe.Pointer(&b[0])), uintptr(unsafe.Pointer(&l)), 0)
++	if errno != 0 {
++		return int(l), errno
++	}
++	return int(l), nil
+ }
+ 
+ func setsockopt(s uintptr, level, name int, b []byte) error {
+-	return syscall_setsockopt(int(s), level, name, unsafe.Pointer(&b[0]), uintptr(len(b)))
++	_, _, errno := unix.Syscall6(unix.SYS_SETSOCKOPT, s, uintptr(level), uintptr(name), uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), 0)
++	if errno != 0 {
++		return errno
++	}
++	return nil
+ }
+ 
+ func recvmsg(s uintptr, h *msghdr, flags int) (int, error) {
+-	return syscall_recvmsg(int(s), (*syscall.Msghdr)(unsafe.Pointer(h)), flags)
++	n, _, errno := unix.Syscall(unix.SYS_RECVMSG, s, uintptr(unsafe.Pointer(h)), uintptr(flags))
++	if errno != 0 {
++		return int(n), errno
++	}
++	return int(n), nil
+ }
+ 
+ func sendmsg(s uintptr, h *msghdr, flags int) (int, error) {
+-	return syscall_sendmsg(int(s), (*syscall.Msghdr)(unsafe.Pointer(h)), flags)
++	n, _, errno := unix.Syscall(unix.SYS_SENDMSG, s, uintptr(unsafe.Pointer(h)), uintptr(flags))
++	if errno != 0 {
++		return int(n), errno
++	}
++	return int(n), nil
+ }
+diff --git a/vendor/golang.org/x/tools/go/packages/golist.go b/vendor/golang.org/x/tools/go/packages/golist.go
+index ec417ba830e..05fced3e05c 100644
+--- a/vendor/golang.org/x/tools/go/packages/golist.go
++++ b/vendor/golang.org/x/tools/go/packages/golist.go
+@@ -154,8 +154,7 @@ func goListDriver(cfg *Config, patterns ...string) (*driverResponse, error) {
+ 		go func() {
+ 			var sizes types.Sizes
+ 			sizes, sizeserr = packagesdriver.GetSizesGolist(ctx, state.cfgInvocation(), cfg.gocmdRunner)
+-			// types.SizesFor always returns nil or a *types.StdSizes.
+-			response.dr.Sizes, _ = sizes.(*types.StdSizes)
++			response.dr.Sizes = sizes
+ 			sizeswg.Done()
+ 		}()
+ 	}
+diff --git a/vendor/golang.org/x/tools/go/packages/packages.go b/vendor/golang.org/x/tools/go/packages/packages.go
+index 38475e8712a..56f53702b2e 100644
+--- a/vendor/golang.org/x/tools/go/packages/packages.go
++++ b/vendor/golang.org/x/tools/go/packages/packages.go
+@@ -15,6 +15,7 @@ import (
+ 	"go/scanner"
+ 	"go/token"
+ 	"go/types"
++	"runtime"
+ 	"io/ioutil"
+ 	"log"
+ 	"os"
+@@ -205,7 +206,7 @@ type driverResponse struct {
+ 	NotHandled bool
+ 
+ 	// Sizes, if not nil, is the types.Sizes to use when type checking.
+-	Sizes *types.StdSizes
++	Sizes types.Sizes
+ 
+ 	// Roots is the set of package IDs that make up the root packages.
+ 	// We have to encode this separately because when we encode a single package
+@@ -242,6 +243,9 @@ func Load(cfg *Config, patterns ...string) ([]*Package, error) {
+ 		return nil, err
+ 	}
+ 	l.sizes = response.Sizes
++	if l.sizes == nil {
++		l.sizes = types.SizesFor("gc", runtime.GOARCH)
++	}
+ 	return l.refine(response.Roots, response.Packages...)
+ }
+ 

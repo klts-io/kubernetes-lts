@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 14:04:51 +0000
+Subject: [PATCH] go1.27: fix unit test expectations for release-1.31
+
+---
+ .../src/k8s.io/client-go/tools/events/eventseries_test.go   | 4 ++--
+ test/e2e/framework/pod/wait_test.go                         | 6 +++---
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/staging/src/k8s.io/client-go/tools/events/eventseries_test.go b/staging/src/k8s.io/client-go/tools/events/eventseries_test.go
+index 526101ca648..3cba0c5b7bb 100644
+--- a/staging/src/k8s.io/client-go/tools/events/eventseries_test.go
++++ b/staging/src/k8s.io/client-go/tools/events/eventseries_test.go
+@@ -203,8 +203,8 @@ func TestEventSeriesWithEventSinkImplRace(t *testing.T) {
+ 
+ 	recorder := eventBroadcaster.NewRecorder(scheme.Scheme, "test")
+ 
+-	recorder.Eventf(&v1.ObjectReference{}, nil, v1.EventTypeNormal, "reason", "action", "", "")
+-	recorder.Eventf(&v1.ObjectReference{}, nil, v1.EventTypeNormal, "reason", "action", "", "")
++	recorder.Eventf(&v1.ObjectReference{}, nil, v1.EventTypeNormal, "reason", "action", "%s", "")
++	recorder.Eventf(&v1.ObjectReference{}, nil, v1.EventTypeNormal, "reason", "action", "%s", "")
+ 
+ 	err := wait.PollImmediate(100*time.Millisecond, 5*time.Second, func() (done bool, err error) {
+ 		events, err := kubeClient.EventsV1().Events(metav1.NamespaceDefault).List(context.TODO(), metav1.ListOptions{})
+diff --git a/test/e2e/framework/pod/wait_test.go b/test/e2e/framework/pod/wait_test.go
+index 30ec0229f9f..d2d457d1c9e 100644
+--- a/test/e2e/framework/pod/wait_test.go
++++ b/test/e2e/framework/pod/wait_test.go
+@@ -176,7 +176,7 @@ In [It] at: wait_test.go:58 <time>
+ <klog> wait_test.go:58] Failed inside E2E framework:
+     k8s.io/kubernetes/test/e2e/framework/pod.WaitTimeoutForPodRunningInNamespace()
+     	wait.go
+-    k8s.io/kubernetes/test/e2e/framework/pod_test.glob..func1.2()
++    k8s.io/kubernetes/test/e2e/framework/pod_test.init.func1.2()
+     	wait_test.go:58
+ [FAILED] Timed out after <after>.
+ The function passed to Eventually returned the following error:
+@@ -343,7 +343,7 @@ STEP: waiting for pod pending-pod to run - wait_test.go:70 <time>
+ <klog> wait_test.go:71] Failed inside E2E framework:
+     k8s.io/kubernetes/test/e2e/framework/pod.WaitTimeoutForPodRunningInNamespace()
+     	wait.go
+-    k8s.io/kubernetes/test/e2e/framework/pod_test.glob..func1.5()
++    k8s.io/kubernetes/test/e2e/framework/pod_test.init.func1.5()
+     	wait_test.go:71
+ [FAILED] Timed out after <after>.
+ Expected Pod to be in <v1.PodPhase>: "Running"
+@@ -384,7 +384,7 @@ In [It] at: wait_test.go:75 <time>
+ <klog> wait_test.go:75] Failed inside E2E framework:
+     k8s.io/kubernetes/test/e2e/framework/pod.WaitTimeoutForPodRunningInNamespace()
+     	wait.go
+-    k8s.io/kubernetes/test/e2e/framework/pod_test.glob..func1.6()
++    k8s.io/kubernetes/test/e2e/framework/pod_test.init.func1.6()
+     	wait_test.go:75
+ [FAILED] Told to stop trying after <after>.
+ Expected pod to reach phase "Running", got final phase "Failed" instead:

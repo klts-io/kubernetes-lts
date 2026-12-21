@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 00:00:00 +0000
+Subject: [PATCH] go1.25: fix tokeninternal compile failure
+
+---
+ .../tools/internal/tokeninternal/tokeninternal.go | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/vendor/golang.org/x/tools/internal/tokeninternal/tokeninternal.go b/vendor/golang.org/x/tools/internal/tokeninternal/tokeninternal.go
+index 7e638ec24fc..2144280efad 100644
+--- a/vendor/golang.org/x/tools/internal/tokeninternal/tokeninternal.go
++++ b/vendor/golang.org/x/tools/internal/tokeninternal/tokeninternal.go
+@@ -73,9 +73,18 @@ func AddExistingFiles(fset *token.FileSet, files []*token.File) {
+ 		_     *token.File // changed to atomic.Pointer[token.File] in go1.19
+ 	}
+ 
+-	// If the size of token.FileSet changes, this will fail to compile.
+-	const delta = int64(unsafe.Sizeof(tokenFileSet{})) - int64(unsafe.Sizeof(token.FileSet{}))
+-	var _ [-delta * delta]int
++	// If token.FileSet layout changed (for example in go1.25), prefer using
++	// the standard-library API when available.
++	if unsafe.Sizeof(tokenFileSet{}) != unsafe.Sizeof(token.FileSet{}) {
++		type addExistingFiles interface {
++			AddExistingFiles(...*token.File)
++		}
++		if fs, ok := interface{}(fset).(addExistingFiles); ok {
++			fs.AddExistingFiles(files...)
++			return
++		}
++		panic("unexpected token.FileSet size")
++	}
+ 
+ 	type uP = unsafe.Pointer
+ 	var ptr *tokenFileSet

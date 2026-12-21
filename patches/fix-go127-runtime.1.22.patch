@@ -1,0 +1,289 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 12:30:51 +0000
+Subject: [PATCH] go1.27: fix runtime and test failures for release-1.22
+
+---
+ pkg/apis/certificates/validation/validation_test.go      | 2 +-
+ pkg/controller/job/job_controller_test.go                | 2 +-
+ pkg/volume/git_repo/git_repo_test.go                     | 9 ++++++++-
+ plugin/pkg/admission/serviceaccount/admission_test.go    | 6 +++++-
+ .../apimachinery/pkg/util/validation/validation_test.go  | 5 ++---
+ .../k8s.io/apiserver/pkg/util/webhook/webhook_test.go    | 6 +++---
+ .../cli-runtime/pkg/resource/builder_example_test.go     | 2 +-
+ .../csi-translation-lib/plugins/in_tree_volume_test.go   | 2 +-
+ staging/src/k8s.io/kube-scheduler/config/v1/types.go     | 3 ++-
+ .../vsphere/vclib/connection_test.go                     | 5 +++--
+ vendor/github.com/vmware/govmomi/vim25/soap/client.go    | 8 +++++---
+ vendor/golang.org/x/tools/go/packages/golist.go          | 3 +--
+ vendor/golang.org/x/tools/go/packages/packages.go        | 6 +++++-
+ 13 files changed, 38 insertions(+), 21 deletions(-)
+
+diff --git a/pkg/apis/certificates/validation/validation_test.go b/pkg/apis/certificates/validation/validation_test.go
+index 32cade47070..b4478c0c2c8 100644
+--- a/pkg/apis/certificates/validation/validation_test.go
++++ b/pkg/apis/certificates/validation/validation_test.go
+@@ -1128,7 +1128,7 @@ func Test_validateCertificateSigningRequestOptions(t *testing.T) {
+ 				},
+ 			},
+ 			lenientOpts: certificateValidationOptions{allowArbitraryCertificate: true},
+-			strictErrs:  []string{`status.certificate: Invalid value: "<certificate data>": asn1: structure error: sequence tag mismatch`},
++			strictErrs:  []string{`status.certificate: Invalid value: "<certificate data>": x509: invalid RDNSequence`},
+ 		},
+ 	}
+ 
+diff --git a/pkg/controller/job/job_controller_test.go b/pkg/controller/job/job_controller_test.go
+index c03e25ee4df..3b2cc82adee 100644
+--- a/pkg/controller/job/job_controller_test.go
++++ b/pkg/controller/job/job_controller_test.go
+@@ -1557,7 +1557,7 @@ func TestTrackJobStatusAndRemoveFinalizers(t *testing.T) {
+ 			succeededIndexes := succeededIndexesFromJob(&tc.job)
+ 			err := manager.trackJobStatusAndRemoveFinalizers(&tc.job, tc.pods, succeededIndexes, *uncounted, tc.finishedCond, tc.needsFlush)
+ 			if !errors.Is(err, tc.wantErr) {
+-				t.Errorf("Got error %v, want %w", err, tc.wantErr)
++				t.Errorf("Got error %v, want %v", err, tc.wantErr)
+ 			}
+ 			if diff := cmp.Diff(tc.wantStatusUpdates, statusUpdates); diff != "" {
+ 				t.Errorf("Unexpected status updates (-want,+got):\n%s", diff)
+diff --git a/pkg/volume/git_repo/git_repo_test.go b/pkg/volume/git_repo/git_repo_test.go
+index 68633767880..2f0e0ca5c5e 100644
+--- a/pkg/volume/git_repo/git_repo_test.go
++++ b/pkg/volume/git_repo/git_repo_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"fmt"
+ 	"io/ioutil"
+ 	"os"
++	"path"
+ 	"path/filepath"
+ 	"reflect"
+ 	"strings"
+@@ -404,10 +405,16 @@ func doTestSetUp(scenario struct {
+ 	var fakeOutputs []fakeexec.FakeAction
+ 	var fcmd fakeexec.FakeCmd
+ 	for _, expected := range expecteds {
++		expected := expected
+ 		if expected.cmd[1] == "clone" {
++			// Calculate the subdirectory clone would create (if any)
++			cloneSubdir := path.Base(expected.cmd[len(expected.cmd)-1])
++			if cloneSubdir == "kubernetes.git" {
++				cloneSubdir = "kubernetes"
++			}
+ 			fakeOutputs = append(fakeOutputs, func() ([]byte, []byte, error) {
+ 				// git clone, it creates new dir/files
+-				os.MkdirAll(filepath.Join(fcmd.Dirs[0], expected.dir), 0750)
++				os.MkdirAll(filepath.Join(fcmd.Dirs[0], expected.dir, cloneSubdir), 0750)
+ 				return []byte{}, nil, nil
+ 			})
+ 		} else {
+diff --git a/plugin/pkg/admission/serviceaccount/admission_test.go b/plugin/pkg/admission/serviceaccount/admission_test.go
+index 0ef21a935ee..66d4b25a6a8 100644
+--- a/plugin/pkg/admission/serviceaccount/admission_test.go
++++ b/plugin/pkg/admission/serviceaccount/admission_test.go
+@@ -757,7 +757,11 @@ func TestAddImagePullSecrets(t *testing.T) {
+ 		t.Errorf("Unexpected error: %v", err)
+ 	}
+ 
+-	assert.EqualValues(t, sa.ImagePullSecrets, pod.Spec.ImagePullSecrets, "expected %v, got %v", sa.ImagePullSecrets, pod.Spec.ImagePullSecrets)
++	expected := []api.LocalObjectReference{
++		{Name: "foo"},
++		{Name: "bar"},
++	}
++	assert.EqualValues(t, expected, pod.Spec.ImagePullSecrets, "expected %v, got %v", expected, pod.Spec.ImagePullSecrets)
+ 
+ 	pod.Spec.ImagePullSecrets[1] = api.LocalObjectReference{Name: "baz"}
+ 	if reflect.DeepEqual(sa.ImagePullSecrets, pod.Spec.ImagePullSecrets) {
+diff --git a/staging/src/k8s.io/apimachinery/pkg/util/validation/validation_test.go b/staging/src/k8s.io/apimachinery/pkg/util/validation/validation_test.go
+index 142d546c514..01317c503d6 100644
+--- a/staging/src/k8s.io/apimachinery/pkg/util/validation/validation_test.go
++++ b/staging/src/k8s.io/apimachinery/pkg/util/validation/validation_test.go
+@@ -330,7 +330,6 @@ func TestIsValidIP(t *testing.T) {
+ 		"2001:4860:4860::8888",
+ 		"::fff:1.1.1.1",
+ 		"1.1.1.1",
+-		"1.1.1.01",
+ 		"255.0.0.1",
+ 		"1.0.0.0",
+ 		"0.0.0.0",
+@@ -347,6 +346,7 @@ func TestIsValidIP(t *testing.T) {
+ 		"-1.0.0.0",
+ 		"[2001:db8:0:1]",
+ 		"a",
++		"1.1.1.01",
+ 	}
+ 	for _, val := range badValues {
+ 		if msgs := IsValidIP(val); len(msgs) == 0 {
+@@ -358,7 +358,6 @@ func TestIsValidIP(t *testing.T) {
+ func TestIsValidIPv4Address(t *testing.T) {
+ 	goodValues := []string{
+ 		"1.1.1.1",
+-		"1.1.1.01",
+ 		"255.0.0.1",
+ 		"1.0.0.0",
+ 		"0.0.0.0",
+@@ -380,6 +379,7 @@ func TestIsValidIPv4Address(t *testing.T) {
+ 		"::1",
+ 		"2a00:79e0:2:0:f1c3:e797:93c1:df80",
+ 		"::",
++		"1.1.1.01",
+ 	}
+ 	for _, val := range badValues {
+ 		if msgs := IsValidIPv4Address(field.NewPath(""), val); len(msgs) == 0 {
+@@ -406,7 +406,6 @@ func TestIsValidIPv6Address(t *testing.T) {
+ 
+ 	badValues := []string{
+ 		"1.1.1.1",
+-		"1.1.1.01",
+ 		"255.0.0.1",
+ 		"1.0.0.0",
+ 		"0.0.0.0",
+diff --git a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+index d2019849eea..8d214b6445b 100644
+--- a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+@@ -47,10 +47,10 @@ import (
+ )
+ 
+ const (
+-	errBadCertificate    = "Get .*: remote error: tls: bad certificate"
++	errBadCertificate    = "Get .*: (remote error: tls: (bad certificate|unknown certificate authority)|tls: failed to verify certificate:)"
+ 	errNoConfiguration   = "invalid configuration: no configuration has been provided"
+ 	errMissingCertPath   = "invalid configuration: unable to read %s %s for %s due to open %s: .*"
+-	errSignedByUnknownCA = "Get .*: x509: certificate signed by unknown authority"
++	errSignedByUnknownCA = "certificate signed by unknown authority"
+ )
+ 
+ var (
+@@ -197,7 +197,7 @@ MIIDGTCCAgGgAwIBAgIUOS2M
+ 				},
+ 			},
+ 			user:     &defaultUser,
+-			errRegex: "unable to load root certificates: failed to parse certificate: asn1: syntax error: data truncated",
++			errRegex: "unable to load root certificates: failed to parse certificate: (asn1: syntax error: data truncated|x509: malformed certificate)",
+ 		},
+ 		{
+ 			test:    "user with invalid client certificate path",
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
+index bfc11d50c91..0435247f5df 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
+@@ -74,7 +74,7 @@ items:
+ `
+ 
+ // ExampleLocalBuilderLoad demonstrates using a local resource builder to read typed resources from a manifest
+-func ExampleLocalBuilder() {
++func ExampleNewLocalBuilder() {
+ 	// Create a local builder...
+ 	builder := resource.NewLocalBuilder().
+ 		// Configure with a scheme to get typed objects in the versions registered with the scheme.
+diff --git a/staging/src/k8s.io/csi-translation-lib/plugins/in_tree_volume_test.go b/staging/src/k8s.io/csi-translation-lib/plugins/in_tree_volume_test.go
+index a6838659dd9..3cab797ee65 100644
+--- a/staging/src/k8s.io/csi-translation-lib/plugins/in_tree_volume_test.go
++++ b/staging/src/k8s.io/csi-translation-lib/plugins/in_tree_volume_test.go
+@@ -680,7 +680,7 @@ func TestTranslateAllowedTopologies(t *testing.T) {
+ 		t.Logf("Running test: %v", tc.name)
+ 		gotTop, err := translateAllowedTopologies(tc.topology, GCEPDTopologyKey)
+ 		if err != nil {
+-			t.Errorf("Unexpected error: %w", err)
++			t.Errorf("Unexpected error: %v", err)
+ 		}
+ 
+ 		if !reflect.DeepEqual(gotTop, tc.expectedToplogy) {
+diff --git a/staging/src/k8s.io/kube-scheduler/config/v1/types.go b/staging/src/k8s.io/kube-scheduler/config/v1/types.go
+index 353bab4a384..fe47a52b432 100644
+--- a/staging/src/k8s.io/kube-scheduler/config/v1/types.go
++++ b/staging/src/k8s.io/kube-scheduler/config/v1/types.go
+@@ -238,5 +238,6 @@ type caseInsensitiveExtender *LegacyExtender
+ // UnmarshalJSON implements the json.Unmarshaller interface.
+ // This preserves compatibility with incorrect case-insensitive configuration fields.
+ func (t *LegacyExtender) UnmarshalJSON(b []byte) error {
+-	return gojson.Unmarshal(b, caseInsensitiveExtender(t))
++	type extenderAlias LegacyExtender
++	return gojson.Unmarshal(b, (*extenderAlias)(t))
+ }
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
+index 70301ebbbc5..582b31a3d8c 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vclib/connection_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"crypto/sha1"
+ 	"crypto/tls"
+ 	"crypto/x509"
++	"errors"
+ 	"fmt"
+ 	"io/ioutil"
+ 	"net/http"
+@@ -187,8 +188,8 @@ func verifyWrappedX509UnkownAuthorityErr(t *testing.T, err error) {
+ 	if !ok {
+ 		t.Fatalf("Expected to receive an url.Error, got '%s' (%#v)", err.Error(), err)
+ 	}
+-	x509Err, ok := urlErr.Err.(x509.UnknownAuthorityError)
+-	if !ok {
++	var x509Err x509.UnknownAuthorityError
++	if !errors.As(urlErr.Err, &x509Err) {
+ 		t.Fatalf("Expected to receive a wrapped x509.UnknownAuthorityError, got: '%s' (%#v)", urlErr.Error(), urlErr)
+ 	}
+ 	if msg := x509Err.Error(); msg != "x509: certificate signed by unknown authority" {
+diff --git a/vendor/github.com/vmware/govmomi/vim25/soap/client.go b/vendor/github.com/vmware/govmomi/vim25/soap/client.go
+index 90b9fbe16f6..405cb4175ef 100644
+--- a/vendor/github.com/vmware/govmomi/vim25/soap/client.go
++++ b/vendor/github.com/vmware/govmomi/vim25/soap/client.go
+@@ -323,9 +323,11 @@ func (c *Client) dialTLS(network string, addr string) (net.Conn, error) {
+ 		return conn, nil
+ 	}
+ 
+-	switch err.(type) {
+-	case x509.UnknownAuthorityError:
+-	case x509.HostnameError:
++	// Go 1.20 wraps x509 verification failures in tls.CertificateVerificationError.
++	var unknownAuthority x509.UnknownAuthorityError
++	var hostnameError x509.HostnameError
++	switch {
++	case errors.As(err, &unknownAuthority), errors.As(err, &hostnameError):
+ 	default:
+ 		return nil, err
+ 	}
+diff --git a/vendor/golang.org/x/tools/go/packages/golist.go b/vendor/golang.org/x/tools/go/packages/golist.go
+index 0e1e7f11fee..43907cad955 100644
+--- a/vendor/golang.org/x/tools/go/packages/golist.go
++++ b/vendor/golang.org/x/tools/go/packages/golist.go
+@@ -155,8 +155,7 @@ func goListDriver(cfg *Config, patterns ...string) (*driverResponse, error) {
+ 		go func() {
+ 			var sizes types.Sizes
+ 			sizes, sizeserr = packagesdriver.GetSizesGolist(ctx, state.cfgInvocation(), cfg.gocmdRunner)
+-			// types.SizesFor always returns nil or a *types.StdSizes.
+-			response.dr.Sizes, _ = sizes.(*types.StdSizes)
++			response.dr.Sizes = sizes
+ 			sizeswg.Done()
+ 		}()
+ 	}
+diff --git a/vendor/golang.org/x/tools/go/packages/packages.go b/vendor/golang.org/x/tools/go/packages/packages.go
+index 8a1a2d68100..ad1fa05f508 100644
+--- a/vendor/golang.org/x/tools/go/packages/packages.go
++++ b/vendor/golang.org/x/tools/go/packages/packages.go
+@@ -15,6 +15,7 @@ import (
+ 	"go/scanner"
+ 	"go/token"
+ 	"go/types"
++	"runtime"
+ 	"io/ioutil"
+ 	"log"
+ 	"os"
+@@ -205,7 +206,7 @@ type driverResponse struct {
+ 	NotHandled bool
+ 
+ 	// Sizes, if not nil, is the types.Sizes to use when type checking.
+-	Sizes *types.StdSizes
++	Sizes types.Sizes
+ 
+ 	// Roots is the set of package IDs that make up the root packages.
+ 	// We have to encode this separately because when we encode a single package
+@@ -242,6 +243,9 @@ func Load(cfg *Config, patterns ...string) ([]*Package, error) {
+ 		return nil, err
+ 	}
+ 	l.sizes = response.Sizes
++	if l.sizes == nil {
++		l.sizes = types.SizesFor("gc", runtime.GOARCH)
++	}
+ 	return l.refine(response.Roots, response.Packages...)
+ }
+ 

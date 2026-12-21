@@ -82,7 +82,7 @@ expect_releases "single patch file" "v1.20.15-lts.3,v1.19.16-lts.4,v1.18.20-lts.
   --event pull_request --changed-file patches/nokmem.1.20.patch
 
 expect_releases "inherited ci patch" "v1.32.13-lts.2" \
-  --event pull_request --changed-file patches/bump-go-1-25-9.1.32.patch
+  --event pull_request --changed-file patches/bump-go-1-27-4.1.32.patch
 
 expect_releases "shared hack change" "${MUST_ALL}" \
   --event pull_request --changed-file hack/test.sh
@@ -165,7 +165,7 @@ expect_releases "base ci release change" "v1.31.14-lts.2" \
 
 expect_releases "multi-version patch files" "v1.32.13-lts.2,v1.28.15-lts.3" \
   --event pull_request \
-  --changed-file patches/bump-go-1-25-9.1.32.patch \
+  --changed-file patches/bump-go-1-27-4.1.32.patch \
   --changed-file patches/fix-scheduler-volumebinding.1.28.patch
 
 echo "All select_releases tests passed."

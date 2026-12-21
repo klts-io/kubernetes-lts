@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: codex <codex@local>
-Date: Wed, 15 Apr 2026 12:45:56 +0800
-Subject: [PATCH] build: bump Go to 1.25.9 for release-1.29
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 00:00:00 +0000
+Subject: [PATCH] build: bump Go to 1.27.4 for release-1.29
 
 ---
  .go-version                     | 2 +-
@@ -13,23 +13,23 @@ Subject: [PATCH] build: bump Go to 1.25.9 for release-1.29
  6 files changed, 8 insertions(+), 8 deletions(-)
 
 diff --git a/.go-version b/.go-version
-index fa994bd7197..9b9ebced0e9 100644
+index fa994bd7197..d8bc5963a6d 100644
 --- a/.go-version
 +++ b/.go-version
 @@ -1 +1 @@
 -1.23.6
 \ No newline at end of file
-+1.25.9
++1.27.4
 \ No newline at end of file
 diff --git a/build/build-image/cross/VERSION b/build/build-image/cross/VERSION
-index 55f1fb049ab..306a07c99c8 100644
+index 55f1fb049ab..b3673342344 100644
 --- a/build/build-image/cross/VERSION
 +++ b/build/build-image/cross/VERSION
 @@ -1 +1 @@
 -v1.29.0-go1.23.6-bullseye.0
-+v1.33.0-go1.25.9-bullseye.0
++v1.38.0-go1.27.4-bullseye.0
 diff --git a/build/common.sh b/build/common.sh
-index 06292442695..9fd9730fd81 100755
+index 06292442695..613fe43cbce 100755
 --- a/build/common.sh
 +++ b/build/common.sh
 @@ -97,7 +97,7 @@ readonly KUBE_CONTAINER_RSYNC_PORT=8730
@@ -37,12 +37,12 @@ index 06292442695..9fd9730fd81 100755
  # These are the default versions (image tags) for their respective base images.
  readonly __default_distroless_iptables_version=v0.5.13
 -readonly __default_go_runner_version=v2.4.0-go1.23.6-bookworm.0
-+readonly __default_go_runner_version=v2.4.0-go1.25.9-bookworm.0
++readonly __default_go_runner_version=v2.4.0-go1.27.4-bookworm.0
  readonly __default_setcap_version=bookworm-v1.0.3
  
  # These are the base images for the Docker-wrapped binaries.
 diff --git a/build/dependencies.yaml b/build/dependencies.yaml
-index 876fa1484b4..6fdb747bd81 100644
+index 876fa1484b4..8ab7b5d1c9e 100644
 --- a/build/dependencies.yaml
 +++ b/build/dependencies.yaml
 @@ -118,7 +118,7 @@ dependencies:
@@ -50,7 +50,7 @@ index 876fa1484b4..6fdb747bd81 100644
    # Golang
    - name: "golang: upstream version"
 -    version: 1.23.6
-+    version: 1.25.9
++    version: 1.27.4
      refPaths:
      - path: .go-version
      - path: build/build-image/cross/VERSION
@@ -59,7 +59,7 @@ index 876fa1484b4..6fdb747bd81 100644
  
    - name: "registry.k8s.io/kube-cross: dependents"
 -    version: v1.29.0-go1.23.6-bullseye.0
-+    version: v1.33.0-go1.25.9-bullseye.0
++    version: v1.38.0-go1.27.4-bullseye.0
      refPaths:
      - path: build/build-image/cross/VERSION
  
@@ -68,12 +68,12 @@ index 876fa1484b4..6fdb747bd81 100644
  
    - name: "registry.k8s.io/go-runner: dependents"
 -    version: v2.4.0-go1.23.6-bookworm.0
-+    version: v2.4.0-go1.25.9-bookworm.0
++    version: v2.4.0-go1.27.4-bookworm.0
      refPaths:
      - path: build/common.sh
        match: __default_go_runner_version=
 diff --git a/staging/publishing/rules.yaml b/staging/publishing/rules.yaml
-index 5cb6a90509a..9458bef33d6 100644
+index 5cb6a90509a..a71ec466717 100644
 --- a/staging/publishing/rules.yaml
 +++ b/staging/publishing/rules.yaml
 @@ -2803,4 +2803,4 @@ rules:
@@ -81,9 +81,9 @@ index 5cb6a90509a..9458bef33d6 100644
  recursive-delete-patterns:
  - '*/.gitattributes'
 -default-go-version: 1.23.6
-+default-go-version: 1.25.9
++default-go-version: 1.27.4
 diff --git a/test/images/Makefile b/test/images/Makefile
-index a2bd6fb83a3..26d4d3546b1 100644
+index a2bd6fb83a3..081a3f4679f 100644
 --- a/test/images/Makefile
 +++ b/test/images/Makefile
 @@ -16,7 +16,7 @@ REGISTRY ?= registry.k8s.io/e2e-test-images
@@ -91,7 +91,7 @@ index a2bd6fb83a3..26d4d3546b1 100644
  DOCKER_CERT_BASE_PATH ?=
  QEMUVERSION=v5.1.0-2
 -GOLANG_VERSION=1.23.6
-+GOLANG_VERSION=1.25.9
++GOLANG_VERSION=1.27.4
  export
  
  ifndef WHAT
