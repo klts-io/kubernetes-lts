@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 01:10:34 -0700
-Subject: [PATCH] go1.25: fix tokeninternal and printf-style vet failures
+Subject: [PATCH 1/2] go1.25: fix tokeninternal and printf-style vet failures
 
 Unit tests run in GOPATH mode, so files are vetted at the toolchain
 language version and go1.24+ reports non-constant format strings in
@@ -1542,3 +1542,103 @@ index 7e638ec24fc..2144280efad 100644
  
  	type uP = unsafe.Pointer
  	var ptr *tokenFileSet
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 02:17:56 -0700
+Subject: [PATCH 2/2] go1.25: fix unit tests
+
+- vendor/golang.org/x/tools: since go1.21 types.SizesFor no longer
+  returns a *types.StdSizes; convert it instead of dropping it, which
+  made test/typecheck panic.
+- apiserver webhook: upstream bfce92e20fd (x509sha1 GODEBUG removal in
+  go1.24).
+- test/e2e/framework: go1.22 renamed package-level closures from
+  glob..func to init.func; normalize both names when comparing, like
+  upstream 83c37acb21f.
+---
+ .../apiserver/pkg/util/webhook/webhook_test.go    |  4 ++--
+ test/e2e/framework/internal/output/output.go      | 15 ++++++++++++---
+ vendor/golang.org/x/tools/go/packages/golist.go   | 14 ++++++++++++--
+ 3 files changed, 26 insertions(+), 7 deletions(-)
+
+diff --git a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+index 12652d24757..61590a67e28 100644
+--- a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+@@ -407,14 +407,14 @@ func TestTLSConfig(t *testing.T) {
+ 			test:       "server cert with SHA1 signature",
+ 			clientCA:   caCert,
+ 			serverCert: append(append(sha1ServerCertInter, byte('\n')), caCertInter...), serverKey: serverKey,
+-			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA \\(temporarily override with GODEBUG=x509sha1=1\\)",
++			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA",
+ 			increaseSHA1SignatureWarnCounter: true,
+ 		},
+ 		{
+ 			test:       "server cert signed by an intermediate CA with SHA1 signature",
+ 			clientCA:   caCert,
+ 			serverCert: append(append(serverCertInterSHA1, byte('\n')), caCertInterSHA1...), serverKey: serverKey,
+-			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA \\(temporarily override with GODEBUG=x509sha1=1\\)",
++			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA",
+ 			increaseSHA1SignatureWarnCounter: true,
+ 		},
+ 	}
+diff --git a/test/e2e/framework/internal/output/output.go b/test/e2e/framework/internal/output/output.go
+index c778a72576e..4a27b9100bd 100644
+--- a/test/e2e/framework/internal/output/output.go
++++ b/test/e2e/framework/internal/output/output.go
+@@ -51,13 +51,13 @@ func TestGinkgoOutput(t *testing.T, expected SuiteResults, runSpecsArgs ...inter
+ 			if expected[i].NormalizeOutput != nil {
+ 				output = expected[i].NormalizeOutput(output)
+ 			}
+-			assert.Equal(t, expected[i].Output, output, "output from test #%d (%s)", i, expected[i].Name)
+-			assert.Equal(t, expected[i].Stack, actual[i].Stack, "stack from test #%d (%s)", i, expected[i].Name)
++			assert.Equal(t, normalizeInitFunctions(expected[i].Output), normalizeInitFunctions(output), "output from test #%d (%s)", i, expected[i].Name)
++			assert.Equal(t, normalizeInitFunctions(expected[i].Stack), normalizeInitFunctions(actual[i].Stack), "stack from test #%d (%s)", i, expected[i].Name)
+ 			failure := actual[i].Failure
+ 			if expected[i].NormalizeFailure != nil {
+ 				failure = expected[i].NormalizeFailure(failure)
+ 			}
+-			assert.Equal(t, expected[i].Failure, failure, "failure from test #%d (%s)", i, expected[i].Name)
++			assert.Equal(t, normalizeInitFunctions(expected[i].Failure), normalizeInitFunctions(failure), "failure from test #%d (%s)", i, expected[i].Name)
+ 		}
+ 	}
+ }
+@@ -155,3 +155,12 @@ func normalizeLocation(in string) string {
+ 	out = klogPrefix.ReplaceAllString(out, "<klog> ")
+ 	return out
+ }
++
++var initFunc = regexp.MustCompile(`(init\.+func|glob\.+func)`)
++
++// normalizeInitFunctions maps both init.func (used by Go >= 1.22) and
++// glob..func (used by Go < 1.22) to <init.func>.
++func normalizeInitFunctions(in string) string {
++	out := initFunc.ReplaceAllString(in, "<init.func>")
++	return out
++}
+diff --git a/vendor/golang.org/x/tools/go/packages/golist.go b/vendor/golang.org/x/tools/go/packages/golist.go
+index 58230038a7c..1721e1236d4 100644
+--- a/vendor/golang.org/x/tools/go/packages/golist.go
++++ b/vendor/golang.org/x/tools/go/packages/golist.go
+@@ -155,8 +155,18 @@ func goListDriver(cfg *Config, patterns ...string) (*driverResponse, error) {
+ 		go func() {
+ 			var sizes types.Sizes
+ 			sizes, sizeserr = packagesdriver.GetSizesGolist(ctx, state.cfgInvocation(), cfg.gocmdRunner)
+-			// types.SizesFor always returns nil or a *types.StdSizes.
+-			response.dr.Sizes, _ = sizes.(*types.StdSizes)
++			// Since go1.21, types.SizesFor may return a value that is not a
++			// *types.StdSizes, so convert it instead of dropping it.
++			switch s := sizes.(type) {
++			case nil:
++			case *types.StdSizes:
++				response.dr.Sizes = s
++			default:
++				response.dr.Sizes = &types.StdSizes{
++					WordSize: s.Sizeof(types.Typ[types.Uintptr]),
++					MaxAlign: s.Alignof(types.Typ[types.Float64]),
++				}
++			}
+ 			sizeswg.Done()
+ 		}()
+ 	}

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 01:10:33 -0700
-Subject: [PATCH] go1.25: fix printf-style vet failures
+Subject: [PATCH 1/2] go1.25: fix printf-style vet failures
 
 Unit tests run in GOPATH mode, so files are vetted at the toolchain
 language version and go1.24+ reports non-constant format strings in
@@ -1631,3 +1631,65 @@ index 7c9c0407053..8662a552b0c 100644
  	}
  	return &summary, nil
  }
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 02:17:55 -0700
+Subject: [PATCH 2/2] go1.25: fix unit tests
+
+- vendor/golang.org/x/tools: since go1.21 types.SizesFor no longer
+  returns a *types.StdSizes; convert it instead of dropping it, which
+  made test/typecheck panic.
+- apiserver webhook: upstream bfce92e20fd (x509sha1 GODEBUG removal in
+  go1.24).
+---
+ .../apiserver/pkg/util/webhook/webhook_test.go     |  4 ++--
+ vendor/golang.org/x/tools/go/packages/golist.go    | 14 ++++++++++++--
+ 2 files changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+index 12652d24757..61590a67e28 100644
+--- a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+@@ -407,14 +407,14 @@ func TestTLSConfig(t *testing.T) {
+ 			test:       "server cert with SHA1 signature",
+ 			clientCA:   caCert,
+ 			serverCert: append(append(sha1ServerCertInter, byte('\n')), caCertInter...), serverKey: serverKey,
+-			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA \\(temporarily override with GODEBUG=x509sha1=1\\)",
++			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA",
+ 			increaseSHA1SignatureWarnCounter: true,
+ 		},
+ 		{
+ 			test:       "server cert signed by an intermediate CA with SHA1 signature",
+ 			clientCA:   caCert,
+ 			serverCert: append(append(serverCertInterSHA1, byte('\n')), caCertInterSHA1...), serverKey: serverKey,
+-			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA \\(temporarily override with GODEBUG=x509sha1=1\\)",
++			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA",
+ 			increaseSHA1SignatureWarnCounter: true,
+ 		},
+ 	}
+diff --git a/vendor/golang.org/x/tools/go/packages/golist.go b/vendor/golang.org/x/tools/go/packages/golist.go
+index 6bb7168d2e3..af554c5c4ef 100644
+--- a/vendor/golang.org/x/tools/go/packages/golist.go
++++ b/vendor/golang.org/x/tools/go/packages/golist.go
+@@ -155,8 +155,18 @@ func goListDriver(cfg *Config, patterns ...string) (*driverResponse, error) {
+ 		go func() {
+ 			var sizes types.Sizes
+ 			sizes, sizeserr = packagesdriver.GetSizesGolist(ctx, state.cfgInvocation(), cfg.gocmdRunner)
+-			// types.SizesFor always returns nil or a *types.StdSizes.
+-			response.dr.Sizes, _ = sizes.(*types.StdSizes)
++			// Since go1.21, types.SizesFor may return a value that is not a
++			// *types.StdSizes, so convert it instead of dropping it.
++			switch s := sizes.(type) {
++			case nil:
++			case *types.StdSizes:
++				response.dr.Sizes = s
++			default:
++				response.dr.Sizes = &types.StdSizes{
++					WordSize: s.Sizeof(types.Typ[types.Uintptr]),
++					MaxAlign: s.Alignof(types.Typ[types.Float64]),
++				}
++			}
+ 			sizeswg.Done()
+ 		}()
+ 	}
