@@ -3344,18 +3344,18 @@ github.com/aojea/sloppy-netparser@v0.0.0-20210819225411-1b3bd8b3b975
 over the non-vendored sources, and add the k8s.io/utils requirement to
 the staging modules that now import it.
 ---
- .../images/etcd/migrate/integration_test.go   |   6 +-
+ .../images/etcd/migrate/integration_test.go   |   5 +-
  .../nodeipamcontroller.go                     |   4 +-
  .../app/options/options_test.go               |   7 +-
  .../app/options/validation_test.go            |   7 +-
  cmd/kube-apiserver/app/server.go              |   5 +-
- cmd/kube-controller-manager/app/core.go       |   5 +-
- .../app/options/options.go                    |   6 +-
+ cmd/kube-controller-manager/app/core.go       |   4 +-
+ .../app/options/options.go                    |   5 +-
  .../app/options/options_test.go               |   6 +-
  cmd/kube-proxy/app/server.go                  |  10 +-
- cmd/kube-proxy/app/server_others.go           |  12 +-
- cmd/kube-proxy/app/server_others_test.go      |  24 ++-
- cmd/kube-proxy/app/server_windows.go          |   5 +-
+ cmd/kube-proxy/app/server_others.go           |  11 +-
+ cmd/kube-proxy/app/server_others_test.go      |  23 ++-
+ cmd/kube-proxy/app/server_windows.go          |   4 +-
  .../app/options/insecure_serving.go           |   9 +-
  cmd/kube-scheduler/app/options/options.go     |   3 +-
  cmd/kubeadm/app/apis/kubeadm/apiendpoint.go   |   4 +-
@@ -3371,20 +3371,20 @@ the staging modules that now import it.
  cmd/kubeadm/app/util/endpoint.go              |   8 +-
  cmd/kubeadm/app/util/pkiutil/pki_helpers.go   |   9 +-
  .../app/util/pkiutil/pki_helpers_test.go      |   7 +-
- cmd/kubelet/app/server.go                     |  16 +-
+ cmd/kubelet/app/server.go                     |   8 +-
  pkg/apis/core/validation/validation.go        |  12 +-
  pkg/apis/networking/validation/validation.go  |   4 +-
  .../endpointslicemirroring/utils.go           |   4 +-
- pkg/controller/nodeipam/ipam/adapter.go       |   4 +-
+ pkg/controller/nodeipam/ipam/adapter.go       |   3 +-
  .../nodeipam/ipam/cidrset/cidr_set_test.go    |  35 ++--
- .../nodeipam/ipam/cloud_cidr_allocator.go     |   5 +-
- .../ipam/controller_legacyprovider.go         |   6 +-
+ .../nodeipam/ipam/cloud_cidr_allocator.go     |   4 +-
+ .../ipam/controller_legacyprovider.go         |   5 +-
  .../nodeipam/ipam/range_allocator.go          |   7 +-
  .../nodeipam/ipam/range_allocator_test.go     |  69 ++++---
  pkg/controller/nodeipam/ipam/sync/sync.go     |   7 +-
  .../nodeipam/ipam/sync/sync_test.go           |   5 +-
  pkg/controller/nodeipam/ipam/test/utils.go    |   4 +-
- .../nodeipam/node_ipam_controller_test.go     |   5 +-
+ .../nodeipam/node_ipam_controller_test.go     |   4 +-
  pkg/controlplane/controller_test.go           |  14 +-
  pkg/controlplane/instance_test.go             |   5 +-
  pkg/controlplane/reconcilers/lease_test.go    |   8 +-
@@ -3392,13 +3392,13 @@ the staging modules that now import it.
  pkg/kubeapiserver/options/serving.go          |   5 +-
  pkg/kubelet/certificate/kubelet.go            |   7 +-
  pkg/kubelet/certificate/kubelet_test.go       |   9 +-
- .../network/hostport/fake_iptables.go         |   5 +-
- .../network/hostport/hostport_manager_test.go |  25 +--
- .../network/kubenet/kubenet_linux.go          |   9 +-
- .../network/kubenet/kubenet_linux_test.go     |   6 +-
- pkg/kubelet/dockershim/network/plugins.go     |   4 +-
- .../network/testing/plugins_test.go           |   7 +-
- pkg/kubelet/kubelet.go                        |  47 ++---
+ .../network/hostport/fake_iptables.go         |   4 +-
+ .../network/hostport/hostport_manager_test.go |  24 +--
+ .../network/kubenet/kubenet_linux.go          |   6 +-
+ .../network/kubenet/kubenet_linux_test.go     |   5 +-
+ pkg/kubelet/dockershim/network/plugins.go     |   3 +-
+ .../network/testing/plugins_test.go           |   6 +-
+ pkg/kubelet/kubelet.go                        |   3 +-
  pkg/kubelet/kubelet_node_status_test.go       |   3 +-
  pkg/kubelet/kubelet_pods_test.go              |   3 +-
  .../kuberuntime/kuberuntime_sandbox.go        |   6 +-
@@ -3412,10 +3412,10 @@ the staging modules that now import it.
  pkg/proxy/iptables/proxier.go                 |  20 +-
  pkg/proxy/iptables/proxier_test.go            |   5 +-
  pkg/proxy/ipvs/graceful_termination_test.go   |  58 +++---
- pkg/proxy/ipvs/netlink_linux.go               |   7 +-
+ pkg/proxy/ipvs/netlink_linux.go               |   6 +-
  pkg/proxy/ipvs/proxier.go                     |  44 ++--
  pkg/proxy/ipvs/proxier_test.go                | 195 +++++++++---------
- pkg/proxy/service.go                          |  18 +-
+ pkg/proxy/service.go                          |   3 +-
  pkg/proxy/service_test.go                     |   6 +-
  pkg/proxy/userspace/proxier.go                |  20 +-
  pkg/proxy/userspace/proxier_test.go           |  35 ++--
@@ -3424,36 +3424,36 @@ the staging modules that now import it.
  pkg/proxy/util/iptables/traffic.go            |   7 +-
  pkg/proxy/util/utils.go                       |  32 +--
  pkg/proxy/util/utils_test.go                  |  44 ++--
- pkg/proxy/winkernel/hnsV1.go                  |   8 +-
- pkg/proxy/winkernel/proxier.go                |  27 +--
- pkg/proxy/winkernel/proxier_test.go           |  33 +--
+ pkg/proxy/winkernel/hnsV1.go                  |   7 +-
+ pkg/proxy/winkernel/proxier.go                |  18 +-
+ pkg/proxy/winkernel/proxier_test.go           |  32 +--
  pkg/proxy/winuserspace/proxier.go             |   9 +-
  pkg/proxy/winuserspace/proxier_test.go        |  33 +--
- .../core/service/ipallocator/allocator.go     |  38 ++--
+ .../core/service/ipallocator/allocator.go     |  16 +-
  .../service/ipallocator/allocator_test.go     |  29 +--
  .../service/ipallocator/controller/repair.go  |  10 +-
  .../ipallocator/controller/repair_test.go     |  47 ++---
  .../ipallocator/storage/storage_test.go       |  14 +-
- pkg/registry/core/service/storage/rest.go     |  17 +-
+ pkg/registry/core/service/storage/rest.go     |  14 +-
  .../core/service/storage/rest_test.go         |  49 +++--
  .../core/service/storage/storage_test.go      |   6 +-
  pkg/registry/core/service/strategy_test.go    |   4 +-
  pkg/scheduler/apis/config/v1beta1/defaults.go |   5 +-
- pkg/util/bandwidth/linux.go                   |   4 +-
+ pkg/util/bandwidth/linux.go                   |   3 +-
  pkg/util/flag/flags.go                        |  10 +-
- pkg/util/ipset/ipset.go                       |  28 +--
- pkg/util/ipvs/ipvs_linux_test.go              |  50 ++---
+ pkg/util/ipset/ipset.go                       |   8 +-
+ pkg/util/ipvs/ipvs_linux_test.go              |  49 ++---
  pkg/util/ipvs/ipvs_test.go                    |  72 +++----
  pkg/util/ipvs/testing/fake_test.go            |  20 +-
  pkg/util/node/node.go                         |   8 +-
  pkg/util/node/node_test.go                    |  19 +-
- pkg/volume/glusterfs/glusterfs.go             |  12 +-
+ pkg/volume/glusterfs/glusterfs.go             |   4 +-
  staging/src/k8s.io/api/go.sum                 |   3 +
  .../pkg/cmd/server/options/options.go         |   3 +-
  staging/src/k8s.io/apimachinery/go.mod        |   1 +
  staging/src/k8s.io/apimachinery/go.sum        |   3 +
  .../k8s.io/apimachinery/pkg/util/net/http.go  |  13 +-
- .../apimachinery/pkg/util/net/http_test.go    |   4 +-
+ .../apimachinery/pkg/util/net/http_test.go    |   3 +-
  .../apimachinery/pkg/util/net/interface.go    |   5 +-
  .../pkg/util/net/interface_test.go            |  66 +++---
  .../apimachinery/pkg/util/net/util_test.go    |   4 +-
@@ -3467,7 +3467,7 @@ the staging modules that now import it.
  .../server/options/server_run_options_test.go |  22 +-
  .../apiserver/pkg/server/options/serving.go   |   3 +-
  .../pkg/server/options/serving_test.go        |   7 +-
- .../tools/portforward/portforward.go          |  25 +--
+ .../tools/portforward/portforward.go          |   7 +-
  .../src/k8s.io/client-go/util/cert/cert.go    |   3 +-
  .../k8s.io/client-go/util/cert/csr_test.go    |   3 +-
  .../certificate/certificate_manager_test.go   |  13 +-
@@ -3477,20 +3477,20 @@ the staging modules that now import it.
  .../cloud-provider/options/options_test.go    |  10 +-
  staging/src/k8s.io/cluster-bootstrap/go.sum   |   3 +
  staging/src/k8s.io/csi-translation-lib/go.sum |   3 +
- .../k8s.io/legacy-cloud-providers/aws/aws.go  |  21 +-
- .../gce/gce_loadbalancer.go                   |  16 +-
- .../legacy-cloud-providers/gce/gce_util.go    |  10 +-
- .../gce/gce_util_test.go                      |   5 +-
- .../openstack/openstack.go                    |   7 +-
- .../openstack/openstack_loadbalancer.go       |   7 +-
- .../openstack/openstack_routes.go             |   7 +-
- .../openstack/openstack_routes_test.go        |   5 +-
- .../legacy-cloud-providers/vsphere/vsphere.go |   4 +-
+ .../k8s.io/legacy-cloud-providers/aws/aws.go  |   6 +-
+ .../gce/gce_loadbalancer.go                   |  15 +-
+ .../legacy-cloud-providers/gce/gce_util.go    |   7 +-
+ .../gce/gce_util_test.go                      |   4 +-
+ .../openstack/openstack.go                    |   6 +-
+ .../openstack/openstack_loadbalancer.go       |   4 +-
+ .../openstack/openstack_routes.go             |   6 +-
+ .../openstack/openstack_routes_test.go        |   4 +-
+ .../legacy-cloud-providers/vsphere/vsphere.go |   3 +-
  staging/src/k8s.io/sample-apiserver/go.mod    |   1 +
  .../sample-apiserver/pkg/cmd/server/start.go  |   3 +-
  test/e2e/framework/ingress/ingress_utils.go   |   3 +-
- test/e2e/framework/service/jig.go             |  20 +-
- test/e2e/framework/util.go                    |  29 +--
+ test/e2e/framework/service/jig.go             |  12 +-
+ test/e2e/framework/util.go                    |   3 +-
  test/e2e/network/netpol/network_legacy.go     |  15 +-
  test/e2e_kubeadm/networking_test.go           |  10 +-
  test/e2e_node/services/apiserver.go           |   6 +-
@@ -3505,18 +3505,13 @@ the staging modules that now import it.
  test/integration/framework/test_server.go     |   5 +-
  test/integration/ipamperf/ipam_test.go        |   5 +-
  .../master/synthetic_master_test.go           |   4 +-
- 161 files changed, 1158 insertions(+), 1025 deletions(-)
+ 161 files changed, 1022 insertions(+), 929 deletions(-)
 
 diff --git a/cluster/images/etcd/migrate/integration_test.go b/cluster/images/etcd/migrate/integration_test.go
-index 34edbfaafad..b6f59d4704b 100644
+index 34edbfaafad..05aadf4d033 100644
 --- a/cluster/images/etcd/migrate/integration_test.go
 +++ b/cluster/images/etcd/migrate/integration_test.go
-@@ -1,3 +1,4 @@
-+//go:build integration
- // +build integration
- 
- /*
-@@ -39,6 +40,7 @@ import (
+@@ -39,6 +39,7 @@ import (
  
  	"github.com/blang/semver"
  	"k8s.io/klog/v2"
@@ -3524,7 +3519,7 @@ index 34edbfaafad..b6f59d4704b 100644
  )
  
  var (
-@@ -307,7 +309,7 @@ func getOrCreateTestCertFiles(certFileName, keyFileName string, spec TestCertSpe
+@@ -307,7 +308,7 @@ func getOrCreateTestCertFiles(certFileName, keyFileName string, spec TestCertSpe
  func parseIPList(ips []string) []net.IP {
  	var netIPs []net.IP
  	for _, ip := range ips {
@@ -3533,7 +3528,7 @@ index 34edbfaafad..b6f59d4704b 100644
  	}
  	return netIPs
  }
-@@ -335,7 +337,7 @@ func generateSelfSignedCertKey(host string, alternateIPs []net.IP, alternateDNS
+@@ -335,7 +336,7 @@ func generateSelfSignedCertKey(host string, alternateIPs []net.IP, alternateDNS
  		IsCA:                  true,
  	}
  
@@ -3668,18 +3663,10 @@ index 59413c4be1d..e6a4a6a05c1 100644
  			return net.IP{}, net.IPNet{}, net.IPNet{}, fmt.Errorf("service-cluster-ip-range[1] is not an ip net")
  		}
 diff --git a/cmd/kube-controller-manager/app/core.go b/cmd/kube-controller-manager/app/core.go
-index a483b37267e..f0febd2925f 100644
+index a483b37267e..d6204c0f86b 100644
 --- a/cmd/kube-controller-manager/app/core.go
 +++ b/cmd/kube-controller-manager/app/core.go
-@@ -17,7 +17,6 @@ limitations under the License.
- // Package app implements a server that runs a set of active
- // components.  This includes replication controllers, service endpoints and
- // nodes.
--//
- package app
- 
- import (
-@@ -127,14 +126,14 @@ func startNodeIpamController(ctx ControllerContext) (http.Handler, bool, error)
+@@ -127,14 +127,14 @@ func startNodeIpamController(ctx ControllerContext) (http.Handler, bool, error)
  
  	// service cidr processing
  	if len(strings.TrimSpace(ctx.ComponentConfig.NodeIPAMController.ServiceCIDR)) != 0 {
@@ -3697,18 +3684,10 @@ index a483b37267e..f0febd2925f 100644
  			klog.Warningf("Unsuccessful parsing of service CIDR %v: %v", ctx.ComponentConfig.NodeIPAMController.SecondaryServiceCIDR, err)
  		}
 diff --git a/cmd/kube-controller-manager/app/options/options.go b/cmd/kube-controller-manager/app/options/options.go
-index a4a559715f0..ff068997e60 100644
+index a4a559715f0..1b1c2c13739 100644
 --- a/cmd/kube-controller-manager/app/options/options.go
 +++ b/cmd/kube-controller-manager/app/options/options.go
-@@ -15,7 +15,6 @@ limitations under the License.
- */
- 
- // Package options provides the flags used for the controller manager.
--//
- package options
- 
- import (
-@@ -44,6 +43,7 @@ import (
+@@ -44,6 +44,7 @@ import (
  	kubectrlmgrconfigscheme "k8s.io/kubernetes/pkg/controller/apis/config/scheme"
  	"k8s.io/kubernetes/pkg/controller/garbagecollector"
  	garbagecollectorconfig "k8s.io/kubernetes/pkg/controller/garbagecollector/config"
@@ -3716,7 +3695,7 @@ index a4a559715f0..ff068997e60 100644
  
  	// add the kubernetes feature gates
  	_ "k8s.io/kubernetes/pkg/features"
-@@ -181,7 +181,7 @@ func NewKubeControllerManagerOptions() (*KubeControllerManagerOptions, error) {
+@@ -181,7 +182,7 @@ func NewKubeControllerManagerOptions() (*KubeControllerManagerOptions, error) {
  		},
  		SecureServing: apiserveroptions.NewSecureServingOptions().WithLoopback(),
  		InsecureServing: (&apiserveroptions.DeprecatedInsecureServingOptions{
@@ -3725,7 +3704,7 @@ index a4a559715f0..ff068997e60 100644
  			BindPort:    int(componentConfig.Generic.Port),
  			BindNetwork: "tcp",
  		}).WithLoopback(),
-@@ -421,7 +421,7 @@ func (s KubeControllerManagerOptions) Config(allControllers []string, disabledBy
+@@ -421,7 +422,7 @@ func (s KubeControllerManagerOptions) Config(allControllers []string, disabledBy
  		return nil, err
  	}
  
@@ -3813,15 +3792,10 @@ index 7d29f8c0ce3..b65aad82538 100644
  	} else {
  		nodes[0] = adr
 diff --git a/cmd/kube-proxy/app/server_others.go b/cmd/kube-proxy/app/server_others.go
-index 4b8f9da9e77..a7b9cf3a50c 100644
+index 4b8f9da9e77..b9c1a345817 100644
 --- a/cmd/kube-proxy/app/server_others.go
 +++ b/cmd/kube-proxy/app/server_others.go
-@@ -1,3 +1,4 @@
-+//go:build !windows
- // +build !windows
- 
- /*
-@@ -24,7 +25,6 @@ import (
+@@ -24,7 +24,6 @@ import (
  	"context"
  	"errors"
  	"fmt"
@@ -3829,7 +3803,7 @@ index 4b8f9da9e77..a7b9cf3a50c 100644
  	goruntime "runtime"
  	"strings"
  	"time"
-@@ -65,7 +65,7 @@ import (
+@@ -65,7 +64,7 @@ import (
  	utilnode "k8s.io/kubernetes/pkg/util/node"
  	utilsysctl "k8s.io/kubernetes/pkg/util/sysctl"
  	"k8s.io/utils/exec"
@@ -3838,7 +3812,7 @@ index 4b8f9da9e77..a7b9cf3a50c 100644
  
  	"k8s.io/klog/v2"
  )
-@@ -177,7 +177,7 @@ func newProxyServer(
+@@ -177,7 +176,7 @@ func newProxyServer(
  	klog.V(2).Info("DetectLocalMode: '", string(detectLocalMode), "'")
  
  	primaryProtocol := utiliptables.ProtocolIPv4
@@ -3847,7 +3821,7 @@ index 4b8f9da9e77..a7b9cf3a50c 100644
  		primaryProtocol = utiliptables.ProtocolIPv6
  	}
  	iptInterface = utiliptables.New(execer, primaryProtocol)
-@@ -350,7 +350,7 @@ func newProxyServer(
+@@ -350,7 +349,7 @@ func newProxyServer(
  		// TODO this has side effects that should only happen when Run() is invoked.
  		proxier, err = userspace.NewProxier(
  			userspace.NewLoadBalancerRR(),
@@ -3856,7 +3830,7 @@ index 4b8f9da9e77..a7b9cf3a50c 100644
  			iptInterface,
  			execer,
  			*utilnet.ParsePortRangeOrDie(config.PortRange),
-@@ -504,7 +504,7 @@ func getDualStackLocalDetectorTuple(mode proxyconfigapi.LocalMode, config *proxy
+@@ -504,7 +503,7 @@ func getDualStackLocalDetectorTuple(mode proxyconfigapi.LocalMode, config *proxy
  		}
  		// localDetectors, like ipt, need to be of the order [IPv4, IPv6], but PodCIDRs is setup so that PodCIDRs[0] == PodCIDR.
  		// so have to handle the case where PodCIDR can be IPv6 and set that to localDetectors[1]
@@ -3865,7 +3839,7 @@ index 4b8f9da9e77..a7b9cf3a50c 100644
  			localDetectors[1], err = proxyutiliptables.NewDetectLocalByCIDR(nodeInfo.Spec.PodCIDR, ipt[1])
  			if err != nil {
  				return localDetectors, err
-@@ -538,7 +538,7 @@ func cidrTuple(cidrList string) [2]string {
+@@ -538,7 +537,7 @@ func cidrTuple(cidrList string) [2]string {
  	foundIPv6 := false
  
  	for _, cidr := range strings.Split(cidrList, ",") {
@@ -3875,15 +3849,10 @@ index 4b8f9da9e77..a7b9cf3a50c 100644
  			foundIPv6 = true
  		} else if !foundIPv4 {
 diff --git a/cmd/kube-proxy/app/server_others_test.go b/cmd/kube-proxy/app/server_others_test.go
-index 8cdb354f824..305f9c48ff5 100644
+index 8cdb354f824..edc3279d727 100644
 --- a/cmd/kube-proxy/app/server_others_test.go
 +++ b/cmd/kube-proxy/app/server_others_test.go
-@@ -1,3 +1,4 @@
-+//go:build !windows
- // +build !windows
- 
- /*
-@@ -26,6 +27,7 @@ import (
+@@ -26,6 +26,7 @@ import (
  
  	v1 "k8s.io/api/core/v1"
  	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -3891,7 +3860,7 @@ index 8cdb354f824..305f9c48ff5 100644
  
  	clientsetfake "k8s.io/client-go/kubernetes/fake"
  
-@@ -232,21 +234,21 @@ func Test_detectNodeIP(t *testing.T) {
+@@ -232,21 +233,21 @@ func Test_detectNodeIP(t *testing.T) {
  			nodeInfo:    makeNodeWithAddresses("", "", ""),
  			hostname:    "fakeHost",
  			bindAddress: "10.0.0.1",
@@ -3916,7 +3885,7 @@ index 8cdb354f824..305f9c48ff5 100644
  		},
  		// Disabled because the GetNodeIP method has a backoff retry mechanism
  		// and the test takes more than 30 seconds
-@@ -263,56 +265,56 @@ func Test_detectNodeIP(t *testing.T) {
+@@ -263,56 +264,56 @@ func Test_detectNodeIP(t *testing.T) {
  			nodeInfo:    makeNodeWithAddresses("fakeHost", "192.168.1.1", "90.90.90.90"),
  			hostname:    "fakeHost",
  			bindAddress: "0.0.0.0",
@@ -3982,15 +3951,10 @@ index 8cdb354f824..305f9c48ff5 100644
  	}
  	for _, c := range cases {
 diff --git a/cmd/kube-proxy/app/server_windows.go b/cmd/kube-proxy/app/server_windows.go
-index d5b7a25d7ca..ce32bed59e1 100644
+index d5b7a25d7ca..6b0280496f4 100644
 --- a/cmd/kube-proxy/app/server_windows.go
 +++ b/cmd/kube-proxy/app/server_windows.go
-@@ -1,3 +1,4 @@
-+//go:build windows
- // +build windows
- 
- /*
-@@ -23,7 +24,6 @@ package app
+@@ -23,7 +23,6 @@ package app
  import (
  	"errors"
  	"fmt"
@@ -3998,7 +3962,7 @@ index d5b7a25d7ca..ce32bed59e1 100644
  	goruntime "runtime"
  
  	// Enable pprof HTTP handlers.
-@@ -47,6 +47,7 @@ import (
+@@ -47,6 +46,7 @@ import (
  	utilnetsh "k8s.io/kubernetes/pkg/util/netsh"
  	utilnode "k8s.io/kubernetes/pkg/util/node"
  	"k8s.io/utils/exec"
@@ -4006,7 +3970,7 @@ index d5b7a25d7ca..ce32bed59e1 100644
  )
  
  // NewProxyServer returns a new ProxyServer.
-@@ -152,7 +153,7 @@ func newProxyServer(config *proxyconfigapi.KubeProxyConfiguration, cleanupAndExi
+@@ -152,7 +152,7 @@ func newProxyServer(config *proxyconfigapi.KubeProxyConfiguration, cleanupAndExi
  
  		proxier, err = winuserspace.NewProxier(
  			winuserspace.NewLoadBalancerRR(),
@@ -4327,7 +4291,7 @@ index 7c525b3d2db..d017429c371 100644
  			},
  		},
 diff --git a/cmd/kubeadm/app/preflight/checks.go b/cmd/kubeadm/app/preflight/checks.go
-index f219bef6d2c..47935faa9c6 100644
+index dd636ba11f8..fe14cf40717 100644
 --- a/cmd/kubeadm/app/preflight/checks.go
 +++ b/cmd/kubeadm/app/preflight/checks.go
 @@ -49,7 +49,7 @@ import (
@@ -4363,7 +4327,7 @@ index f219bef6d2c..47935faa9c6 100644
  	if err != nil {
  		return nil, []error{errors.Wrapf(err, "unable to get first IP address from the given CIDR (%s)", cidr.String())}
  	}
-@@ -926,8 +926,8 @@ func RunInitNodeChecks(execer utilsexec.Interface, cfg *kubeadmapi.InitConfigura
+@@ -923,8 +923,8 @@ func RunInitNodeChecks(execer utilsexec.Interface, cfg *kubeadmapi.InitConfigura
  		checks = addCommonChecks(execer, cfg.KubernetesVersion, &cfg.NodeRegistration, checks)
  
  		// Check if Bridge-netfilter and IPv6 relevant flags are set
@@ -4374,7 +4338,7 @@ index f219bef6d2c..47935faa9c6 100644
  				checks = append(checks,
  					FileContentCheck{Path: bridgenf6, Content: []byte{'1'}},
  					FileContentCheck{Path: ipv6DefaultForwarding, Content: []byte{'1'}},
-@@ -991,8 +991,8 @@ func RunJoinNodeChecks(execer utilsexec.Interface, cfg *kubeadmapi.JoinConfigura
+@@ -988,8 +988,8 @@ func RunJoinNodeChecks(execer utilsexec.Interface, cfg *kubeadmapi.JoinConfigura
  			checks = append(checks,
  				HTTPProxyCheck{Proto: "https", Host: ipstr},
  			)
@@ -4604,7 +4568,7 @@ index d38828615f4..0e498e1359e 100644
  						break
  					}
 diff --git a/cmd/kubelet/app/server.go b/cmd/kubelet/app/server.go
-index e6836cb94ca..27c1a9e6e36 100644
+index e6836cb94ca..4992905bfab 100644
 --- a/cmd/kubelet/app/server.go
 +++ b/cmd/kubelet/app/server.go
 @@ -101,7 +101,7 @@ import (
@@ -4616,22 +4580,7 @@ index e6836cb94ca..27c1a9e6e36 100644
  )
  
  const (
-@@ -1084,9 +1084,11 @@ func setContentTypeForClient(cfg *restclient.Config, contentType string) {
- }
- 
- // RunKubelet is responsible for setting up and running a kubelet.  It is used in three different applications:
--//   1 Integration tests
--//   2 Kubelet binary
--//   3 Standalone 'kubernetes' binary
-+//
-+//	1 Integration tests
-+//	2 Kubelet binary
-+//	3 Standalone 'kubernetes' binary
-+//
- // Eventually, #2 will be replaced with instances of #3
- func RunKubelet(kubeServer *options.KubeletServer, kubeDeps *kubelet.Dependencies, runOnce bool) error {
- 	hostname, err := nodeutil.GetHostname(kubeServer.HostnameOverride)
-@@ -1105,7 +1107,7 @@ func RunKubelet(kubeServer *options.KubeletServer, kubeDeps *kubelet.Dependencie
+@@ -1105,7 +1105,7 @@ func RunKubelet(kubeServer *options.KubeletServer, kubeDeps *kubelet.Dependencie
  	var nodeIPs []net.IP
  	if kubeServer.NodeIP != "" {
  		for _, ip := range strings.Split(kubeServer.NodeIP, ",") {
@@ -4640,7 +4589,7 @@ index e6836cb94ca..27c1a9e6e36 100644
  			if parsedNodeIP == nil {
  				klog.InfoS("Could not parse --node-ip ignoring", "IP", ip)
  			} else {
-@@ -1115,7 +1117,7 @@ func RunKubelet(kubeServer *options.KubeletServer, kubeDeps *kubelet.Dependencie
+@@ -1115,7 +1115,7 @@ func RunKubelet(kubeServer *options.KubeletServer, kubeDeps *kubelet.Dependencie
  	}
  	if !utilfeature.DefaultFeatureGate.Enabled(features.IPv6DualStack) && len(nodeIPs) > 1 {
  		return fmt.Errorf("dual-stack --node-ip %q not supported in a single-stack cluster", kubeServer.NodeIP)
@@ -4649,7 +4598,7 @@ index e6836cb94ca..27c1a9e6e36 100644
  		return fmt.Errorf("bad --node-ip %q; must contain either a single IP or a dual-stack pair of IPs", kubeServer.NodeIP)
  	} else if len(nodeIPs) == 2 && kubeServer.CloudProvider != "" {
  		return fmt.Errorf("dual-stack --node-ip %q not supported when using a cloud provider", kubeServer.NodeIP)
-@@ -1201,7 +1203,7 @@ func startKubelet(k kubelet.Bootstrap, podCfg *config.PodConfig, kubeCfg *kubele
+@@ -1201,7 +1201,7 @@ func startKubelet(k kubelet.Bootstrap, podCfg *config.PodConfig, kubeCfg *kubele
  		go k.ListenAndServe(kubeCfg, kubeDeps.TLSOptions, kubeDeps.Auth)
  	}
  	if kubeCfg.ReadOnlyPort > 0 {
@@ -4775,15 +4724,10 @@ index 9910b314758..2a7e8fb6c6f 100644
  		return nil
  	}
 diff --git a/pkg/controller/nodeipam/ipam/adapter.go b/pkg/controller/nodeipam/ipam/adapter.go
-index cc78e12396f..b722a1bdc74 100644
+index cc78e12396f..387246c76ca 100644
 --- a/pkg/controller/nodeipam/ipam/adapter.go
 +++ b/pkg/controller/nodeipam/ipam/adapter.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -25,6 +26,7 @@ import (
+@@ -25,6 +25,7 @@ import (
  	"net"
  
  	"k8s.io/klog/v2"
@@ -4791,7 +4735,7 @@ index cc78e12396f..b722a1bdc74 100644
  
  	v1 "k8s.io/api/core/v1"
  	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-@@ -80,7 +82,7 @@ func (a *adapter) Alias(ctx context.Context, node *v1.Node) (*net.IPNet, error)
+@@ -80,7 +81,7 @@ func (a *adapter) Alias(ctx context.Context, node *v1.Node) (*net.IPNet, error)
  		klog.Warningf("Node %q has more than one alias assigned (%v), defaulting to the first", node.Name, cidrs)
  	}
  
@@ -4966,15 +4910,10 @@ index 52bb209d7d6..b934baa4c56 100644
  	for n := 0; n < b.N; n++ {
  		// Allocate the whole range + 1
 diff --git a/pkg/controller/nodeipam/ipam/cloud_cidr_allocator.go b/pkg/controller/nodeipam/ipam/cloud_cidr_allocator.go
-index 4e66b969157..78cf020730f 100644
+index 4e66b969157..34f1d22611d 100644
 --- a/pkg/controller/nodeipam/ipam/cloud_cidr_allocator.go
 +++ b/pkg/controller/nodeipam/ipam/cloud_cidr_allocator.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -21,11 +22,11 @@ package ipam
+@@ -21,11 +21,11 @@ package ipam
  import (
  	"fmt"
  	"math/rand"
@@ -4987,7 +4926,7 @@ index 4e66b969157..78cf020730f 100644
  
  	v1 "k8s.io/api/core/v1"
  	"k8s.io/apimachinery/pkg/api/errors"
-@@ -262,7 +263,7 @@ func (ca *cloudCIDRAllocator) updateCIDRAllocation(nodeName string) error {
+@@ -262,7 +262,7 @@ func (ca *cloudCIDRAllocator) updateCIDRAllocation(nodeName string) error {
  		nodeutil.RecordNodeStatusChange(ca.recorder, node, "CIDRNotAvailable")
  		return fmt.Errorf("failed to allocate cidr: Node %v has no CIDRs", node.Name)
  	}
@@ -4997,15 +4936,10 @@ index 4e66b969157..78cf020730f 100644
  		return fmt.Errorf("failed to parse string '%s' as a CIDR: %v", cidrs[0], err)
  	}
 diff --git a/pkg/controller/nodeipam/ipam/controller_legacyprovider.go b/pkg/controller/nodeipam/ipam/controller_legacyprovider.go
-index 9e37c606884..82f0d758bff 100644
+index 9e37c606884..cd1a4977717 100644
 --- a/pkg/controller/nodeipam/ipam/controller_legacyprovider.go
 +++ b/pkg/controller/nodeipam/ipam/controller_legacyprovider.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -25,8 +26,9 @@ import (
+@@ -25,8 +25,9 @@ import (
  	"time"
  
  	"k8s.io/klog/v2"
@@ -5016,7 +4950,7 @@ index 9e37c606884..82f0d758bff 100644
  	informers "k8s.io/client-go/informers/core/v1"
  	clientset "k8s.io/client-go/kubernetes"
  	"k8s.io/client-go/tools/cache"
-@@ -119,7 +121,7 @@ func (c *Controller) Start(nodeInformer informers.NodeInformer) error {
+@@ -119,7 +120,7 @@ func (c *Controller) Start(nodeInformer informers.NodeInformer) error {
  	}
  	for _, node := range nodes.Items {
  		if node.Spec.PodCIDR != "" {
@@ -5374,15 +5308,10 @@ index 14fd6663086..42242e1899b 100644
  		panic(err)
  	}
 diff --git a/pkg/controller/nodeipam/node_ipam_controller_test.go b/pkg/controller/nodeipam/node_ipam_controller_test.go
-index 117e7709f73..48e850b9e78 100644
+index 117e7709f73..45b84480c89 100644
 --- a/pkg/controller/nodeipam/node_ipam_controller_test.go
 +++ b/pkg/controller/nodeipam/node_ipam_controller_test.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -89,8 +90,8 @@ func TestNewNodeIpamControllerWithCIDRMasks(t *testing.T) {
+@@ -89,8 +89,8 @@ func TestNewNodeIpamControllerWithCIDRMasks(t *testing.T) {
  	} {
  		t.Run(tc.desc, func(t *testing.T) {
  			clusterCidrs, _ := netutils.ParseCIDRs(strings.Split(tc.clusterCIDR, ","))
@@ -5666,15 +5595,10 @@ index 3d8778f4473..755f07a6798 100644
  	}
  	for _, tt := range tests {
 diff --git a/pkg/kubelet/dockershim/network/hostport/fake_iptables.go b/pkg/kubelet/dockershim/network/hostport/fake_iptables.go
-index e4715c2be58..c869e9aa64d 100644
+index e4715c2be58..e3d6fd0ecd7 100644
 --- a/pkg/kubelet/dockershim/network/hostport/fake_iptables.go
 +++ b/pkg/kubelet/dockershim/network/hostport/fake_iptables.go
-@@ -1,3 +1,4 @@
-+//go:build !dockerless
- // +build !dockerless
- 
- /*
-@@ -21,12 +22,12 @@ package hostport
+@@ -21,12 +21,12 @@ package hostport
  import (
  	"bytes"
  	"fmt"
@@ -5688,7 +5612,7 @@ index e4715c2be58..c869e9aa64d 100644
  )
  
  type fakeChain struct {
-@@ -192,7 +193,7 @@ func normalizeRule(rule string) (string, error) {
+@@ -192,7 +192,7 @@ func normalizeRule(rule string) (string, error) {
  		arg := remaining[:end]
  
  		// Normalize un-prefixed IP addresses like iptables does
@@ -5698,15 +5622,10 @@ index e4715c2be58..c869e9aa64d 100644
  		}
  
 diff --git a/pkg/kubelet/dockershim/network/hostport/hostport_manager_test.go b/pkg/kubelet/dockershim/network/hostport/hostport_manager_test.go
-index 1613b0d633a..1f0046a17a9 100644
+index 1613b0d633a..c222c98ff55 100644
 --- a/pkg/kubelet/dockershim/network/hostport/hostport_manager_test.go
 +++ b/pkg/kubelet/dockershim/network/hostport/hostport_manager_test.go
-@@ -1,3 +1,4 @@
-+//go:build !dockerless
- // +build !dockerless
- 
- /*
-@@ -20,7 +21,6 @@ package hostport
+@@ -20,7 +20,6 @@ package hostport
  
  import (
  	"bytes"
@@ -5714,7 +5633,7 @@ index 1613b0d633a..1f0046a17a9 100644
  	"strings"
  	"testing"
  
-@@ -28,6 +28,7 @@ import (
+@@ -28,6 +27,7 @@ import (
  	v1 "k8s.io/api/core/v1"
  	utiliptables "k8s.io/kubernetes/pkg/util/iptables"
  	"k8s.io/utils/exec"
@@ -5722,7 +5641,7 @@ index 1613b0d633a..1f0046a17a9 100644
  )
  
  func TestOpenCloseHostports(t *testing.T) {
-@@ -249,7 +250,7 @@ func TestHostportManager(t *testing.T) {
+@@ -249,7 +249,7 @@ func TestHostportManager(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod1",
  				Namespace:   "ns1",
@@ -5731,7 +5650,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -276,7 +277,7 @@ func TestHostportManager(t *testing.T) {
+@@ -276,7 +276,7 @@ func TestHostportManager(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod2",
  				Namespace:   "ns1",
@@ -5740,7 +5659,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -303,7 +304,7 @@ func TestHostportManager(t *testing.T) {
+@@ -303,7 +303,7 @@ func TestHostportManager(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod3",
  				Namespace:   "ns1",
@@ -5749,7 +5668,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -320,7 +321,7 @@ func TestHostportManager(t *testing.T) {
+@@ -320,7 +320,7 @@ func TestHostportManager(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod3",
  				Namespace:   "ns1",
@@ -5758,7 +5677,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -337,7 +338,7 @@ func TestHostportManager(t *testing.T) {
+@@ -337,7 +337,7 @@ func TestHostportManager(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod4",
  				Namespace:   "ns1",
@@ -5767,7 +5686,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -356,7 +357,7 @@ func TestHostportManager(t *testing.T) {
+@@ -356,7 +356,7 @@ func TestHostportManager(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod5",
  				Namespace:   "ns5",
@@ -5776,7 +5695,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -380,7 +381,7 @@ func TestHostportManager(t *testing.T) {
+@@ -380,7 +380,7 @@ func TestHostportManager(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod6",
  				Namespace:   "ns1",
@@ -5785,7 +5704,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -555,7 +556,7 @@ func TestHostportManagerIPv6(t *testing.T) {
+@@ -555,7 +555,7 @@ func TestHostportManagerIPv6(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod1",
  				Namespace:   "ns1",
@@ -5794,7 +5713,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -581,7 +582,7 @@ func TestHostportManagerIPv6(t *testing.T) {
+@@ -581,7 +581,7 @@ func TestHostportManagerIPv6(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod2",
  				Namespace:   "ns1",
@@ -5803,7 +5722,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -607,7 +608,7 @@ func TestHostportManagerIPv6(t *testing.T) {
+@@ -607,7 +607,7 @@ func TestHostportManagerIPv6(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod3",
  				Namespace:   "ns1",
@@ -5812,7 +5731,7 @@ index 1613b0d633a..1f0046a17a9 100644
  				HostNetwork: false,
  				PortMappings: []*PortMapping{
  					{
-@@ -623,7 +624,7 @@ func TestHostportManagerIPv6(t *testing.T) {
+@@ -623,7 +623,7 @@ func TestHostportManagerIPv6(t *testing.T) {
  			mapping: &PodPortMapping{
  				Name:        "pod4",
  				Namespace:   "ns2",
@@ -5822,15 +5741,10 @@ index 1613b0d633a..1f0046a17a9 100644
  				PortMappings: []*PortMapping{
  					{
 diff --git a/pkg/kubelet/dockershim/network/kubenet/kubenet_linux.go b/pkg/kubelet/dockershim/network/kubenet/kubenet_linux.go
-index 2f82a157d25..6098a1092c0 100644
+index 2f82a157d25..e3457151a4f 100644
 --- a/pkg/kubelet/dockershim/network/kubenet/kubenet_linux.go
 +++ b/pkg/kubelet/dockershim/network/kubenet/kubenet_linux.go
-@@ -1,3 +1,4 @@
-+//go:build linux && !dockerless
- // +build linux,!dockerless
- 
- /*
-@@ -259,7 +260,7 @@ func (plugin *kubenetNetworkPlugin) Event(name string, details map[string]interf
+@@ -259,7 +259,7 @@ func (plugin *kubenetNetworkPlugin) Event(name string, details map[string]interf
  	}
  
  	for idx, currentPodCIDR := range podCIDRs {
@@ -5839,7 +5753,7 @@ index 2f82a157d25..6098a1092c0 100644
  		if nil != err {
  			klog.InfoS("Failed to generate CNI network config with cidr at the index", "podCIDR", currentPodCIDR, "index", idx, "err", err)
  			return
-@@ -451,7 +452,7 @@ func (plugin *kubenetNetworkPlugin) addPortMapping(id kubecontainer.ContainerID,
+@@ -451,7 +451,7 @@ func (plugin *kubenetNetworkPlugin) addPortMapping(id kubecontainer.ContainerID,
  			Namespace:    namespace,
  			Name:         name,
  			PortMappings: portMappings,
@@ -5848,7 +5762,7 @@ index 2f82a157d25..6098a1092c0 100644
  			HostNetwork:  false,
  		}
  		if netutils.IsIPv6(pm.IP) {
-@@ -635,7 +636,7 @@ func (plugin *kubenetNetworkPlugin) getNetworkStatus(id kubecontainer.ContainerI
+@@ -635,7 +635,7 @@ func (plugin *kubenetNetworkPlugin) getNetworkStatus(id kubecontainer.ContainerI
  
  	ips := make([]net.IP, 0, len(iplist))
  	for _, ip := range iplist {
@@ -5857,25 +5771,11 @@ index 2f82a157d25..6098a1092c0 100644
  	}
  
  	return &network.PodNetworkStatus{
-@@ -751,7 +752,7 @@ func (plugin *kubenetNetworkPlugin) shaper() bandwidth.Shaper {
- 	return plugin.bandwidthShaper
- }
- 
--//TODO: make this into a goroutine and rectify the dedup rules periodically
-+// TODO: make this into a goroutine and rectify the dedup rules periodically
- func (plugin *kubenetNetworkPlugin) syncEbtablesDedupRules(macAddr net.HardwareAddr, podCIDRs []net.IPNet, podGateways []net.IP) {
- 	if plugin.ebtables == nil {
- 		plugin.ebtables = utilebtables.New(plugin.execer)
 diff --git a/pkg/kubelet/dockershim/network/kubenet/kubenet_linux_test.go b/pkg/kubelet/dockershim/network/kubenet/kubenet_linux_test.go
-index 460e78960c9..0fba86638e7 100644
+index 460e78960c9..b2811a6d56c 100644
 --- a/pkg/kubelet/dockershim/network/kubenet/kubenet_linux_test.go
 +++ b/pkg/kubelet/dockershim/network/kubenet/kubenet_linux_test.go
-@@ -1,3 +1,4 @@
-+//go:build !dockerless
- // +build !dockerless
- 
- /*
-@@ -40,6 +41,7 @@ import (
+@@ -40,6 +40,7 @@ import (
  	sysctltest "k8s.io/kubernetes/pkg/util/sysctl/testing"
  	"k8s.io/utils/exec"
  	fakeexec "k8s.io/utils/exec/testing"
@@ -5883,7 +5783,7 @@ index 460e78960c9..0fba86638e7 100644
  )
  
  // test it fulfills the NetworkPlugin interface
-@@ -337,7 +339,7 @@ func TestGetRoutesConfig(t *testing.T) {
+@@ -337,7 +338,7 @@ func TestGetRoutesConfig(t *testing.T) {
  	} {
  		var cidrs []*net.IPNet
  		for _, c := range test.cidrs {
@@ -5892,7 +5792,7 @@ index 460e78960c9..0fba86638e7 100644
  			assert.NoError(t, err)
  			cidrs = append(cidrs, cidr)
  		}
-@@ -378,7 +380,7 @@ func TestGetRangesConfig(t *testing.T) {
+@@ -378,7 +379,7 @@ func TestGetRangesConfig(t *testing.T) {
  	} {
  		var cidrs []*net.IPNet
  		for _, c := range test.cidrs {
@@ -5902,15 +5802,10 @@ index 460e78960c9..0fba86638e7 100644
  			cidrs = append(cidrs, cidr)
  		}
 diff --git a/pkg/kubelet/dockershim/network/plugins.go b/pkg/kubelet/dockershim/network/plugins.go
-index ce715f5d05a..aa6b1bb1aae 100644
+index ce715f5d05a..01de45de5f3 100644
 --- a/pkg/kubelet/dockershim/network/plugins.go
 +++ b/pkg/kubelet/dockershim/network/plugins.go
-@@ -1,3 +1,4 @@
-+//go:build !dockerless
- // +build !dockerless
- 
- /*
-@@ -36,6 +37,7 @@ import (
+@@ -36,6 +36,7 @@ import (
  	"k8s.io/kubernetes/pkg/kubelet/dockershim/network/metrics"
  	utilsysctl "k8s.io/kubernetes/pkg/util/sysctl"
  	utilexec "k8s.io/utils/exec"
@@ -5918,7 +5813,7 @@ index ce715f5d05a..aa6b1bb1aae 100644
  
  	utilfeature "k8s.io/apiserver/pkg/util/feature"
  	kubefeatures "k8s.io/kubernetes/pkg/features"
-@@ -248,7 +250,7 @@ func getOnePodIP(execer utilexec.Interface, nsenterPath, netnsPath, interfaceNam
+@@ -248,7 +249,7 @@ func getOnePodIP(execer utilexec.Interface, nsenterPath, netnsPath, interfaceNam
  	if len(fields) < 4 {
  		return nil, fmt.Errorf("unexpected address output %s ", lines[0])
  	}
@@ -5928,15 +5823,10 @@ index ce715f5d05a..aa6b1bb1aae 100644
  		return nil, fmt.Errorf("CNI failed to parse ip from output %s due to %v", output, err)
  	}
 diff --git a/pkg/kubelet/dockershim/network/testing/plugins_test.go b/pkg/kubelet/dockershim/network/testing/plugins_test.go
-index 8943197afe1..ccf2b431fd6 100644
+index 8943197afe1..072fe5e1497 100644
 --- a/pkg/kubelet/dockershim/network/testing/plugins_test.go
 +++ b/pkg/kubelet/dockershim/network/testing/plugins_test.go
-@@ -1,3 +1,4 @@
-+//go:build !dockerless
- // +build !dockerless
- 
- /*
-@@ -20,7 +21,6 @@ package testing
+@@ -20,7 +20,6 @@ package testing
  
  import (
  	"fmt"
@@ -5944,7 +5834,7 @@ index 8943197afe1..ccf2b431fd6 100644
  	"sync"
  	"testing"
  
-@@ -29,6 +29,7 @@ import (
+@@ -29,6 +28,7 @@ import (
  	kubecontainer "k8s.io/kubernetes/pkg/kubelet/container"
  	"k8s.io/kubernetes/pkg/kubelet/dockershim/network"
  	sysctltest "k8s.io/kubernetes/pkg/util/sysctl/testing"
@@ -5952,7 +5842,7 @@ index 8943197afe1..ccf2b431fd6 100644
  
  	"github.com/golang/mock/gomock"
  	"github.com/stretchr/testify/assert"
-@@ -96,7 +97,7 @@ func TestPluginManager(t *testing.T) {
+@@ -96,7 +96,7 @@ func TestPluginManager(t *testing.T) {
  		containerID := kubecontainer.ContainerID{ID: podName}
  
  		fnp.EXPECT().SetUpPod("", podName, containerID).Return(nil).Times(4)
@@ -5961,7 +5851,7 @@ index 8943197afe1..ccf2b431fd6 100644
  		fnp.EXPECT().TearDownPod("", podName, containerID).Return(nil).Times(4)
  
  		for x := 0; x < 4; x++ {
-@@ -173,7 +174,7 @@ func (p *hookableFakeNetworkPlugin) TearDownPod(string, string, kubecontainer.Co
+@@ -173,7 +173,7 @@ func (p *hookableFakeNetworkPlugin) TearDownPod(string, string, kubecontainer.Co
  }
  
  func (p *hookableFakeNetworkPlugin) GetPodNetworkStatus(string, string, kubecontainer.ContainerID) (*network.PodNetworkStatus, error) {
@@ -5971,7 +5861,7 @@ index 8943197afe1..ccf2b431fd6 100644
  
  func (p *hookableFakeNetworkPlugin) Status() error {
 diff --git a/pkg/kubelet/kubelet.go b/pkg/kubelet/kubelet.go
-index 5eedf7c66e2..81485fe352c 100644
+index 5eedf7c66e2..8abcc7b3906 100644
 --- a/pkg/kubelet/kubelet.go
 +++ b/pkg/kubelet/kubelet.go
 @@ -36,6 +36,7 @@ import (
@@ -5991,71 +5881,6 @@ index 5eedf7c66e2..81485fe352c 100644
  		if ip == nil {
  			klog.InfoS("Invalid clusterDNS IP", "IP", ipEntry)
  		} else {
-@@ -1467,19 +1468,19 @@ func (kl *Kubelet) Run(updates <-chan kubetypes.PodUpdate) {
- // o - the SyncPodOptions for this invocation
- //
- // The workflow is:
--// * If the pod is being created, record pod worker start latency
--// * Call generateAPIPodStatus to prepare an v1.PodStatus for the pod
--// * If the pod is being seen as running for the first time, record pod
--//   start latency
--// * Update the status of the pod in the status manager
--// * Kill the pod if it should not be running
--// * Create a mirror pod if the pod is a static pod, and does not
--//   already have a mirror pod
--// * Create the data directories for the pod if they do not exist
--// * Wait for volumes to attach/mount
--// * Fetch the pull secrets for the pod
--// * Call the container runtime's SyncPod callback
--// * Update the traffic shaping for the pod's ingress and egress limits
-+//   - If the pod is being created, record pod worker start latency
-+//   - Call generateAPIPodStatus to prepare an v1.PodStatus for the pod
-+//   - If the pod is being seen as running for the first time, record pod
-+//     start latency
-+//   - Update the status of the pod in the status manager
-+//   - Kill the pod if it should not be running
-+//   - Create a mirror pod if the pod is a static pod, and does not
-+//     already have a mirror pod
-+//   - Create the data directories for the pod if they do not exist
-+//   - Wait for volumes to attach/mount
-+//   - Fetch the pull secrets for the pod
-+//   - Call the container runtime's SyncPod callback
-+//   - Update the traffic shaping for the pod's ingress and egress limits
- //
- // If any step of this workflow errors, the error is returned, and is repeated
- // on the next syncPod call.
-@@ -1726,8 +1727,8 @@ func (kl *Kubelet) syncPod(o syncPodOptions) error {
- }
- 
- // Get pods which should be resynchronized. Currently, the following pod should be resynchronized:
--//   * pod whose work is ready.
--//   * internal modules that request sync of a pod.
-+//   - pod whose work is ready.
-+//   - internal modules that request sync of a pod.
- func (kl *Kubelet) getPodsToSync() []*v1.Pod {
- 	allPods := kl.podManager.GetPods()
- 	podUIDs := kl.workQueue.GetWork()
-@@ -1909,13 +1910,13 @@ func (kl *Kubelet) syncLoop(updates <-chan kubetypes.PodUpdate, handler SyncHand
- // With that in mind, in truly no particular order, the different channels
- // are handled as follows:
- //
--// * configCh: dispatch the pods for the config change to the appropriate
--//             handler callback for the event type
--// * plegCh: update the runtime cache; sync pod
--// * syncCh: sync all pods waiting for sync
--// * housekeepingCh: trigger cleanup of pods
--// * health manager: sync pods that have failed or in which one or more
--//                     containers have failed health checks
-+//   - configCh: dispatch the pods for the config change to the appropriate
-+//     handler callback for the event type
-+//   - plegCh: update the runtime cache; sync pod
-+//   - syncCh: sync all pods waiting for sync
-+//   - housekeepingCh: trigger cleanup of pods
-+//   - health manager: sync pods that have failed or in which one or more
-+//     containers have failed health checks
- func (kl *Kubelet) syncLoopIteration(configCh <-chan kubetypes.PodUpdate, handler SyncHandler,
- 	syncCh <-chan time.Time, housekeepingCh <-chan time.Time, plegCh <-chan *pleg.PodLifecycleEvent) bool {
- 	select {
 diff --git a/pkg/kubelet/kubelet_node_status_test.go b/pkg/kubelet/kubelet_node_status_test.go
 index aa9c56b6d38..eef40762b2c 100644
 --- a/pkg/kubelet/kubelet_node_status_test.go
@@ -6885,15 +6710,10 @@ index 626bef565bf..b48e1342824 100644
  							Weight:       100,
  							ActiveConn:   0,
 diff --git a/pkg/proxy/ipvs/netlink_linux.go b/pkg/proxy/ipvs/netlink_linux.go
-index 156c1f0733c..ceb643bb76e 100644
+index 156c1f0733c..06f1aad7bed 100644
 --- a/pkg/proxy/ipvs/netlink_linux.go
 +++ b/pkg/proxy/ipvs/netlink_linux.go
-@@ -1,3 +1,4 @@
-+//go:build linux
- // +build linux
- 
- /*
-@@ -20,9 +21,9 @@ package ipvs
+@@ -20,9 +20,9 @@ package ipvs
  
  import (
  	"fmt"
@@ -6904,7 +6724,7 @@ index 156c1f0733c..ceb643bb76e 100644
  
  	"github.com/vishvananda/netlink"
  	"golang.org/x/sys/unix"
-@@ -44,7 +45,7 @@ func (h *netlinkHandle) EnsureAddressBind(address, devName string) (exist bool,
+@@ -44,7 +44,7 @@ func (h *netlinkHandle) EnsureAddressBind(address, devName string) (exist bool,
  	if err != nil {
  		return false, fmt.Errorf("error get interface: %s, err: %v", devName, err)
  	}
@@ -6913,7 +6733,7 @@ index 156c1f0733c..ceb643bb76e 100644
  	if addr == nil {
  		return false, fmt.Errorf("error parse ip address: %s", address)
  	}
-@@ -64,7 +65,7 @@ func (h *netlinkHandle) UnbindAddress(address, devName string) error {
+@@ -64,7 +64,7 @@ func (h *netlinkHandle) UnbindAddress(address, devName string) error {
  	if err != nil {
  		return fmt.Errorf("error get interface: %s, err: %v", devName, err)
  	}
@@ -7905,7 +7725,7 @@ index ec7a359a057..56568f09f9c 100644
  		}
  		remainingAddrsMap[a] = true
 diff --git a/pkg/proxy/service.go b/pkg/proxy/service.go
-index d56e0aed81a..8524ba5b9f5 100644
+index d56e0aed81a..f91219eff76 100644
 --- a/pkg/proxy/service.go
 +++ b/pkg/proxy/service.go
 @@ -24,6 +24,7 @@ import (
@@ -7925,42 +7745,6 @@ index d56e0aed81a..8524ba5b9f5 100644
  		port:                  int(port.Port),
  		protocol:              port.Protocol,
  		nodePort:              int(port.NodePort),
-@@ -273,8 +274,10 @@ func NewServiceChangeTracker(makeServiceInfo makeServicePortFunc, ipFamily v1.IP
- // otherwise return false.  Update can be used to add/update/delete items of ServiceChangeMap.  For example,
- // Add item
- //   - pass <nil, service> as the <previous, current> pair.
-+//
- // Update item
- //   - pass <oldService, service> as the <previous, current> pair.
-+//
- // Delete item
- //   - pass <service, nil> as the <previous, current> pair.
- func (sct *ServiceChangeTracker) Update(previous, current *v1.Service) bool {
-@@ -399,17 +402,18 @@ func (sm *ServiceMap) apply(changes *ServiceChangeTracker, UDPStaleClusterIP set
- // tell if a service is deleted or updated.
- // The returned value is one of the arguments of ServiceMap.unmerge().
- // ServiceMap A Merge ServiceMap B will do following 2 things:
--//   * update ServiceMap A.
--//   * produce a string set which stores all other ServiceMap's ServicePortName.String().
-+//   - update ServiceMap A.
-+//   - produce a string set which stores all other ServiceMap's ServicePortName.String().
-+//
- // For example,
- //   - A{}
- //   - B{{"ns", "cluster-ip", "http"}: {"172.16.55.10", 1234, "TCP"}}
--//     - A updated to be {{"ns", "cluster-ip", "http"}: {"172.16.55.10", 1234, "TCP"}}
--//     - produce string set {"ns/cluster-ip:http"}
-+//   - A updated to be {{"ns", "cluster-ip", "http"}: {"172.16.55.10", 1234, "TCP"}}
-+//   - produce string set {"ns/cluster-ip:http"}
- //   - A{{"ns", "cluster-ip", "http"}: {"172.16.55.10", 345, "UDP"}}
- //   - B{{"ns", "cluster-ip", "http"}: {"172.16.55.10", 1234, "TCP"}}
--//     - A updated to be {{"ns", "cluster-ip", "http"}: {"172.16.55.10", 1234, "TCP"}}
--//     - produce string set {"ns/cluster-ip:http"}
-+//   - A updated to be {{"ns", "cluster-ip", "http"}: {"172.16.55.10", 1234, "TCP"}}
-+//   - produce string set {"ns/cluster-ip:http"}
- func (sm *ServiceMap) merge(other ServiceMap) sets.String {
- 	// existingPorts is going to store all identifiers of all services in `other` ServiceMap.
- 	existingPorts := sets.NewString()
 diff --git a/pkg/proxy/service_test.go b/pkg/proxy/service_test.go
 index ebf4002c787..ffc2adadbce 100644
 --- a/pkg/proxy/service_test.go
@@ -8605,15 +8389,10 @@ index d4c095d0ef3..0d9c753ea6e 100644
  			existingPortsMap[lp] = &fakeClosable{}
  		}
 diff --git a/pkg/proxy/winkernel/hnsV1.go b/pkg/proxy/winkernel/hnsV1.go
-index 6c9c8c68464..eee6a1f5e44 100644
+index 6c9c8c68464..173ef3dd4fd 100644
 --- a/pkg/proxy/winkernel/hnsV1.go
 +++ b/pkg/proxy/winkernel/hnsV1.go
-@@ -1,3 +1,4 @@
-+//go:build windows
- // +build windows
- 
- /*
-@@ -21,10 +22,11 @@ package winkernel
+@@ -21,10 +21,11 @@ package winkernel
  import (
  	"encoding/json"
  	"fmt"
@@ -8627,7 +8406,7 @@ index 6c9c8c68464..eee6a1f5e44 100644
  )
  
  type HostNetworkService interface {
-@@ -113,7 +115,7 @@ func (hns hnsV1) createEndpoint(ep *endpointsInfo, networkName string) (*endpoin
+@@ -113,7 +114,7 @@ func (hns hnsV1) createEndpoint(ep *endpointsInfo, networkName string) (*endpoin
  	}
  	hnsEndpoint := &hcsshim.HNSEndpoint{
  		MacAddress: ep.macAddress,
@@ -8637,15 +8416,10 @@ index 6c9c8c68464..eee6a1f5e44 100644
  
  	var createdEndpoint *hcsshim.HNSEndpoint
 diff --git a/pkg/proxy/winkernel/proxier.go b/pkg/proxy/winkernel/proxier.go
-index 847a637c683..2c7eec0a9ec 100644
+index 847a637c683..81f6971f11a 100644
 --- a/pkg/proxy/winkernel/proxier.go
 +++ b/pkg/proxy/winkernel/proxier.go
-@@ -1,3 +1,4 @@
-+//go:build windows
- // +build windows
- 
- /*
-@@ -54,7 +55,7 @@ import (
+@@ -54,7 +54,7 @@ import (
  	"k8s.io/kubernetes/pkg/proxy/metaproxier"
  	"k8s.io/kubernetes/pkg/proxy/metrics"
  	"k8s.io/kubernetes/pkg/util/async"
@@ -8654,22 +8428,7 @@ index 847a637c683..2c7eec0a9ec 100644
  )
  
  // KernelCompatTester tests whether the required kernel capabilities are
-@@ -319,10 +320,10 @@ func (info *endpointsInfo) Equal(other proxy.Endpoint) bool {
- 	return info.String() == other.String() && info.GetIsLocal() == other.GetIsLocal()
- }
- 
--//Uses mac prefix and IPv4 address to return a mac address
--//This ensures mac addresses are unique for proper load balancing
--//There is a possibility of MAC collisions but this Mac address is used for remote endpoints only
--//and not sent on the wire.
-+// Uses mac prefix and IPv4 address to return a mac address
-+// This ensures mac addresses are unique for proper load balancing
-+// There is a possibility of MAC collisions but this Mac address is used for remote endpoints only
-+// and not sent on the wire.
- func conjureMac(macPrefix string, ip net.IP) string {
- 	if ip4 := ip.To4(); ip4 != nil {
- 		a, b, c, d := ip4[0], ip4[1], ip4[2], ip4[3]
-@@ -421,7 +422,7 @@ func (proxier *Proxier) newEndpointInfo(baseInfo *proxy.BaseEndpointInfo) proxy.
+@@ -421,7 +421,7 @@ func (proxier *Proxier) newEndpointInfo(baseInfo *proxy.BaseEndpointInfo) proxy.
  		ip:         baseInfo.IP(),
  		port:       uint16(portNumber),
  		isLocal:    baseInfo.GetIsLocal(),
@@ -8678,7 +8437,7 @@ index 847a637c683..2c7eec0a9ec 100644
  		refCount:   new(uint16),
  		hnsID:      "",
  		hns:        proxier.hns,
-@@ -507,7 +508,7 @@ func (proxier *Proxier) newServiceInfo(port *v1.ServicePort, service *v1.Service
+@@ -507,7 +507,7 @@ func (proxier *Proxier) newServiceInfo(port *v1.ServicePort, service *v1.Service
  	}
  
  	for _, ingress := range service.Status.LoadBalancer.Ingress {
@@ -8687,7 +8446,7 @@ index 847a637c683..2c7eec0a9ec 100644
  			info.loadBalancerIngressIPs = append(info.loadBalancerIngressIPs, &loadBalancerIngressInfo{ip: ingress.IP})
  		}
  	}
-@@ -517,11 +518,11 @@ func (proxier *Proxier) newServiceInfo(port *v1.ServicePort, service *v1.Service
+@@ -517,11 +517,11 @@ func (proxier *Proxier) newServiceInfo(port *v1.ServicePort, service *v1.Service
  func (network hnsNetworkInfo) findRemoteSubnetProviderAddress(ip string) string {
  	var providerAddress string
  	for _, rs := range network.remoteSubnets {
@@ -8701,7 +8460,7 @@ index 847a637c683..2c7eec0a9ec 100644
  			providerAddress = rs.providerAddress
  		}
  		if ip == rs.providerAddress {
-@@ -632,7 +633,7 @@ func NewProxier(
+@@ -632,7 +632,7 @@ func NewProxier(
  
  	if nodeIP == nil {
  		klog.InfoS("invalid nodeIP, initializing kube-proxy with 127.0.0.1 as nodeIP")
@@ -8710,7 +8469,7 @@ index 847a637c683..2c7eec0a9ec 100644
  	}
  
  	if len(clusterCIDR) == 0 {
-@@ -703,7 +704,7 @@ func NewProxier(
+@@ -703,7 +703,7 @@ func NewProxier(
  		for _, inter := range interfaces {
  			addresses, _ := inter.Addrs()
  			for _, addr := range addresses {
@@ -8719,7 +8478,7 @@ index 847a637c683..2c7eec0a9ec 100644
  				if addrIP.String() == nodeIP.String() {
  					klog.V(2).InfoS("record Host MAC address", "addr", inter.HardwareAddr.String())
  					hostMac = inter.HardwareAddr.String()
-@@ -715,7 +716,7 @@ func NewProxier(
+@@ -715,7 +715,7 @@ func NewProxier(
  		}
  	}
  
@@ -8728,7 +8487,7 @@ index 847a637c683..2c7eec0a9ec 100644
  	endpointSlicesEnabled := utilfeature.DefaultFeatureGate.Enabled(features.WindowsEndpointSliceProxying)
  	proxier := &Proxier{
  		endPointsRefCount:   make(endPointsReferenceCountMap),
-@@ -1198,7 +1199,7 @@ func (proxier *Proxier) syncProxyRules() {
+@@ -1198,7 +1198,7 @@ func (proxier *Proxier) syncProxyRules() {
  					hnsEndpoint := &endpointsInfo{
  						ip:              ep.ip,
  						isLocal:         false,
@@ -8738,15 +8497,10 @@ index 847a637c683..2c7eec0a9ec 100644
  					}
  
 diff --git a/pkg/proxy/winkernel/proxier_test.go b/pkg/proxy/winkernel/proxier_test.go
-index fc4432c3ff0..fb4fef66ed5 100644
+index fc4432c3ff0..db8cbf354c2 100644
 --- a/pkg/proxy/winkernel/proxier_test.go
 +++ b/pkg/proxy/winkernel/proxier_test.go
-@@ -1,3 +1,4 @@
-+//go:build windows
- // +build windows
- 
- /*
-@@ -20,19 +21,21 @@ package winkernel
+@@ -20,19 +20,21 @@ package winkernel
  
  import (
  	"fmt"
@@ -8773,7 +8527,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  )
  
  const (
-@@ -72,9 +75,9 @@ func (hns fakeHNS) getEndpointByID(id string) (*endpointsInfo, error) {
+@@ -72,9 +74,9 @@ func (hns fakeHNS) getEndpointByID(id string) (*endpointsInfo, error) {
  }
  
  func (hns fakeHNS) getEndpointByIpAddress(ip string, networkName string) (*endpointsInfo, error) {
@@ -8785,7 +8539,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  		return &endpointsInfo{
  			ip:         ip,
  			isLocal:    false,
-@@ -143,7 +146,7 @@ func NewFakeProxier(syncPeriod time.Duration, minSyncPeriod time.Duration, clust
+@@ -143,7 +145,7 @@ func NewFakeProxier(syncPeriod time.Duration, minSyncPeriod time.Duration, clust
  
  func TestCreateServiceVip(t *testing.T) {
  	syncPeriod := 30 * time.Second
@@ -8794,7 +8548,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  	if proxier == nil {
  		t.Error()
  	}
-@@ -199,7 +202,7 @@ func TestCreateServiceVip(t *testing.T) {
+@@ -199,7 +201,7 @@ func TestCreateServiceVip(t *testing.T) {
  
  func TestCreateRemoteEndpointOverlay(t *testing.T) {
  	syncPeriod := 30 * time.Second
@@ -8803,7 +8557,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  	if proxier == nil {
  		t.Error()
  	}
-@@ -264,7 +267,7 @@ func TestCreateRemoteEndpointOverlay(t *testing.T) {
+@@ -264,7 +266,7 @@ func TestCreateRemoteEndpointOverlay(t *testing.T) {
  
  func TestCreateRemoteEndpointL2Bridge(t *testing.T) {
  	syncPeriod := 30 * time.Second
@@ -8812,7 +8566,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  	if proxier == nil {
  		t.Error()
  	}
-@@ -327,7 +330,7 @@ func TestCreateRemoteEndpointL2Bridge(t *testing.T) {
+@@ -327,7 +329,7 @@ func TestCreateRemoteEndpointL2Bridge(t *testing.T) {
  }
  func TestSharedRemoteEndpointDelete(t *testing.T) {
  	syncPeriod := 30 * time.Second
@@ -8821,7 +8575,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  	if proxier == nil {
  		t.Error()
  	}
-@@ -472,7 +475,7 @@ func TestSharedRemoteEndpointDelete(t *testing.T) {
+@@ -472,7 +474,7 @@ func TestSharedRemoteEndpointDelete(t *testing.T) {
  }
  func TestSharedRemoteEndpointUpdate(t *testing.T) {
  	syncPeriod := 30 * time.Second
@@ -8830,7 +8584,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  	if proxier == nil {
  		t.Error()
  	}
-@@ -650,7 +653,7 @@ func TestSharedRemoteEndpointUpdate(t *testing.T) {
+@@ -650,7 +652,7 @@ func TestSharedRemoteEndpointUpdate(t *testing.T) {
  }
  func TestCreateLoadBalancer(t *testing.T) {
  	syncPeriod := 30 * time.Second
@@ -8839,7 +8593,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  	if proxier == nil {
  		t.Error()
  	}
-@@ -709,7 +712,7 @@ func TestCreateLoadBalancer(t *testing.T) {
+@@ -709,7 +711,7 @@ func TestCreateLoadBalancer(t *testing.T) {
  
  func TestCreateDsrLoadBalancer(t *testing.T) {
  	syncPeriod := 30 * time.Second
@@ -8848,7 +8602,7 @@ index fc4432c3ff0..fb4fef66ed5 100644
  	if proxier == nil {
  		t.Error()
  	}
-@@ -771,7 +774,7 @@ func TestCreateDsrLoadBalancer(t *testing.T) {
+@@ -771,7 +773,7 @@ func TestCreateDsrLoadBalancer(t *testing.T) {
  
  func TestEndpointSlice(t *testing.T) {
  	syncPeriod := 30 * time.Second
@@ -9054,7 +8808,7 @@ index 01356d6ff13..2f0d7aab8c3 100644
  		t.Fatal(err)
  	}
 diff --git a/pkg/registry/core/service/ipallocator/allocator.go b/pkg/registry/core/service/ipallocator/allocator.go
-index 634569f767a..8c0c5ecc998 100644
+index 634569f767a..1c2e79c77fd 100644
 --- a/pkg/registry/core/service/ipallocator/allocator.go
 +++ b/pkg/registry/core/service/ipallocator/allocator.go
 @@ -24,7 +24,7 @@ import (
@@ -9066,36 +8820,6 @@ index 634569f767a..8c0c5ecc998 100644
  )
  
  // Interface manages the allocation of IP addresses out of a range. Interface
-@@ -58,18 +58,18 @@ func (e *ErrNotInRange) Error() string {
- //
- // The internal structure of the range is:
- //
--//   For CIDR 10.0.0.0/24
--//   254 addresses usable out of 256 total (minus base and broadcast IPs)
--//     The number of usable addresses is r.max
-+//	For CIDR 10.0.0.0/24
-+//	254 addresses usable out of 256 total (minus base and broadcast IPs)
-+//	  The number of usable addresses is r.max
- //
--//   CIDR base IP          CIDR broadcast IP
--//   10.0.0.0                     10.0.0.255
--//   |                                     |
--//   0 1 2 3 4 5 ...         ... 253 254 255
--//     |                              |
--//   r.base                     r.base + r.max
--//     |                              |
--//   offset #0 of r.allocated   last offset of r.allocated
-+//	CIDR base IP          CIDR broadcast IP
-+//	10.0.0.0                     10.0.0.255
-+//	|                                     |
-+//	0 1 2 3 4 5 ...         ... 253 254 255
-+//	  |                              |
-+//	r.base                     r.base + r.max
-+//	  |                              |
-+//	offset #0 of r.allocated   last offset of r.allocated
- type Range struct {
- 	net *net.IPNet
- 	// base is a cached version of the start IP in the CIDR range as a *big.Int
 @@ -82,11 +82,11 @@ type Range struct {
  
  // NewAllocatorCIDRRange creates a Range over a net.IPNet, calling allocatorFactory to construct the backing store.
@@ -9588,7 +9312,7 @@ index eb9bbafc2d1..a97f9287127 100644
  	}
  }
 diff --git a/pkg/registry/core/service/storage/rest.go b/pkg/registry/core/service/storage/rest.go
-index f13489a0b22..23de41c36d4 100644
+index f13489a0b22..c958c89e3ef 100644
 --- a/pkg/registry/core/service/storage/rest.go
 +++ b/pkg/registry/core/service/storage/rest.go
 @@ -45,7 +45,7 @@ import (
@@ -9600,17 +9324,7 @@ index f13489a0b22..23de41c36d4 100644
  	"sigs.k8s.io/structured-merge-diff/v4/fieldpath"
  )
  
-@@ -90,7 +90,8 @@ type EndpointsStorage interface {
- // NewREST returns a wrapper around the underlying generic storage and performs
- // allocations and deallocations of various service related resources like ports.
- // TODO: all transactional behavior should be supported from within generic storage
--//   or the strategy.
-+//
-+//	or the strategy.
- func NewREST(
- 	services ServiceStorage,
- 	endpoints EndpointsStorage,
-@@ -108,7 +109,7 @@ func NewREST(
+@@ -108,7 +108,7 @@ func NewREST(
  	// detect this cluster default Service IPFamily (ipfamily of --service-cluster-ip-range[0])
  	serviceIPFamily := api.IPv4Protocol
  	cidr := serviceIPs.CIDR()
@@ -9619,7 +9333,7 @@ index f13489a0b22..23de41c36d4 100644
  		serviceIPFamily = api.IPv6Protocol
  	}
  
-@@ -610,7 +611,7 @@ func (rs *REST) allocClusterIPs(service *api.Service, toAlloc map[api.IPFamily]s
+@@ -610,7 +610,7 @@ func (rs *REST) allocClusterIPs(service *api.Service, toAlloc map[api.IPFamily]s
  			}
  			allocated[family] = allocatedIP.String()
  		} else {
@@ -9628,7 +9342,7 @@ index f13489a0b22..23de41c36d4 100644
  			if err := allocator.Allocate(parsedIP); err != nil {
  				el := field.ErrorList{field.Invalid(field.NewPath("spec", "clusterIPs"), service.Spec.ClusterIPs, fmt.Sprintf("failed to allocated ip:%v with error:%v", ip, err))}
  				return allocated, errors.NewInvalid(api.Kind("Service"), service.Name, el)
-@@ -636,7 +637,7 @@ func (rs *REST) releaseClusterIPs(toRelease map[api.IPFamily]string) (map[api.IP
+@@ -636,7 +636,7 @@ func (rs *REST) releaseClusterIPs(toRelease map[api.IPFamily]string) (map[api.IP
  			continue
  		}
  
@@ -9637,7 +9351,7 @@ index f13489a0b22..23de41c36d4 100644
  		if err := allocator.Release(parsedIP); err != nil {
  			return released, err
  		}
-@@ -811,7 +812,7 @@ func (rs *REST) releaseServiceClusterIP(service *api.Service) (released map[api.
+@@ -811,7 +811,7 @@ func (rs *REST) releaseServiceClusterIP(service *api.Service) (released map[api.
  
  	// we need to do that to handle cases where allocator is no longer configured on
  	// cluster
@@ -9646,7 +9360,7 @@ index f13489a0b22..23de41c36d4 100644
  		toRelease[api.IPv6Protocol] = service.Spec.ClusterIP
  	} else {
  		toRelease[api.IPv4Protocol] = service.Spec.ClusterIP
-@@ -838,7 +839,7 @@ func (rs *REST) releaseServiceClusterIPs(service *api.Service) (released map[api
+@@ -838,7 +838,7 @@ func (rs *REST) releaseServiceClusterIPs(service *api.Service) (released map[api
  
  	toRelease := make(map[api.IPFamily]string)
  	for _, ip := range service.Spec.ClusterIPs {
@@ -9655,7 +9369,7 @@ index f13489a0b22..23de41c36d4 100644
  			toRelease[api.IPv6Protocol] = ip
  		} else {
  			toRelease[api.IPv4Protocol] = ip
-@@ -886,7 +887,7 @@ func (rs *REST) tryDefaultValidateServiceClusterIPFields(service *api.Service) e
+@@ -886,7 +886,7 @@ func (rs *REST) tryDefaultValidateServiceClusterIPFields(service *api.Service) e
  
  		// we have previously validated for ip correctness and if family exist it will match ip family
  		// so the following is safe to do
@@ -9975,15 +9689,10 @@ index 2771ba42033..27ab05d19b5 100644
  				obj.MetricsBindAddress = &hostPort
  			} else {
 diff --git a/pkg/util/bandwidth/linux.go b/pkg/util/bandwidth/linux.go
-index c105fdea5c2..4f0805aa691 100644
+index c105fdea5c2..a347b21860f 100644
 --- a/pkg/util/bandwidth/linux.go
 +++ b/pkg/util/bandwidth/linux.go
-@@ -1,3 +1,4 @@
-+//go:build linux
- // +build linux
- 
- /*
-@@ -30,6 +31,7 @@ import (
+@@ -30,6 +30,7 @@ import (
  	"k8s.io/apimachinery/pkg/api/resource"
  	"k8s.io/apimachinery/pkg/util/sets"
  	"k8s.io/utils/exec"
@@ -9991,7 +9700,7 @@ index c105fdea5c2..4f0805aa691 100644
  
  	"k8s.io/klog/v2"
  )
-@@ -103,7 +105,7 @@ func (t *tcShaper) nextClassID() (int, error) {
+@@ -103,7 +104,7 @@ func (t *tcShaper) nextClassID() (int, error) {
  // Convert a CIDR from text to a hex representation
  // Strips any masked parts of the IP, so 1.2.3.4/16 becomes hex(1.2.0.0)/ffffffff
  func hexCIDR(cidr string) (string, error) {
@@ -10045,7 +9754,7 @@ index 9a4241d67bb..9113769fcf9 100644
  	}
  	*v.Val = s
 diff --git a/pkg/util/ipset/ipset.go b/pkg/util/ipset/ipset.go
-index 52b646c231d..7e4dbf084cc 100644
+index 52b646c231d..3481480dedd 100644
 --- a/pkg/util/ipset/ipset.go
 +++ b/pkg/util/ipset/ipset.go
 @@ -19,13 +19,13 @@ package ipset
@@ -10063,40 +9772,6 @@ index 52b646c231d..7e4dbf084cc 100644
  )
  
  // Interface is an injectable interface for running ipset commands.  Implementations must be goroutine-safe.
-@@ -57,15 +57,15 @@ const IPSetCmd = "ipset"
- 
- // EntryMemberPattern is the regular expression pattern of ipset member list.
- // The raw output of ipset command `ipset list {set}` is similar to,
--//Name: foobar
--//Type: hash:ip,port
--//Revision: 2
--//Header: family inet hashsize 1024 maxelem 65536
--//Size in memory: 16592
--//References: 0
--//Members:
--//192.168.1.2,tcp:8080
--//192.168.1.1,udp:53
-+// Name: foobar
-+// Type: hash:ip,port
-+// Revision: 2
-+// Header: family inet hashsize 1024 maxelem 65536
-+// Size in memory: 16592
-+// References: 0
-+// Members:
-+// 192.168.1.2,tcp:8080
-+// 192.168.1.1,udp:53
- var EntryMemberPattern = "(?m)^(.*\n)*Members:\n"
- 
- // VersionPattern is the regular expression pattern of ipset version string.
-@@ -123,7 +123,7 @@ func (set *IPSet) Validate() bool {
- 	return true
- }
- 
--//setIPSetDefaults sets some IPSet fields if not present to their default values.
-+// setIPSetDefaults sets some IPSet fields if not present to their default values.
- func (set *IPSet) setIPSetDefaults() {
- 	// Setting default values if not present
- 	if set.HashSize == 0 {
 @@ -183,7 +183,7 @@ func (e *Entry) Validate(set *IPSet) bool {
  		}
  
@@ -10125,15 +9800,10 @@ index 52b646c231d..7e4dbf084cc 100644
  		return false
  	}
 diff --git a/pkg/util/ipvs/ipvs_linux_test.go b/pkg/util/ipvs/ipvs_linux_test.go
-index f1b7559a570..f58918f33e2 100644
+index f1b7559a570..d14aaca790c 100644
 --- a/pkg/util/ipvs/ipvs_linux_test.go
 +++ b/pkg/util/ipvs/ipvs_linux_test.go
-@@ -1,3 +1,4 @@
-+//go:build linux
- // +build linux
- 
- /*
-@@ -20,11 +21,12 @@ package ipvs
+@@ -20,11 +20,12 @@ package ipvs
  
  import (
  	"fmt"
@@ -10147,7 +9817,7 @@ index f1b7559a570..f58918f33e2 100644
  	libipvs "github.com/moby/ipvs"
  )
  
-@@ -65,7 +67,7 @@ func Test_toVirtualServer(t *testing.T) {
+@@ -65,7 +66,7 @@ func Test_toVirtualServer(t *testing.T) {
  				PEName:        "",
  			},
  			VirtualServer{
@@ -10156,7 +9826,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "TCP",
  				Port:      80,
  				Scheduler: "",
-@@ -85,11 +87,11 @@ func Test_toVirtualServer(t *testing.T) {
+@@ -85,11 +86,11 @@ func Test_toVirtualServer(t *testing.T) {
  				Timeout:       100,
  				Netmask:       128,
  				AddressFamily: syscall.AF_INET6,
@@ -10170,7 +9840,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "UDP",
  				Port:      33434,
  				Scheduler: "wlc",
-@@ -109,11 +111,11 @@ func Test_toVirtualServer(t *testing.T) {
+@@ -109,11 +110,11 @@ func Test_toVirtualServer(t *testing.T) {
  				Timeout:       0,
  				Netmask:       0xffffffff,
  				AddressFamily: syscall.AF_INET,
@@ -10184,7 +9854,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "",
  				Port:      0,
  				Scheduler: "lc",
-@@ -137,7 +139,7 @@ func Test_toVirtualServer(t *testing.T) {
+@@ -137,7 +138,7 @@ func Test_toVirtualServer(t *testing.T) {
  				PEName:        "",
  			},
  			VirtualServer{
@@ -10193,7 +9863,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "",
  				Port:      0,
  				Scheduler: "wrr",
-@@ -161,7 +163,7 @@ func Test_toVirtualServer(t *testing.T) {
+@@ -161,7 +162,7 @@ func Test_toVirtualServer(t *testing.T) {
  				PEName:        "",
  			},
  			VirtualServer{
@@ -10202,7 +9872,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "SCTP",
  				Port:      80,
  				Scheduler: "",
-@@ -204,11 +206,11 @@ func Test_toIPVSService(t *testing.T) {
+@@ -204,11 +205,11 @@ func Test_toIPVSService(t *testing.T) {
  				Timeout:       0,
  				Netmask:       0xffffffff,
  				AddressFamily: syscall.AF_INET,
@@ -10216,7 +9886,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "TCP",
  				Port:      80,
  				Scheduler: "",
-@@ -226,11 +228,11 @@ func Test_toIPVSService(t *testing.T) {
+@@ -226,11 +227,11 @@ func Test_toIPVSService(t *testing.T) {
  				Timeout:       100,
  				Netmask:       128,
  				AddressFamily: syscall.AF_INET6,
@@ -10230,7 +9900,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "UDP",
  				Port:      33434,
  				Scheduler: "wlc",
-@@ -248,11 +250,11 @@ func Test_toIPVSService(t *testing.T) {
+@@ -248,11 +249,11 @@ func Test_toIPVSService(t *testing.T) {
  				Timeout:       0,
  				Netmask:       0xffffffff,
  				AddressFamily: syscall.AF_INET,
@@ -10244,7 +9914,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "",
  				Port:      0,
  				Scheduler: "lc",
-@@ -270,11 +272,11 @@ func Test_toIPVSService(t *testing.T) {
+@@ -270,11 +271,11 @@ func Test_toIPVSService(t *testing.T) {
  				Timeout:       0,
  				Netmask:       128,
  				AddressFamily: syscall.AF_INET6,
@@ -10258,7 +9928,7 @@ index f1b7559a570..f58918f33e2 100644
  				Protocol:  "",
  				Port:      0,
  				Scheduler: "wrr",
-@@ -305,10 +307,10 @@ func Test_toRealServer(t *testing.T) {
+@@ -305,10 +306,10 @@ func Test_toRealServer(t *testing.T) {
  				Port:            54321,
  				ConnectionFlags: 0,
  				Weight:          1,
@@ -10271,7 +9941,7 @@ index f1b7559a570..f58918f33e2 100644
  				Port:    54321,
  				Weight:  1,
  			},
-@@ -318,10 +320,10 @@ func Test_toRealServer(t *testing.T) {
+@@ -318,10 +319,10 @@ func Test_toRealServer(t *testing.T) {
  				Port:            53,
  				ConnectionFlags: 0,
  				Weight:          1,
@@ -10284,7 +9954,7 @@ index f1b7559a570..f58918f33e2 100644
  				Port:    53,
  				Weight:  1,
  			},
-@@ -345,7 +347,7 @@ func Test_toIPVSDestination(t *testing.T) {
+@@ -345,7 +346,7 @@ func Test_toIPVSDestination(t *testing.T) {
  	}{
  		{
  			RealServer{
@@ -10293,7 +9963,7 @@ index f1b7559a570..f58918f33e2 100644
  				Port:    54321,
  				Weight:  1,
  			},
-@@ -353,12 +355,12 @@ func Test_toIPVSDestination(t *testing.T) {
+@@ -353,12 +354,12 @@ func Test_toIPVSDestination(t *testing.T) {
  				Port:            54321,
  				ConnectionFlags: 0,
  				Weight:          1,
@@ -10308,7 +9978,7 @@ index f1b7559a570..f58918f33e2 100644
  				Port:    53,
  				Weight:  1,
  			},
-@@ -366,7 +368,7 @@ func Test_toIPVSDestination(t *testing.T) {
+@@ -366,7 +367,7 @@ func Test_toIPVSDestination(t *testing.T) {
  				Port:            53,
  				ConnectionFlags: 0,
  				Weight:          1,
@@ -10843,7 +10513,7 @@ index 21be30520d8..c5c089873d1 100644
  	}
  
 diff --git a/pkg/volume/glusterfs/glusterfs.go b/pkg/volume/glusterfs/glusterfs.go
-index 23391774954..7e7080312e0 100644
+index 23391774954..a1f94028e68 100644
 --- a/pkg/volume/glusterfs/glusterfs.go
 +++ b/pkg/volume/glusterfs/glusterfs.go
 @@ -22,7 +22,6 @@ import (
@@ -10862,28 +10532,6 @@ index 23391774954..7e7080312e0 100644
  	utilstrings "k8s.io/utils/strings"
  
  	v1 "k8s.io/api/core/v1"
-@@ -432,7 +432,7 @@ func (b *glusterfsMounter) setUpAtInternal(dir string) error {
- 
- }
- 
--//getVolumeInfo returns 'path' and 'readonly' field values from the provided glusterfs spec.
-+// getVolumeInfo returns 'path' and 'readonly' field values from the provided glusterfs spec.
- func getVolumeInfo(spec *volume.Spec) (string, bool, error) {
- 	if spec.Volume != nil && spec.Volume.Glusterfs != nil {
- 		return spec.Volume.Glusterfs.Path, spec.Volume.Glusterfs.ReadOnly, nil
-@@ -576,9 +576,9 @@ func (plugin *glusterfsPlugin) collectGids(className string, gidTable *MinMaxAll
- }
- 
- // Return the gid table for a storage class.
--// - If this is the first time, fill it with all the gids
--//   used in PVs of this storage class by traversing the PVs.
--// - Adapt the range of the table to the current range of the SC.
-+//   - If this is the first time, fill it with all the gids
-+//     used in PVs of this storage class by traversing the PVs.
-+//   - Adapt the range of the table to the current range of the SC.
- func (plugin *glusterfsPlugin) getGidTable(className string, min int, max int) (*MinMaxAllocator, error) {
- 	plugin.gidTableLock.Lock()
- 	gidTable, ok := plugin.gidTable[className]
 @@ -993,7 +993,7 @@ func getClusterNodes(cli *gcli.Client, cluster string) (dynamicHostIps []string,
  		}
  		ipaddr := dstrings.Join(nodeInfo.NodeAddRequest.Hostnames.Storage, "")
@@ -11031,15 +10679,10 @@ index ce69b8054b5..bd0c18e6264 100644
  			return delegate(req)
  		}
 diff --git a/staging/src/k8s.io/apimachinery/pkg/util/net/http_test.go b/staging/src/k8s.io/apimachinery/pkg/util/net/http_test.go
-index 9411bfa7ddf..c3f4d4db06a 100644
+index 9411bfa7ddf..3d3043a7afc 100644
 --- a/staging/src/k8s.io/apimachinery/pkg/util/net/http_test.go
 +++ b/staging/src/k8s.io/apimachinery/pkg/util/net/http_test.go
-@@ -1,3 +1,4 @@
-+//go:build go1.8
- // +build go1.8
- 
- /*
-@@ -37,11 +38,12 @@ import (
+@@ -37,11 +37,12 @@ import (
  	"github.com/stretchr/testify/assert"
  	"github.com/stretchr/testify/require"
  	"k8s.io/apimachinery/pkg/util/wait"
@@ -11603,7 +11246,7 @@ index 2e811653dee..f1ca80cb2e8 100644
  	} else {
  		template.DNSNames = append(template.DNSNames, host)
 diff --git a/staging/src/k8s.io/client-go/tools/portforward/portforward.go b/staging/src/k8s.io/client-go/tools/portforward/portforward.go
-index ffc0bcac7d4..e0263523c07 100644
+index ffc0bcac7d4..1c3985f3f71 100644
 --- a/staging/src/k8s.io/client-go/tools/portforward/portforward.go
 +++ b/staging/src/k8s.io/client-go/tools/portforward/portforward.go
 @@ -28,9 +28,10 @@ import (
@@ -11618,34 +11261,6 @@ index ffc0bcac7d4..e0263523c07 100644
  )
  
  // PortForwardProtocolV1Name is the subprotocol used for port forwarding.
-@@ -61,18 +62,18 @@ type ForwardedPort struct {
- }
- 
- /*
--	valid port specifications:
-+valid port specifications:
- 
--	5000
--	- forwards from localhost:5000 to pod:5000
-+5000
-+- forwards from localhost:5000 to pod:5000
- 
--	8888:5000
--	- forwards from localhost:8888 to pod:5000
-+8888:5000
-+- forwards from localhost:8888 to pod:5000
- 
--	0:5000
--	:5000
--	- selects a random available local port,
--	  forwards from localhost:<random port> to pod:5000
-+0:5000
-+:5000
-+  - selects a random available local port,
-+    forwards from localhost:<random port> to pod:5000
- */
- func parsePorts(ports []string) ([]ForwardedPort, error) {
- 	var forwards []ForwardedPort
 @@ -131,9 +132,9 @@ func parseAddresses(addressesToParse []string) ([]listenAddress, error) {
  				ip := listenAddress{address: "::1", protocol: "tcp6", failureMode: "all"}
  				parsed[ip.address] = ip
@@ -11954,15 +11569,10 @@ index d43e9c738db..9881c967cf2 100644
  sigs.k8s.io/structured-merge-diff/v4 v4.2.1 h1:bKCqE9GvQ5tiVHn5rfn1r+yao3aLQEaLzkkmAkf+A6Y=
  sigs.k8s.io/structured-merge-diff/v4 v4.2.1/go.mod h1:j/nl6xW8vLS49O8YvXW1ocPhZawJtm+Yrr7PPRQ0Vg4=
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/aws/aws.go b/staging/src/k8s.io/legacy-cloud-providers/aws/aws.go
-index 22ab23be2c6..399924fb603 100644
+index 22ab23be2c6..1c8b439018f 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/aws/aws.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/aws/aws.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -23,7 +24,6 @@ import (
+@@ -23,7 +23,6 @@ import (
  	"errors"
  	"fmt"
  	"io"
@@ -11970,7 +11580,7 @@ index 22ab23be2c6..399924fb603 100644
  	"path"
  	"regexp"
  	"sort"
-@@ -49,6 +49,7 @@ import (
+@@ -49,6 +48,7 @@ import (
  	"gopkg.in/gcfg.v1"
  	v1 "k8s.io/api/core/v1"
  	"k8s.io/klog/v2"
@@ -11978,31 +11588,7 @@ index 22ab23be2c6..399924fb603 100644
  
  	"k8s.io/apimachinery/pkg/api/resource"
  	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-@@ -174,7 +175,9 @@ const ServiceAnnotationLoadBalancerSSLNegotiationPolicy = "service.beta.kubernet
- // ServiceAnnotationLoadBalancerBEProtocol is the annotation used on the service
- // to specify the protocol spoken by the backend (pod) behind a listener.
- // If `http` (default) or `https`, an HTTPS listener that terminates the
--//  connection and parses headers is created.
-+//
-+//	connection and parses headers is created.
-+//
- // If set to `ssl` or `tcp`, a "raw" SSL listener is used.
- // If set to `http` and `aws-load-balancer-ssl-cert` is not used then
- // a HTTP listener is used.
-@@ -237,9 +240,9 @@ const ServiceAnnotationLoadBalancerTargetNodeLabels = "service.beta.kubernetes.i
- // subnetID or subnetName from different AZs
- // By default, the controller will auto-discover the subnets. If there are multiple subnets per AZ, auto-discovery
- // will break the tie in the following order -
--//   1. prefer the subnet with the correct role tag. kubernetes.io/role/elb for public and kubernetes.io/role/internal-elb for private access
--//   2. prefer the subnet with the cluster tag kubernetes.io/cluster/<Cluster Name>
--//   3. prefer the subnet that is first in lexicographic order
-+//  1. prefer the subnet with the correct role tag. kubernetes.io/role/elb for public and kubernetes.io/role/internal-elb for private access
-+//  2. prefer the subnet with the cluster tag kubernetes.io/cluster/<Cluster Name>
-+//  3. prefer the subnet that is first in lexicographic order
- const ServiceAnnotationLoadBalancerSubnets = "service.beta.kubernetes.io/aws-load-balancer-subnets"
- 
- // Event key when a volume is stuck on attaching state when being attached to a volume
-@@ -1598,7 +1601,7 @@ func extractNodeAddresses(instance *ec2.Instance) ([]v1.NodeAddress, error) {
+@@ -1598,7 +1598,7 @@ func extractNodeAddresses(instance *ec2.Instance) ([]v1.NodeAddress, error) {
  
  		for _, internalIP := range networkInterface.PrivateIpAddresses {
  			if ipAddress := aws.StringValue(internalIP.PrivateIpAddress); ipAddress != "" {
@@ -12011,7 +11597,7 @@ index 22ab23be2c6..399924fb603 100644
  				if ip == nil {
  					return nil, fmt.Errorf("EC2 instance had invalid private address: %s (%q)", aws.StringValue(instance.InstanceId), ipAddress)
  				}
-@@ -1610,7 +1613,7 @@ func extractNodeAddresses(instance *ec2.Instance) ([]v1.NodeAddress, error) {
+@@ -1610,7 +1610,7 @@ func extractNodeAddresses(instance *ec2.Instance) ([]v1.NodeAddress, error) {
  	// TODO: Other IP addresses (multiple ips)?
  	publicIPAddress := aws.StringValue(instance.PublicIpAddress)
  	if publicIPAddress != "" {
@@ -12020,27 +11606,11 @@ index 22ab23be2c6..399924fb603 100644
  		if ip == nil {
  			return nil, fmt.Errorf("EC2 instance had invalid public address: %s (%s)", aws.StringValue(instance.InstanceId), publicIPAddress)
  		}
-@@ -3736,8 +3739,8 @@ func (c *Cloud) buildELBSecurityGroupList(serviceName types.NamespacedName, load
- 
- // sortELBSecurityGroupList returns a list of sorted securityGroupIDs based on the original order
- // from buildELBSecurityGroupList. The logic is:
--//  * securityGroups specified by ServiceAnnotationLoadBalancerSecurityGroups appears first in order
--//  * securityGroups specified by ServiceAnnotationLoadBalancerExtraSecurityGroups appears last in order
-+//   - securityGroups specified by ServiceAnnotationLoadBalancerSecurityGroups appears first in order
-+//   - securityGroups specified by ServiceAnnotationLoadBalancerExtraSecurityGroups appears last in order
- func (c *Cloud) sortELBSecurityGroupList(securityGroupIDs []string, annotations map[string]string) {
- 	annotatedSGList := getSGListFromAnnotation(annotations[ServiceAnnotationLoadBalancerSecurityGroups])
- 	annotatedExtraSGList := getSGListFromAnnotation(annotations[ServiceAnnotationLoadBalancerExtraSecurityGroups])
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer.go b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer.go
-index 5e4bb55f817..d9056205352 100644
+index 5e4bb55f817..edce6b41cec 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -22,20 +23,19 @@ import (
+@@ -22,20 +22,19 @@ import (
  	"context"
  	"flag"
  	"fmt"
@@ -12064,7 +11634,7 @@ index 5e4bb55f817..d9056205352 100644
  	isSet bool
  }
  
-@@ -47,12 +47,12 @@ var (
+@@ -47,12 +46,12 @@ var (
  func init() {
  	var err error
  	// L3/4 health checkers have client addresses within these known CIDRs.
@@ -12079,7 +11649,7 @@ index 5e4bb55f817..d9056205352 100644
  	if err != nil {
  		panic("Incorrect default GCE L7 source ranges")
  	}
-@@ -73,13 +73,13 @@ func (c *cidrs) Set(value string) error {
+@@ -73,13 +72,13 @@ func (c *cidrs) Set(value string) error {
  	// On first Set(), clear the original defaults
  	if !c.isSet {
  		c.isSet = true
@@ -12096,15 +11666,10 @@ index 5e4bb55f817..d9056205352 100644
  			return err
  		}
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_util.go b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_util.go
-index fd2989a3adc..030782a9888 100644
+index fd2989a3adc..1e402c074b0 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_util.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_util.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -38,12 +39,13 @@ import (
+@@ -38,12 +38,13 @@ import (
  	compute "google.golang.org/api/compute/v1"
  	"google.golang.org/api/googleapi"
  
@@ -12119,7 +11684,7 @@ index fd2989a3adc..030782a9888 100644
  )
  
  func fakeGCECloud(vals TestClusterValues) (*Cloud, error) {
-@@ -120,7 +122,7 @@ type gceInstance struct {
+@@ -120,7 +121,7 @@ type gceInstance struct {
  
  var (
  	autoSubnetIPRange = &net.IPNet{
@@ -12128,7 +11693,7 @@ index fd2989a3adc..030782a9888 100644
  		Mask: net.CIDRMask(9, 32),
  	}
  )
-@@ -305,7 +307,7 @@ func lastIPInRange(cidr *net.IPNet) net.IP {
+@@ -305,7 +306,7 @@ func lastIPInRange(cidr *net.IPNet) net.IP {
  func subnetsInCIDR(subnets []*compute.Subnetwork, cidr *net.IPNet) ([]*compute.Subnetwork, error) {
  	var res []*compute.Subnetwork
  	for _, subnet := range subnets {
@@ -12137,25 +11702,11 @@ index fd2989a3adc..030782a9888 100644
  		if err != nil {
  			return nil, fmt.Errorf("unable to parse CIDR %q for subnet %q: %v", subnet.IpCidrRange, subnet.Name, err)
  		}
-@@ -367,7 +369,7 @@ func removeFinalizer(service *v1.Service, kubeClient v1core.CoreV1Interface, key
- 	return err
- }
- 
--//hasFinalizer returns if the given service has the specified key in its list of finalizers.
-+// hasFinalizer returns if the given service has the specified key in its list of finalizers.
- func hasFinalizer(service *v1.Service, key string) bool {
- 	for _, finalizer := range service.ObjectMeta.Finalizers {
- 		if finalizer == key {
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_util_test.go b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_util_test.go
-index afff6d9a1e6..7890ed7d104 100644
+index afff6d9a1e6..19c7b60b0eb 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_util_test.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_util_test.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -20,12 +21,12 @@ package gce
+@@ -20,12 +20,12 @@ package gce
  
  import (
  	"context"
@@ -12169,7 +11720,7 @@ index afff6d9a1e6..7890ed7d104 100644
  )
  
  func TestLastIPInRange(t *testing.T) {
-@@ -42,7 +43,7 @@ func TestLastIPInRange(t *testing.T) {
+@@ -42,7 +42,7 @@ func TestLastIPInRange(t *testing.T) {
  		{"::0/126", "::3"},
  		{"::0/120", "::ff"},
  	} {
@@ -12179,15 +11730,10 @@ index afff6d9a1e6..7890ed7d104 100644
  			t.Errorf("net.ParseCIDR(%v) = _, %v, %v; want nil", tc.cidr, c, err)
  			continue
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack.go b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack.go
-index 3dda71948ab..dcdcd8aa423 100644
+index 3dda71948ab..0462b2dd2a1 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -25,7 +26,6 @@ import (
+@@ -25,7 +25,6 @@ import (
  	"fmt"
  	"io"
  	"io/ioutil"
@@ -12195,7 +11741,7 @@ index 3dda71948ab..dcdcd8aa423 100644
  	"net/http"
  	"os"
  	"reflect"
-@@ -53,6 +53,7 @@ import (
+@@ -53,6 +52,7 @@ import (
  	cloudprovider "k8s.io/cloud-provider"
  	nodehelpers "k8s.io/cloud-provider/node/helpers"
  	"k8s.io/klog/v2"
@@ -12203,7 +11749,7 @@ index 3dda71948ab..dcdcd8aa423 100644
  )
  
  const (
-@@ -642,14 +643,14 @@ func getAddressByName(client *gophercloud.ServiceClient, name types.NodeName, ne
+@@ -642,14 +642,14 @@ func getAddressByName(client *gophercloud.ServiceClient, name types.NodeName, ne
  	}
  
  	for _, addr := range addrs {
@@ -12221,15 +11767,10 @@ index 3dda71948ab..dcdcd8aa423 100644
  			return addr.Address, nil
  		}
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_loadbalancer.go b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_loadbalancer.go
-index 5800a0d84a6..a6d99d86576 100644
+index 5800a0d84a6..7c5062eb765 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_loadbalancer.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_loadbalancer.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -21,7 +22,6 @@ package openstack
+@@ -21,7 +21,6 @@ package openstack
  import (
  	"context"
  	"fmt"
@@ -12237,7 +11778,7 @@ index 5800a0d84a6..a6d99d86576 100644
  	"reflect"
  	"strings"
  	"time"
-@@ -40,6 +40,7 @@ import (
+@@ -40,6 +39,7 @@ import (
  	neutronports "github.com/gophercloud/gophercloud/openstack/networking/v2/ports"
  	"github.com/gophercloud/gophercloud/pagination"
  	"k8s.io/klog/v2"
@@ -12245,16 +11786,7 @@ index 5800a0d84a6..a6d99d86576 100644
  
  	v1 "k8s.io/api/core/v1"
  	"k8s.io/apimachinery/pkg/types"
-@@ -521,7 +522,7 @@ func nodeAddressForLB(node *v1.Node) (string, error) {
- 	return "", ErrNoAddressFound
- }
- 
--//getStringFromServiceAnnotation searches a given v1.Service for a specific annotationKey and either returns the annotation's value or a specified defaultSetting
-+// getStringFromServiceAnnotation searches a given v1.Service for a specific annotationKey and either returns the annotation's value or a specified defaultSetting
- func getStringFromServiceAnnotation(service *v1.Service, annotationKey string, defaultSetting string) string {
- 	klog.V(4).Infof("getStringFromServiceAnnotation(%v, %v, %v)", service, annotationKey, defaultSetting)
- 	if annotationValue, ok := service.Annotations[annotationKey]; ok {
-@@ -1059,7 +1060,7 @@ func (lbaas *LbaasV2) ensureSecurityGroup(clusterName string, apiService *v1.Ser
+@@ -1059,7 +1059,7 @@ func (lbaas *LbaasV2) ensureSecurityGroup(clusterName string, apiService *v1.Ser
  		for _, port := range ports {
  			for _, sourceRange := range sourceRanges.StringSlice() {
  				ethertype := rules.EtherType4
@@ -12264,15 +11796,10 @@ index 5800a0d84a6..a6d99d86576 100644
  				if err != nil {
  					return fmt.Errorf("error parsing source range %s as a CIDR: %v", sourceRange, err)
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_routes.go b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_routes.go
-index de8eb08ac75..03163fcf048 100644
+index de8eb08ac75..6fcbaf2cc9f 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_routes.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_routes.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -21,7 +22,6 @@ package openstack
+@@ -21,7 +21,6 @@ package openstack
  import (
  	"context"
  	"errors"
@@ -12280,7 +11807,7 @@ index de8eb08ac75..03163fcf048 100644
  
  	"github.com/gophercloud/gophercloud"
  	"github.com/gophercloud/gophercloud/openstack/compute/v2/servers"
-@@ -31,6 +31,7 @@ import (
+@@ -31,6 +30,7 @@ import (
  	"k8s.io/apimachinery/pkg/types"
  	cloudprovider "k8s.io/cloud-provider"
  	"k8s.io/klog/v2"
@@ -12288,7 +11815,7 @@ index de8eb08ac75..03163fcf048 100644
  )
  
  var errNoRouterID = errors.New("router-id not set in cloud provider config")
-@@ -154,7 +155,7 @@ func (r *Routes) CreateRoute(ctx context.Context, clusterName string, nameHint s
+@@ -154,7 +154,7 @@ func (r *Routes) CreateRoute(ctx context.Context, clusterName string, nameHint s
  
  	onFailure := newCaller()
  
@@ -12297,7 +11824,7 @@ index de8eb08ac75..03163fcf048 100644
  	isCIDRv6 := ip.To4() == nil
  	addr, err := getAddressByName(r.compute, route.TargetNode, isCIDRv6)
  
-@@ -230,7 +231,7 @@ func (r *Routes) DeleteRoute(ctx context.Context, clusterName string, route *clo
+@@ -230,7 +230,7 @@ func (r *Routes) DeleteRoute(ctx context.Context, clusterName string, route *clo
  
  	onFailure := newCaller()
  
@@ -12307,15 +11834,10 @@ index de8eb08ac75..03163fcf048 100644
  
  	var addr string
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_routes_test.go b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_routes_test.go
-index db180838fcc..56752b5b6cf 100644
+index db180838fcc..a4db15406c2 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_routes_test.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_routes_test.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -20,13 +21,13 @@ package openstack
+@@ -20,13 +20,13 @@ package openstack
  
  import (
  	"context"
@@ -12330,7 +11852,7 @@ index db180838fcc..56752b5b6cf 100644
  )
  
  func TestRoutes(t *testing.T) {
-@@ -73,7 +74,7 @@ func TestRoutes(t *testing.T) {
+@@ -73,7 +73,7 @@ func TestRoutes(t *testing.T) {
  		t.Fatalf("ListRoutes() error: %v", err)
  	}
  	for _, route := range routelist {
@@ -12340,15 +11862,10 @@ index db180838fcc..56752b5b6cf 100644
  			t.Logf("Ignoring route %s, unparsable CIDR: %v", route.Name, err)
  			continue
 diff --git a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere.go b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere.go
-index fb9db9eb782..2b5a600969b 100644
+index fb9db9eb782..49e0b554228 100644
 --- a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere.go
 +++ b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere.go
-@@ -1,3 +1,4 @@
-+//go:build !providerless
- // +build !providerless
- 
- /*
-@@ -52,6 +53,7 @@ import (
+@@ -52,6 +52,7 @@ import (
  	volerr "k8s.io/cloud-provider/volume/errors"
  	volumehelpers "k8s.io/cloud-provider/volume/helpers"
  	"k8s.io/klog/v2"
@@ -12356,7 +11873,7 @@ index fb9db9eb782..2b5a600969b 100644
  
  	"k8s.io/legacy-cloud-providers/vsphere/vclib"
  	"k8s.io/legacy-cloud-providers/vsphere/vclib/diskmanagers"
-@@ -718,7 +720,7 @@ func (vs *VSphere) getNodeAddressesFromVM(ctx context.Context, nodeName k8stypes
+@@ -718,7 +719,7 @@ func (vs *VSphere) getNodeAddressesFromVM(ctx context.Context, nodeName k8stypes
  	for _, v := range vmMoList[0].Guest.Net {
  		if vs.cfg.Network.PublicNetwork == v.Network {
  			for _, ip := range v.IpAddress {
@@ -12420,7 +11937,7 @@ index 591e3b15986..e58627e6cb3 100644
  		} else {
  			template.DNSNames = append(template.DNSNames, h)
 diff --git a/test/e2e/framework/service/jig.go b/test/e2e/framework/service/jig.go
-index b9f877ebccf..ec48f6c71b9 100644
+index b9f877ebccf..02cc69e32b8 100644
 --- a/test/e2e/framework/service/jig.go
 +++ b/test/e2e/framework/service/jig.go
 @@ -48,7 +48,7 @@ import (
@@ -12477,23 +11994,8 @@ index b9f877ebccf..ec48f6c71b9 100644
  	if parsedIP == nil || parsedIP.IsLoopback() {
  		return true
  	}
-@@ -945,10 +945,10 @@ func (j *TestJig) checkClusterIPServiceReachability(svc *v1.Service, pod *v1.Pod
- }
- 
- // checkNodePortServiceReachability ensures that service of type nodePort are reachable
--// - Internal clients should be reachable to service over -
--//   	ServiceName:ServicePort, ClusterIP:ServicePort and NodeInternalIPs:NodePort
--// - External clients should be reachable to service over -
--//   	NodePublicIPs:NodePort
-+//   - Internal clients should be reachable to service over -
-+//     ServiceName:ServicePort, ClusterIP:ServicePort and NodeInternalIPs:NodePort
-+//   - External clients should be reachable to service over -
-+//     NodePublicIPs:NodePort
- func (j *TestJig) checkNodePortServiceReachability(svc *v1.Service, pod *v1.Pod) error {
- 	clusterIP := svc.Spec.ClusterIP
- 	servicePorts := svc.Spec.Ports
 diff --git a/test/e2e/framework/util.go b/test/e2e/framework/util.go
-index 2040604a816..ff10708bb57 100644
+index 2040604a816..c14b86c9266 100644
 --- a/test/e2e/framework/util.go
 +++ b/test/e2e/framework/util.go
 @@ -63,6 +63,7 @@ import (
@@ -12504,15 +12006,6 @@ index 2040604a816..ff10708bb57 100644
  
  	// TODO: Remove the following imports (ref: https://github.com/kubernetes/kubernetes/issues/81245)
  	e2ekubectl "k8s.io/kubernetes/test/e2e/framework/kubectl"
-@@ -411,7 +412,7 @@ func CheckTestingNSDeletedExcept(c clientset.Interface, skip string) error {
- 	return fmt.Errorf("Waiting for terminating namespaces to be deleted timed out")
- }
- 
--//WaitForServiceEndpointsNum waits until the amount of endpoints that implement service to expectNum.
-+// WaitForServiceEndpointsNum waits until the amount of endpoints that implement service to expectNum.
- func WaitForServiceEndpointsNum(c clientset.Interface, namespace, serviceName string, expectNum int, interval, timeout time.Duration) error {
- 	return wait.Poll(interval, timeout, func() (bool, error) {
- 		Logf("Waiting for amount of service:%s endpoints to be %d", serviceName, expectNum)
 @@ -1265,7 +1266,7 @@ func getControlPlaneAddresses(c clientset.Interface) ([]string, []string, []stri
  	if err != nil {
  		Failf("Failed to parse hostname: %v", err)
@@ -12522,39 +12015,6 @@ index 2040604a816..ff10708bb57 100644
  		externalIPs = append(externalIPs, hostURL.Host)
  	} else {
  		hostnames = append(hostnames, hostURL.Host)
-@@ -1344,18 +1345,22 @@ func taintExists(taints []v1.Taint, taintToFind *v1.Taint) bool {
- 
- // WatchEventSequenceVerifier ...
- // manages a watch for a given resource, ensures that events take place in a given order, retries the test on failure
--//   testContext         cancelation signal across API boundries, e.g: context.TODO()
--//   dc                  sets up a client to the API
--//   resourceType        specify the type of resource
--//   namespace           select a namespace
--//   resourceName        the name of the given resource
--//   listOptions         options used to find the resource, recommended to use listOptions.labelSelector
--//   expectedWatchEvents array of events which are expected to occur
--//   scenario            the test itself
--//   retryCleanup        a function to run which ensures that there are no dangling resources upon test failure
-+//
-+//	testContext         cancelation signal across API boundries, e.g: context.TODO()
-+//	dc                  sets up a client to the API
-+//	resourceType        specify the type of resource
-+//	namespace           select a namespace
-+//	resourceName        the name of the given resource
-+//	listOptions         options used to find the resource, recommended to use listOptions.labelSelector
-+//	expectedWatchEvents array of events which are expected to occur
-+//	scenario            the test itself
-+//	retryCleanup        a function to run which ensures that there are no dangling resources upon test failure
-+//
- // this tooling relies on the test to return the events as they occur
- // the entire scenario must be run to ensure that the desired watch events arrive in order (allowing for interweaving of watch events)
--//   if an expected watch event is missing we elect to clean up and run the entire scenario again
-+//
-+//	if an expected watch event is missing we elect to clean up and run the entire scenario again
-+//
- // we try the scenario three times to allow the sequencing to fail a couple of times
- func WatchEventSequenceVerifier(ctx context.Context, dc dynamic.Interface, resourceType schema.GroupVersionResource, namespace string, resourceName string, listOptions metav1.ListOptions, expectedWatchEvents []watch.Event, scenario func(*watchtools.RetryWatcher) []watch.Event, retryCleanup func() error) {
- 	listWatcher := &cache.ListWatch{
 diff --git a/test/e2e/network/netpol/network_legacy.go b/test/e2e/network/netpol/network_legacy.go
 index 0015b6ab5f1..d9b4bc69e74 100644
 --- a/test/e2e/network/netpol/network_legacy.go
