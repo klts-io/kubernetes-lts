@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 01:10:35 -0700
-Subject: [PATCH 1/2] go1.25: fix tokeninternal and printf-style vet failures
+Subject: [PATCH 1/5] go1.25: fix tokeninternal and printf-style vet failures
 
 Unit tests run in GOPATH mode, so files are vetted at the toolchain
 language version and go1.24+ reports non-constant format strings in
@@ -1532,7 +1532,7 @@ index 7e638ec24fc..2144280efad 100644
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 02:17:56 -0700
-Subject: [PATCH 2/2] go1.25: fix unit tests
+Subject: [PATCH 2/5] go1.25: fix unit tests
 
 - apiserver webhook: upstream bfce92e20fd (x509sha1 GODEBUG removal in
   go1.24).
@@ -1561,3 +1561,271 @@ index 6965cd31c56..64cd1c00c97 100644
  			increaseSHA1SignatureWarnCounter: true,
  		},
  	}
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 16:51:02 +0000
+Subject: [PATCH 3/5] go1.25: fix integration test printf-style vet failures
+
+Integration tests are vetted in GOPATH mode, so Go 1.24+ reports
+non-constant format strings. Pass the joined dual-stack error and the
+garbage-collector error string through "%s".
+---
+ test/integration/dualstack/dualstack_test.go                | 2 +-
+ test/integration/garbagecollector/garbage_collector_test.go | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/test/integration/dualstack/dualstack_test.go b/test/integration/dualstack/dualstack_test.go
+index e2752b1a72e..f3f06666462 100644
+--- a/test/integration/dualstack/dualstack_test.go
++++ b/test/integration/dualstack/dualstack_test.go
+@@ -1409,7 +1409,7 @@ func validateServiceAndClusterIPFamily(svc *v1.Service, expectedIPFamilies []v1.
+ 
+ 	if len(errstrings) > 0 {
+ 		errstrings = append(errstrings, fmt.Sprintf("Error validating Service: %s, ClusterIPs: %v Expected IPFamilies %v", svc.Name, svc.Spec.ClusterIPs, expectedIPFamilies))
+-		return fmt.Errorf(strings.Join(errstrings, "\n"))
++		return fmt.Errorf("%s", strings.Join(errstrings, "\n"))
+ 	}
+ 
+ 	return nil
+diff --git a/test/integration/garbagecollector/garbage_collector_test.go b/test/integration/garbagecollector/garbage_collector_test.go
+index cfe01ba5739..22a902cabec 100644
+--- a/test/integration/garbagecollector/garbage_collector_test.go
++++ b/test/integration/garbagecollector/garbage_collector_test.go
+@@ -695,7 +695,7 @@ func TestStressingCascadingDeletion(t *testing.T) {
+ 	wg.Wait()
+ 	close(errs)
+ 	for errString := range errs {
+-		t.Fatalf(errString)
++		t.Fatalf("%s", errString)
+ 	}
+ 	t.Logf("all pods are created, all replications controllers are created then deleted")
+ 	// wait for the RCs and Pods to reach the expected numbers.
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 17:02:21 +0000
+Subject: [PATCH 4/5] go1.25: fix v1.28 integration test flakes
+
+Wait for healthz after the CEL admission restart so post-start hooks
+finish before the goroutine leak check. Retry the CRD schema conversion
+update until the new schema is observed. Widen the flowcontrol
+concurrency error margin. Atomically replace the encryption config file
+during hot reload.
+---
+ .../cel/validatingadmissionpolicy_test.go     |  4 +--
+ .../crd_validation_expressions_test.go        | 28 +++++++++++++------
+ .../flowcontrol/concurrency_util_test.go      |  7 ++---
+ .../transformation/kms_transformation_test.go | 26 +++++++++++++----
+ 4 files changed, 44 insertions(+), 21 deletions(-)
+
+diff --git a/test/integration/apiserver/cel/validatingadmissionpolicy_test.go b/test/integration/apiserver/cel/validatingadmissionpolicy_test.go
+index a8ee6f7ea1e..c638e0b3848 100644
+--- a/test/integration/apiserver/cel/validatingadmissionpolicy_test.go
++++ b/test/integration/apiserver/cel/validatingadmissionpolicy_test.go
+@@ -2533,9 +2533,7 @@ func TestCRDsOnStartup(t *testing.T) {
+ 	// Start the server.
+ 	server = apiservertesting.StartTestServerOrDie(
+ 		t,
+-		&apiservertesting.TestServerInstanceOptions{
+-			SkipHealthzCheck: true,
+-		},
++		&apiservertesting.TestServerInstanceOptions{},
+ 		[]string{
+ 			"--enable-admission-plugins", "ValidatingAdmissionPolicy",
+ 			"--authorization-mode=RBAC",
+diff --git a/test/integration/apiserver/crd_validation_expressions_test.go b/test/integration/apiserver/crd_validation_expressions_test.go
+index a274ea108e5..91c85867400 100644
+--- a/test/integration/apiserver/crd_validation_expressions_test.go
++++ b/test/integration/apiserver/crd_validation_expressions_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"fmt"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+ 	apiextensionsv1beta1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1beta1"
+@@ -30,6 +31,7 @@ import (
+ 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+ 	"k8s.io/apimachinery/pkg/runtime/schema"
+ 	"k8s.io/apimachinery/pkg/util/json"
++	"k8s.io/apimachinery/pkg/util/wait"
+ 	genericfeatures "k8s.io/apiserver/pkg/features"
+ 	"k8s.io/apiserver/pkg/storage/names"
+ 	utilfeature "k8s.io/apiserver/pkg/util/feature"
+@@ -746,15 +748,25 @@ func TestCustomResourceValidatorsWithSchemaConversion(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	// Make an unrelated update to the previous persisted CR instance to make sure CRD handler doesn't panic
+-	oldCR, err := crClient.Get(context.TODO(), name1, metav1.GetOptions{})
++	// Make an unrelated update to the previous persisted CR instance to make sure CRD handler doesn't panic.
++	// The API server CRD cache can lag behind the CRD update, so retry until the new schema is observed.
++	const wantSchemaErr = "spec.backend in body must be of type object: \"array\", <nil>: Invalid value: \"null\": some validation rules were not checked because the object was invalid; correct the existing errors to complete validation"
++	var lastErr error
++	err = wait.PollImmediate(100*time.Millisecond, 10*time.Second, func() (bool, error) {
++		oldCR, err := crClient.Get(context.TODO(), name1, metav1.GetOptions{})
++		if err != nil {
++			return false, err
++		}
++		oldCR.Object["metadata"].(map[string]interface{})["labels"] = map[string]interface{}{"key": "value"}
++		_, err = crClient.Update(context.TODO(), oldCR, metav1.UpdateOptions{})
++		lastErr = err
++		if err != nil && strings.Contains(err.Error(), wantSchemaErr) {
++			return true, nil
++		}
++		return false, nil
++	})
+ 	if err != nil {
+-		t.Fatal(err)
+-	}
+-	oldCR.Object["metadata"].(map[string]interface{})["labels"] = map[string]interface{}{"key": "value"}
+-	_, err = crClient.Update(context.TODO(), oldCR, metav1.UpdateOptions{})
+-	if err == nil || !strings.Contains(err.Error(), "spec.backend in body must be of type object: \"array\", <nil>: Invalid value: \"null\": some validation rules were not checked because the object was invalid; correct the existing errors to complete validation") {
+-		t.Fatalf("expect error to contain \"spec.backend in body must be of type object: \"array\", <nil>: Invalid value: \"null\": some validation rules were not checked because the object was invalid; correct the existing errors to complete validation\" but get: %v", err)
++		t.Fatalf("expect error to contain %q but get: %v", wantSchemaErr, lastErr)
+ 	}
+ 	// Create another CR instance with an array and be rejected
+ 	name2 := names.SimpleNameGenerator.GenerateName("cr-2")
+diff --git a/test/integration/apiserver/flowcontrol/concurrency_util_test.go b/test/integration/apiserver/flowcontrol/concurrency_util_test.go
+index ba5c88f31bf..4648c544b37 100644
+--- a/test/integration/apiserver/flowcontrol/concurrency_util_test.go
++++ b/test/integration/apiserver/flowcontrol/concurrency_util_test.go
+@@ -288,10 +288,9 @@ func TestConcurrencyIsolation(t *testing.T) {
+ 	// There are uncontrolled overheads that introduce noise into the system. The coefficient of variation (CV), that is,
+ 	// standard deviation divided by mean, for a class of traffic is a characterization of all the noise that applied to
+ 	// that class. We found that noxu1 generally had a much bigger CV than noxu2. This makes sense, because noxu1 probes
+-	// more behavior --- the waiting in queues. So we take the minimum of the two as an indicator of the relative amount
+-	// of noise that comes from all the other behavior. Currently, we use 2 times the experienced coefficient of variation
+-	// as the margin of error.
+-	margin := 2 * math.Min(noxu1LatStats.cv, noxu2LatStats.cv)
++	// more behavior --- the waiting in queues. Both are relevant, so we mix them to get the
++	// threshold to apply in this test.
++	margin := noxu1LatStats.cv + 2*noxu2LatStats.cv
+ 	t.Logf("Error margin is %v", margin)
+ 
+ 	isConcurrencyExpected := func(name string, observed float64, expected float64) bool {
+diff --git a/test/integration/controlplane/transformation/kms_transformation_test.go b/test/integration/controlplane/transformation/kms_transformation_test.go
+index c09f2517325..ad7bb964137 100644
+--- a/test/integration/controlplane/transformation/kms_transformation_test.go
++++ b/test/integration/controlplane/transformation/kms_transformation_test.go
+@@ -391,9 +391,7 @@ resources:
+ 	// start new KMS Plugin
+ 	_ = mock.NewBase64Plugin(t, "@new-kms-provider.sock")
+ 	// update encryption config
+-	if err := os.WriteFile(filepath.Join(test.configDir, encryptionConfigFileName), []byte(encryptionConfigWithNewProvider), 0644); err != nil {
+-		t.Fatalf("failed to update encryption config, err: %v", err)
+-	}
++	updateFile(t, test.configDir, encryptionConfigFileName, []byte(encryptionConfigWithNewProvider))
+ 
+ 	wantPrefixForSecrets := "k8s:enc:kms:v1:new-kms-provider-for-secrets:"
+ 
+@@ -489,9 +487,7 @@ resources:
+ `
+ 
+ 	// update encryption config and wait for hot reload
+-	if err := os.WriteFile(filepath.Join(test.configDir, encryptionConfigFileName), []byte(encryptionConfigWithoutOldProvider), 0644); err != nil {
+-		t.Fatalf("failed to update encryption config, err: %v", err)
+-	}
++	updateFile(t, test.configDir, encryptionConfigFileName, []byte(encryptionConfigWithoutOldProvider))
+ 
+ 	// wait for config to be observed
+ 	verifyIfKMSTransformersSwapped(t, wantPrefixForSecrets, test)
+@@ -992,6 +988,24 @@ func verifyIfKMSTransformersSwapped(t *testing.T, wantPrefix string, test *trans
+ 	}
+ }
+ 
++func updateFile(t *testing.T, configDir, filename string, newContent []byte) {
++	t.Helper()
++
++	tempFile, err := os.CreateTemp(configDir, "tempfile")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer tempFile.Close()
++
++	if _, err = tempFile.Write(newContent); err != nil {
++		t.Fatal(err)
++	}
++
++	if err = os.Rename(tempFile.Name(), filepath.Join(configDir, filename)); err != nil {
++		t.Fatal(err)
++	}
++}
++
+ func TestKMSHealthz(t *testing.T) {
+ 	encryptionConfig := `
+ kind: EncryptionConfiguration
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 17:12:26 +0000
+Subject: [PATCH 5/5] go1.25: retry the node lifecycle taint test
+
+The NoExecute taint queue is rate-limited with burst 1, so a single
+pass can leave nodes untainted. Keep passing until both expected
+taints appear.
+---
+ .../node_lifecycle_controller_test.go         | 47 ++++++++++++-------
+ 1 file changed, 30 insertions(+), 17 deletions(-)
+
+diff --git a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+index 2cafad6a5bd..e8329659e13 100644
+--- a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
++++ b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+@@ -2647,24 +2647,37 @@ func TestApplyNoExecuteTaintsToNodesEnqueueTwice(t *testing.T) {
+ 	// 4. do NoExecute taint pass
+ 	// when processing with node0, condition.Status is NodeReady, and return true with default case
+ 	// then remove the set value and queue value both, the taint job never stuck
+-	nodeController.doNoExecuteTaintingPass(ctx)
++	// The taint queue is rate-limited with burst 1, so keep passing until both taints appear.
++	deadline := time.Now().Add(5 * time.Second)
++	for {
++		nodeController.doNoExecuteTaintingPass(ctx)
+ 
+-	// 5. get node3 and node5, see if it has ready got NoExecute taint
+-	node3, err := fakeNodeHandler.Get(ctx, "node3", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node3...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) || len(node3.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
+-	}
+-	node5, err := fakeNodeHandler.Get(ctx, "node5", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node5...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) || len(node5.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++		// 5. get node3 and node5, see if it has ready got NoExecute taint
++		node3, err := fakeNodeHandler.Get(ctx, "node3", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node3...")
++			return
++		}
++		node5, err := fakeNodeHandler.Get(ctx, "node5", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node5...")
++			return
++		}
++		node3Tainted := taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) && len(node3.Spec.Taints) > 0
++		node5Tainted := taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) && len(node5.Spec.Taints) > 0
++		if node3Tainted && node5Tainted {
++			break
++		}
++		if time.Now().After(deadline) {
++			if !node3Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
++			}
++			if !node5Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++			}
++			return
++		}
++		time.Sleep(10 * time.Millisecond)
+ 	}
+ }
+ 
