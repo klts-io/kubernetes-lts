@@ -612,6 +612,29 @@ releases:
 patches:
   # CVSS Score >= 8.0
 
+  # CVSS Score 8.8, <= k8s1.35.11, https://github.com/kubernetes/kubernetes/issues/144790
+  - name: CVE-2026-126533.1.32
+    patch:
+      - patches/CVE-2026-126533.1.32.patch # 1.32-1.33 use the WatchList path in metadata List()
+  - name: CVE-2026-126533.1.23
+    patch:
+      - patches/CVE-2026-126533.1.23.patch # 1.23-1.31 and 1.34
+  - name: CVE-2026-126533.1.21
+    patch:
+      - patches/CVE-2026-126533.1.21.patch
+  - name: CVE-2026-126533.1.19
+    patch:
+      - patches/CVE-2026-126533.1.19.patch
+  - name: CVE-2026-126533.1.18
+    patch:
+      - patches/CVE-2026-126533.1.18.patch
+  - name: CVE-2026-126533.1.17
+    patch:
+      - patches/CVE-2026-126533.1.17.patch
+  - name: CVE-2026-126533.1.16
+    patch:
+      - patches/CVE-2026-126533.1.16.patch
+
   # CVSS Score 8.0, <= k8s1.35.11, https://github.com/kubernetes/kubernetes/issues/144789
   - name: CVE-2026-124275
     patch:
