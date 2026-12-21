@@ -2,6 +2,16 @@ base: https://github.com/kubernetes/kubernetes
 
 releases:
 
+  - name: v1.34.13-lts.0
+    base_release: v1.34.13-ci
+    must: true
+    patches: []
+
+  - name: v1.33.13-lts.0
+    base_release: v1.33.13-ci
+    must: true
+    patches: []
+
   - name: v1.32.13-lts.2
     base_release: v1.32.13-ci
     must: true
@@ -242,6 +252,22 @@ releases:
       - CVE-2026-2270
       - CVE-2026-76654
       - CVE-2026-19444
+    test_failures_tolerated:
+      - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
+
+  - name: v1.34.13-ci
+    base_release: v1.34.13
+    patches:
+      - no-delete-images.1.24
+      - fix-etcd-put-key.1.24
+    test_failures_tolerated:
+      - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
+
+  - name: v1.33.13-ci
+    base_release: v1.33.13
+    patches:
+      - no-delete-images.1.24
+      - fix-etcd-put-key.1.24
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
