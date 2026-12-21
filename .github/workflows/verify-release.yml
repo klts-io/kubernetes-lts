@@ -1,0 +1,118 @@
+name: Verify Release
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        required: true
+        type: string
+      checkout_ref:
+        required: true
+        type: string
+
+jobs:
+  Test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref }}
+      - name: Cache
+        uses: actions/cache@v4
+        env:
+          cache-name: src
+        with:
+          path: |
+            src
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ inputs.release }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ env.cache-name }}
+      - name: Config Github
+        run: |
+          git config --global user.email "noreply@github.com"
+          git config --global user.name "GitHub"
+      - name: Install dependent
+        run: |
+          make dependent
+      - name: Checkout to ${{ inputs.release }}
+        run: |
+          make ${{ inputs.release }}
+      - name: Install etcd
+        run: |
+          make install-etcd
+      - name: Test
+        run: |
+          make test
+
+  Test-Cmd:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref }}
+      - name: Cache
+        uses: actions/cache@v4
+        env:
+          cache-name: src
+        with:
+          path: |
+            src
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ inputs.release }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ env.cache-name }}
+      - name: Config Github
+        run: |
+          git config --global user.email "noreply@github.com"
+          git config --global user.name "GitHub"
+      - name: Install dependent
+        run: |
+          make dependent
+      - name: Checkout to ${{ inputs.release }}
+        run: |
+          make ${{ inputs.release }}
+      - name: Install etcd
+        run: |
+          make install-etcd
+      - name: Test cmd
+        run: |
+          make test-cmd
+
+  Test-Integration:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref }}
+      - name: Cache
+        uses: actions/cache@v4
+        env:
+          cache-name: src
+        with:
+          path: |
+            src
+            /tmp/kubernetes-lts/
+          key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ inputs.release }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ env.cache-name }}
+      - name: Config Github
+        run: |
+          git config --global user.email "noreply@github.com"
+          git config --global user.name "GitHub"
+      - name: Install dependent
+        run: |
+          make dependent
+      - name: Checkout to ${{ inputs.release }}
+        run: |
+          make ${{ inputs.release }}
+      - name: Install etcd
+        run: |
+          make install-etcd
+      - name: Test integration
+        run: |
+          make test-integration

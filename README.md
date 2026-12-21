@@ -89,6 +89,25 @@ make build-binaries
 #### Official patch release
 For details about Kubernetes patch releases, see [patch release](https://kubernetes.io/releases/patch-releases/).
 
+### CI verification
+
+Verify runs only the LTS releases affected by a change:
+
+- Pull requests and merges to `main` select releases from the changed files in `releases.yml`, `patches/`, and shared build files.
+- Documentation-only changes run patch format checks and skip version tests.
+- A `/test` comment on a pull request can override the selection, for example `/test 1.28`, `/test v1.28.15-lts.3`, or `/test all`.
+- Pushing a `v*` release tag verifies that exact release. Image, package, and source publish workflows stay tag-scoped.
+- Use the Verify workflow dispatch input `release` to run one release, several releases, or `all`.
+- A weekday schedule still runs the full `must: true` set.
+
+Local selection and patch checks:
+
+``` bash
+./hack/select_releases.sh --event pull_request --changed-file patches/nokmem.1.20.patch
+make verify-patch RELEASES="v1.28.15-lts.3"
+make test-select-releases
+```
+
 ## Contributors
 
 <a href="https://github.com/klts-io/kubernetes-lts/graphs/contributors">
