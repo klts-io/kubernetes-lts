@@ -285,6 +285,7 @@ releases:
       - fix-etcd-put-key.1.24
       - bump-go-1-25-9.1.32
       - fix-allocsperrun-parallel
+      - fix-cloud-provider-options-test-port
       - CVE-2025-1767
       - CVE-2026-126533.1.32
       - CVE-2026-124275
@@ -1086,6 +1087,11 @@ patches:
   - name: fix-allocsperrun-parallel
     patch:
       - https://github.com/kubernetes/kubernetes/pull/130437.patch
+
+  # TestCreateConfigWithoutWebHooks reused TestCreateConfig's port 10200 (added in 1.32, fixed upstream in 1.33)
+  - name: fix-cloud-provider-options-test-port
+    patch:
+      - https://github.com/kubernetes/kubernetes/pull/130716.patch
 
   - name: fix-kubeadm-preflight-host-url-construction
     patch:
