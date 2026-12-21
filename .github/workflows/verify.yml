@@ -115,8 +115,6 @@ jobs:
 
       - uses: actions/checkout@v4
         if: ${{ steps.context.outputs.skip != 'true' }}
-        with:
-          fetch-depth: 0
 
       - name: Save comment body
         if: ${{ steps.context.outputs.skip != 'true' && steps.context.outputs.event == 'issue_comment' }}
@@ -130,10 +128,10 @@ jobs:
         if: ${{ steps.context.outputs.skip != 'true' }}
         run: |
           if [[ -n "${{ steps.context.outputs.head_sha }}" ]]; then
-            git fetch --no-tags origin "${{ steps.context.outputs.head_sha }}"
+            git fetch --no-tags --depth=1 origin "${{ steps.context.outputs.head_sha }}"
           fi
           if [[ -n "${{ steps.context.outputs.base_sha }}" ]]; then
-            git fetch --no-tags origin "${{ steps.context.outputs.base_sha }}" || git fetch --no-tags origin "${{ steps.context.outputs.base_ref }}"
+            git fetch --no-tags --depth=1 origin "${{ steps.context.outputs.base_sha }}" || git fetch --no-tags --depth=1 origin "${{ steps.context.outputs.base_ref }}"
           fi
 
       - name: Install selector dependencies
@@ -157,7 +155,7 @@ jobs:
               git show "${base_sha}:releases.yml" > /tmp/base-releases.yml
               base_releases_yml="/tmp/base-releases.yml"
             fi
-            git diff --name-only "${base_sha}...${head_sha}" > /tmp/changed-files.txt
+            git diff --name-only "${base_sha}" "${head_sha}" > /tmp/changed-files.txt
           fi
 
           args=(
