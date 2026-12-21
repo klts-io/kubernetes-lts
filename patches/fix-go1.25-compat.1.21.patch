@@ -1,0 +1,2391 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 01:10:20 -0700
+Subject: [PATCH 1/2] vendor: bump github.com/modern-go/reflect2 to v1.0.2
+
+reflect2 v1.0.1 links against reflect.mapiterinit with the pre-go1.18
+signature and corrupts memory when maps are encoded by json-iterator on
+go1.18 and later. v1.0.2 is the version used by release-1.23 and later.
+---
+ go.mod                                        |  2 +-
+ go.sum                                        |  3 +-
+ staging/src/k8s.io/api/go.sum                 |  3 +-
+ .../src/k8s.io/apiextensions-apiserver/go.sum |  3 +-
+ staging/src/k8s.io/apimachinery/go.mod        |  2 +-
+ staging/src/k8s.io/apimachinery/go.sum        |  3 +-
+ staging/src/k8s.io/apiserver/go.sum           |  3 +-
+ staging/src/k8s.io/cli-runtime/go.sum         |  3 +-
+ staging/src/k8s.io/client-go/go.sum           |  3 +-
+ staging/src/k8s.io/cloud-provider/go.sum      |  3 +-
+ staging/src/k8s.io/cluster-bootstrap/go.sum   |  3 +-
+ staging/src/k8s.io/code-generator/go.sum      |  3 +-
+ staging/src/k8s.io/component-base/go.sum      |  3 +-
+ staging/src/k8s.io/component-helpers/go.sum   |  3 +-
+ staging/src/k8s.io/controller-manager/go.sum  |  3 +-
+ staging/src/k8s.io/csi-translation-lib/go.sum |  3 +-
+ staging/src/k8s.io/kube-aggregator/go.sum     |  3 +-
+ .../src/k8s.io/kube-controller-manager/go.sum |  3 +-
+ staging/src/k8s.io/kube-proxy/go.sum          |  3 +-
+ staging/src/k8s.io/kube-scheduler/go.sum      |  3 +-
+ staging/src/k8s.io/kubectl/go.sum             |  3 +-
+ staging/src/k8s.io/kubelet/go.sum             |  3 +-
+ .../src/k8s.io/legacy-cloud-providers/go.sum  |  3 +-
+ staging/src/k8s.io/metrics/go.sum             |  3 +-
+ staging/src/k8s.io/sample-apiserver/go.sum    |  3 +-
+ staging/src/k8s.io/sample-cli-plugin/go.sum   |  3 +-
+ staging/src/k8s.io/sample-controller/go.sum   |  3 +-
+ .../github.com/modern-go/reflect2/.travis.yml |  2 +-
+ .../github.com/modern-go/reflect2/Gopkg.lock  |  8 +--
+ .../github.com/modern-go/reflect2/Gopkg.toml  |  4 --
+ .../modern-go/reflect2/go_above_118.go        | 23 +++++++++
+ .../modern-go/reflect2/go_above_17.go         |  8 ---
+ .../modern-go/reflect2/go_above_19.go         |  3 ++
+ .../modern-go/reflect2/go_below_118.go        | 21 ++++++++
+ .../modern-go/reflect2/go_below_17.go         |  9 ----
+ .../modern-go/reflect2/go_below_19.go         | 14 -----
+ .../github.com/modern-go/reflect2/reflect2.go | 20 ++++----
+ vendor/github.com/modern-go/reflect2/test.sh  | 12 -----
+ .../github.com/modern-go/reflect2/type_map.go | 51 ++-----------------
+ .../modern-go/reflect2/unsafe_link.go         | 26 ++++++----
+ .../modern-go/reflect2/unsafe_map.go          |  8 ---
+ vendor/modules.txt                            |  4 +-
+ 42 files changed, 134 insertions(+), 158 deletions(-)
+ create mode 100644 vendor/github.com/modern-go/reflect2/go_above_118.go
+ delete mode 100644 vendor/github.com/modern-go/reflect2/go_above_17.go
+ create mode 100644 vendor/github.com/modern-go/reflect2/go_below_118.go
+ delete mode 100644 vendor/github.com/modern-go/reflect2/go_below_17.go
+ delete mode 100644 vendor/github.com/modern-go/reflect2/go_below_19.go
+ delete mode 100644 vendor/github.com/modern-go/reflect2/test.sh
+
+diff --git a/go.mod b/go.mod
+index dfaabd6d29f..48b927b6244 100644
+--- a/go.mod
++++ b/go.mod
+@@ -372,7 +372,7 @@ replace (
+ 	github.com/moby/sys/mountinfo => github.com/moby/sys/mountinfo v0.4.1
+ 	github.com/moby/term => github.com/moby/term v0.0.0-20201216013528-df9cb8a40635
+ 	github.com/modern-go/concurrent => github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd
+-	github.com/modern-go/reflect2 => github.com/modern-go/reflect2 v1.0.1
++	github.com/modern-go/reflect2 => github.com/modern-go/reflect2 v1.0.2
+ 	github.com/mohae/deepcopy => github.com/mohae/deepcopy v0.0.0-20170603005431-491d3605edfb
+ 	github.com/monochromegane/go-gitignore => github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00
+ 	github.com/morikuni/aec => github.com/morikuni/aec v1.0.0
+diff --git a/go.sum b/go.sum
+index e4d7bf7fc09..78e0abb0724 100644
+--- a/go.sum
++++ b/go.sum
+@@ -363,8 +363,9 @@ github.com/moby/term v0.0.0-20201216013528-df9cb8a40635 h1:rzf0wL0CHVc8CEsgyygG0
+ github.com/moby/term v0.0.0-20201216013528-df9cb8a40635/go.mod h1:FBS0z0QWA44HXygs7VXDUOGoN/1TV3RuWkLO04am3wc=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/mohae/deepcopy v0.0.0-20170603005431-491d3605edfb h1:e+l77LJOEqXTIQihQJVkA6ZxPOUmfPM5e4H7rcpgtSk=
+ github.com/mohae/deepcopy v0.0.0-20170603005431-491d3605edfb/go.mod h1:TaXosZuwdSHYgviHp1DAtfrULt5eUgsSMsZf+YrPgl8=
+ github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00 h1:n6/2gBQ3RWajuToeY6ZtZTIKv2v7ThUy5KKusIT0yc0=
+diff --git a/staging/src/k8s.io/api/go.sum b/staging/src/k8s.io/api/go.sum
+index ec9825f81db..70f48f48544 100644
+--- a/staging/src/k8s.io/api/go.sum
++++ b/staging/src/k8s.io/api/go.sum
+@@ -60,8 +60,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWbfPhv4DMiApHyliiK5xCTNVSPiaAs=
+diff --git a/staging/src/k8s.io/apiextensions-apiserver/go.sum b/staging/src/k8s.io/apiextensions-apiserver/go.sum
+index 93129258705..be7d4f62277 100644
+--- a/staging/src/k8s.io/apiextensions-apiserver/go.sum
++++ b/staging/src/k8s.io/apiextensions-apiserver/go.sum
+@@ -281,8 +281,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/apimachinery/go.mod b/staging/src/k8s.io/apimachinery/go.mod
+index ae3ab4a7d57..833f16f073e 100644
+--- a/staging/src/k8s.io/apimachinery/go.mod
++++ b/staging/src/k8s.io/apimachinery/go.mod
+@@ -19,7 +19,7 @@ require (
+ 	github.com/json-iterator/go v1.1.10
+ 	github.com/kr/text v0.2.0 // indirect
+ 	github.com/moby/spdystream v0.2.0
+-	github.com/modern-go/reflect2 v1.0.1
++	github.com/modern-go/reflect2 v1.0.2
+ 	github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f
+ 	github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e // indirect
+ 	github.com/onsi/ginkgo v1.11.0 // indirect
+diff --git a/staging/src/k8s.io/apimachinery/go.sum b/staging/src/k8s.io/apimachinery/go.sum
+index 7af5b3595ac..0563db48779 100644
+--- a/staging/src/k8s.io/apimachinery/go.sum
++++ b/staging/src/k8s.io/apimachinery/go.sum
+@@ -68,8 +68,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f h1:y5//uYreIhSUg3J1GEMiLbxo1LJaP8RfCpH6pymGZus=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+diff --git a/staging/src/k8s.io/apiserver/go.sum b/staging/src/k8s.io/apiserver/go.sum
+index 1286d1aecb4..64fd172dc06 100644
+--- a/staging/src/k8s.io/apiserver/go.sum
++++ b/staging/src/k8s.io/apiserver/go.sum
+@@ -233,8 +233,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/cli-runtime/go.sum b/staging/src/k8s.io/cli-runtime/go.sum
+index 6c68d774eb6..9d256d06952 100644
+--- a/staging/src/k8s.io/cli-runtime/go.sum
++++ b/staging/src/k8s.io/cli-runtime/go.sum
+@@ -278,8 +278,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00 h1:n6/2gBQ3RWajuToeY6ZtZTIKv2v7ThUy5KKusIT0yc0=
+ github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00/go.mod h1:Pm3mSP3c5uWn86xMLZ5Sa7JB9GsEZySvHYXCTK4E9q4=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/client-go/go.sum b/staging/src/k8s.io/client-go/go.sum
+index 38918dc98f9..7447147acd4 100644
+--- a/staging/src/k8s.io/client-go/go.sum
++++ b/staging/src/k8s.io/client-go/go.sum
+@@ -154,8 +154,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWbfPhv4DMiApHyliiK5xCTNVSPiaAs=
+diff --git a/staging/src/k8s.io/cloud-provider/go.sum b/staging/src/k8s.io/cloud-provider/go.sum
+index 8ea6c043b02..1da8036d077 100644
+--- a/staging/src/k8s.io/cloud-provider/go.sum
++++ b/staging/src/k8s.io/cloud-provider/go.sum
+@@ -281,8 +281,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/cluster-bootstrap/go.sum b/staging/src/k8s.io/cluster-bootstrap/go.sum
+index b8bf944eca8..dcde1391d8d 100644
+--- a/staging/src/k8s.io/cluster-bootstrap/go.sum
++++ b/staging/src/k8s.io/cluster-bootstrap/go.sum
+@@ -59,8 +59,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWbfPhv4DMiApHyliiK5xCTNVSPiaAs=
+diff --git a/staging/src/k8s.io/code-generator/go.sum b/staging/src/k8s.io/code-generator/go.sum
+index f4ea486dd97..bca4825c845 100644
+--- a/staging/src/k8s.io/code-generator/go.sum
++++ b/staging/src/k8s.io/code-generator/go.sum
+@@ -67,8 +67,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWbfPhv4DMiApHyliiK5xCTNVSPiaAs=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e/go.mod h1:zD1mROLANZcx1PVRCS0qkT7pwLkGfwJo4zjcN/Tysno=
+diff --git a/staging/src/k8s.io/component-base/go.sum b/staging/src/k8s.io/component-base/go.sum
+index f86b1773924..14be8a4a31d 100644
+--- a/staging/src/k8s.io/component-base/go.sum
++++ b/staging/src/k8s.io/component-base/go.sum
+@@ -173,8 +173,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mwitkow/go-conntrack v0.0.0-20161129095857-cc309e4a2223/go.mod h1:qRWi+5nqEBWmkhHvq77mSJWrCKwh8bxhgT7d/eI7P4U=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+diff --git a/staging/src/k8s.io/component-helpers/go.sum b/staging/src/k8s.io/component-helpers/go.sum
+index 000ceab3aa3..70b72604f68 100644
+--- a/staging/src/k8s.io/component-helpers/go.sum
++++ b/staging/src/k8s.io/component-helpers/go.sum
+@@ -137,8 +137,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWbfPhv4DMiApHyliiK5xCTNVSPiaAs=
+diff --git a/staging/src/k8s.io/controller-manager/go.sum b/staging/src/k8s.io/controller-manager/go.sum
+index df1f98fb084..964a53a6e58 100644
+--- a/staging/src/k8s.io/controller-manager/go.sum
++++ b/staging/src/k8s.io/controller-manager/go.sum
+@@ -340,8 +340,9 @@ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/csi-translation-lib/go.sum b/staging/src/k8s.io/csi-translation-lib/go.sum
+index 8edc65000ba..d43e9c738db 100644
+--- a/staging/src/k8s.io/csi-translation-lib/go.sum
++++ b/staging/src/k8s.io/csi-translation-lib/go.sum
+@@ -60,8 +60,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWbfPhv4DMiApHyliiK5xCTNVSPiaAs=
+diff --git a/staging/src/k8s.io/kube-aggregator/go.sum b/staging/src/k8s.io/kube-aggregator/go.sum
+index 22f1d3b9804..ae3f5d766f4 100644
+--- a/staging/src/k8s.io/kube-aggregator/go.sum
++++ b/staging/src/k8s.io/kube-aggregator/go.sum
+@@ -279,8 +279,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/kube-controller-manager/go.sum b/staging/src/k8s.io/kube-controller-manager/go.sum
+index 9f24d4fbffe..6b8c406d3ec 100644
+--- a/staging/src/k8s.io/kube-controller-manager/go.sum
++++ b/staging/src/k8s.io/kube-controller-manager/go.sum
+@@ -241,8 +241,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mwitkow/go-conntrack v0.0.0-20161129095857-cc309e4a2223/go.mod h1:qRWi+5nqEBWmkhHvq77mSJWrCKwh8bxhgT7d/eI7P4U=
+diff --git a/staging/src/k8s.io/kube-proxy/go.sum b/staging/src/k8s.io/kube-proxy/go.sum
+index 945edabdb84..505e86edfa1 100644
+--- a/staging/src/k8s.io/kube-proxy/go.sum
++++ b/staging/src/k8s.io/kube-proxy/go.sum
+@@ -162,8 +162,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mwitkow/go-conntrack v0.0.0-20161129095857-cc309e4a2223/go.mod h1:qRWi+5nqEBWmkhHvq77mSJWrCKwh8bxhgT7d/eI7P4U=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+diff --git a/staging/src/k8s.io/kube-scheduler/go.sum b/staging/src/k8s.io/kube-scheduler/go.sum
+index 945edabdb84..505e86edfa1 100644
+--- a/staging/src/k8s.io/kube-scheduler/go.sum
++++ b/staging/src/k8s.io/kube-scheduler/go.sum
+@@ -162,8 +162,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mwitkow/go-conntrack v0.0.0-20161129095857-cc309e4a2223/go.mod h1:qRWi+5nqEBWmkhHvq77mSJWrCKwh8bxhgT7d/eI7P4U=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+diff --git a/staging/src/k8s.io/kubectl/go.sum b/staging/src/k8s.io/kubectl/go.sum
+index d504598a163..d6809aeeeba 100644
+--- a/staging/src/k8s.io/kubectl/go.sum
++++ b/staging/src/k8s.io/kubectl/go.sum
+@@ -329,8 +329,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00 h1:n6/2gBQ3RWajuToeY6ZtZTIKv2v7ThUy5KKusIT0yc0=
+ github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00/go.mod h1:Pm3mSP3c5uWn86xMLZ5Sa7JB9GsEZySvHYXCTK4E9q4=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/kubelet/go.sum b/staging/src/k8s.io/kubelet/go.sum
+index 95bdaaffbaa..3cebeb9fca0 100644
+--- a/staging/src/k8s.io/kubelet/go.sum
++++ b/staging/src/k8s.io/kubelet/go.sum
+@@ -165,8 +165,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mwitkow/go-conntrack v0.0.0-20161129095857-cc309e4a2223/go.mod h1:qRWi+5nqEBWmkhHvq77mSJWrCKwh8bxhgT7d/eI7P4U=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/go.sum b/staging/src/k8s.io/legacy-cloud-providers/go.sum
+index 3545c2d875c..7a522419d4c 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/go.sum
++++ b/staging/src/k8s.io/legacy-cloud-providers/go.sum
+@@ -287,8 +287,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mwitkow/go-conntrack v0.0.0-20161129095857-cc309e4a2223/go.mod h1:qRWi+5nqEBWmkhHvq77mSJWrCKwh8bxhgT7d/eI7P4U=
+diff --git a/staging/src/k8s.io/metrics/go.sum b/staging/src/k8s.io/metrics/go.sum
+index 90f65ae46e6..d9a619bf57a 100644
+--- a/staging/src/k8s.io/metrics/go.sum
++++ b/staging/src/k8s.io/metrics/go.sum
+@@ -149,8 +149,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWbfPhv4DMiApHyliiK5xCTNVSPiaAs=
+diff --git a/staging/src/k8s.io/sample-apiserver/go.sum b/staging/src/k8s.io/sample-apiserver/go.sum
+index 6223bf74c58..54bf3f368f5 100644
+--- a/staging/src/k8s.io/sample-apiserver/go.sum
++++ b/staging/src/k8s.io/sample-apiserver/go.sum
+@@ -279,8 +279,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
+ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/sample-cli-plugin/go.sum b/staging/src/k8s.io/sample-cli-plugin/go.sum
+index 6c68d774eb6..9d256d06952 100644
+--- a/staging/src/k8s.io/sample-cli-plugin/go.sum
++++ b/staging/src/k8s.io/sample-cli-plugin/go.sum
+@@ -278,8 +278,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00 h1:n6/2gBQ3RWajuToeY6ZtZTIKv2v7ThUy5KKusIT0yc0=
+ github.com/monochromegane/go-gitignore v0.0.0-20200626010858-205db1a8cc00/go.mod h1:Pm3mSP3c5uWn86xMLZ5Sa7JB9GsEZySvHYXCTK4E9q4=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+diff --git a/staging/src/k8s.io/sample-controller/go.sum b/staging/src/k8s.io/sample-controller/go.sum
+index 06d2a242551..f963b509e9a 100644
+--- a/staging/src/k8s.io/sample-controller/go.sum
++++ b/staging/src/k8s.io/sample-controller/go.sum
+@@ -153,8 +153,9 @@ github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJ
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
+ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
+ github.com/modern-go/reflect2 v0.0.0-20180701023420-4b7aa43c6742/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
+-github.com/modern-go/reflect2 v1.0.1 h1:9f412s+6RmYXLWZSEzVVgPGK7C2PphHj5RJrvfx9AWI=
+ github.com/modern-go/reflect2 v1.0.1/go.mod h1:bx2lNnkwVCuqBIxFjflWJWanXIb3RllmbCylyMrvgv0=
++github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
++github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
+ github.com/munnerz/goautoneg v0.0.0-20120707110453-a547fc61f48d/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
+ github.com/mxk/go-flowrate v0.0.0-20140419014527-cca7078d478f/go.mod h1:ZdcZmHo+o7JKHSa8/e818NopupXU1YMK5fe1lsApnBw=
+ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWbfPhv4DMiApHyliiK5xCTNVSPiaAs=
+diff --git a/vendor/github.com/modern-go/reflect2/.travis.yml b/vendor/github.com/modern-go/reflect2/.travis.yml
+index fbb43744d94..b097728dbff 100644
+--- a/vendor/github.com/modern-go/reflect2/.travis.yml
++++ b/vendor/github.com/modern-go/reflect2/.travis.yml
+@@ -1,7 +1,7 @@
+ language: go
+ 
+ go:
+-  - 1.8.x
++  - 1.9.x
+   - 1.x
+ 
+ before_install:
+diff --git a/vendor/github.com/modern-go/reflect2/Gopkg.lock b/vendor/github.com/modern-go/reflect2/Gopkg.lock
+index 2a3a69893b5..10ef811182d 100644
+--- a/vendor/github.com/modern-go/reflect2/Gopkg.lock
++++ b/vendor/github.com/modern-go/reflect2/Gopkg.lock
+@@ -1,15 +1,9 @@
+ # This file is autogenerated, do not edit; changes may be undone by the next 'dep ensure'.
+ 
+ 
+-[[projects]]
+-  name = "github.com/modern-go/concurrent"
+-  packages = ["."]
+-  revision = "e0a39a4cb4216ea8db28e22a69f4ec25610d513a"
+-  version = "1.0.0"
+-
+ [solve-meta]
+   analyzer-name = "dep"
+   analyzer-version = 1
+-  inputs-digest = "daee8a88b3498b61c5640056665b8b9eea062006f5e596bbb6a3ed9119a11ec7"
++  input-imports = []
+   solver-name = "gps-cdcl"
+   solver-version = 1
+diff --git a/vendor/github.com/modern-go/reflect2/Gopkg.toml b/vendor/github.com/modern-go/reflect2/Gopkg.toml
+index 2f4f4dbdcc5..a9bc5061b04 100644
+--- a/vendor/github.com/modern-go/reflect2/Gopkg.toml
++++ b/vendor/github.com/modern-go/reflect2/Gopkg.toml
+@@ -26,10 +26,6 @@
+ 
+ ignored = []
+ 
+-[[constraint]]
+-  name = "github.com/modern-go/concurrent"
+-  version = "1.0.0"
+-
+ [prune]
+   go-tests = true
+   unused-packages = true
+diff --git a/vendor/github.com/modern-go/reflect2/go_above_118.go b/vendor/github.com/modern-go/reflect2/go_above_118.go
+new file mode 100644
+index 00000000000..2b4116f6c9b
+--- /dev/null
++++ b/vendor/github.com/modern-go/reflect2/go_above_118.go
+@@ -0,0 +1,23 @@
++//+build go1.18
++
++package reflect2
++
++import (
++	"unsafe"
++)
++
++// m escapes into the return value, but the caller of mapiterinit
++// doesn't let the return value escape.
++//go:noescape
++//go:linkname mapiterinit reflect.mapiterinit
++func mapiterinit(rtype unsafe.Pointer, m unsafe.Pointer, it *hiter)
++
++func (type2 *UnsafeMapType) UnsafeIterate(obj unsafe.Pointer) MapIterator {
++	var it hiter
++	mapiterinit(type2.rtype, *(*unsafe.Pointer)(obj), &it)
++	return &UnsafeMapIterator{
++		hiter:      &it,
++		pKeyRType:  type2.pKeyRType,
++		pElemRType: type2.pElemRType,
++	}
++}
+\ No newline at end of file
+diff --git a/vendor/github.com/modern-go/reflect2/go_above_17.go b/vendor/github.com/modern-go/reflect2/go_above_17.go
+deleted file mode 100644
+index 5c1cea8683a..00000000000
+--- a/vendor/github.com/modern-go/reflect2/go_above_17.go
++++ /dev/null
+@@ -1,8 +0,0 @@
+-//+build go1.7
+-
+-package reflect2
+-
+-import "unsafe"
+-
+-//go:linkname resolveTypeOff reflect.resolveTypeOff
+-func resolveTypeOff(rtype unsafe.Pointer, off int32) unsafe.Pointer
+diff --git a/vendor/github.com/modern-go/reflect2/go_above_19.go b/vendor/github.com/modern-go/reflect2/go_above_19.go
+index c7e3b780116..974f7685e49 100644
+--- a/vendor/github.com/modern-go/reflect2/go_above_19.go
++++ b/vendor/github.com/modern-go/reflect2/go_above_19.go
+@@ -6,6 +6,9 @@ import (
+ 	"unsafe"
+ )
+ 
++//go:linkname resolveTypeOff reflect.resolveTypeOff
++func resolveTypeOff(rtype unsafe.Pointer, off int32) unsafe.Pointer
++
+ //go:linkname makemap reflect.makemap
+ func makemap(rtype unsafe.Pointer, cap int) (m unsafe.Pointer)
+ 
+diff --git a/vendor/github.com/modern-go/reflect2/go_below_118.go b/vendor/github.com/modern-go/reflect2/go_below_118.go
+new file mode 100644
+index 00000000000..00003dbd7c5
+--- /dev/null
++++ b/vendor/github.com/modern-go/reflect2/go_below_118.go
+@@ -0,0 +1,21 @@
++//+build !go1.18
++
++package reflect2
++
++import (
++	"unsafe"
++)
++
++// m escapes into the return value, but the caller of mapiterinit
++// doesn't let the return value escape.
++//go:noescape
++//go:linkname mapiterinit reflect.mapiterinit
++func mapiterinit(rtype unsafe.Pointer, m unsafe.Pointer) (val *hiter)
++
++func (type2 *UnsafeMapType) UnsafeIterate(obj unsafe.Pointer) MapIterator {
++	return &UnsafeMapIterator{
++		hiter:      mapiterinit(type2.rtype, *(*unsafe.Pointer)(obj)),
++		pKeyRType:  type2.pKeyRType,
++		pElemRType: type2.pElemRType,
++	}
++}
+\ No newline at end of file
+diff --git a/vendor/github.com/modern-go/reflect2/go_below_17.go b/vendor/github.com/modern-go/reflect2/go_below_17.go
+deleted file mode 100644
+index 65a93c889b7..00000000000
+--- a/vendor/github.com/modern-go/reflect2/go_below_17.go
++++ /dev/null
+@@ -1,9 +0,0 @@
+-//+build !go1.7
+-
+-package reflect2
+-
+-import "unsafe"
+-
+-func resolveTypeOff(rtype unsafe.Pointer, off int32) unsafe.Pointer {
+-	return nil
+-}
+diff --git a/vendor/github.com/modern-go/reflect2/go_below_19.go b/vendor/github.com/modern-go/reflect2/go_below_19.go
+deleted file mode 100644
+index b050ef70cdd..00000000000
+--- a/vendor/github.com/modern-go/reflect2/go_below_19.go
++++ /dev/null
+@@ -1,14 +0,0 @@
+-//+build !go1.9
+-
+-package reflect2
+-
+-import (
+-	"unsafe"
+-)
+-
+-//go:linkname makemap reflect.makemap
+-func makemap(rtype unsafe.Pointer) (m unsafe.Pointer)
+-
+-func makeMapWithSize(rtype unsafe.Pointer, cap int) unsafe.Pointer {
+-	return makemap(rtype)
+-}
+diff --git a/vendor/github.com/modern-go/reflect2/reflect2.go b/vendor/github.com/modern-go/reflect2/reflect2.go
+index 63b49c79919..c43c8b9d629 100644
+--- a/vendor/github.com/modern-go/reflect2/reflect2.go
++++ b/vendor/github.com/modern-go/reflect2/reflect2.go
+@@ -1,8 +1,9 @@
+ package reflect2
+ 
+ import (
+-	"github.com/modern-go/concurrent"
+ 	"reflect"
++	"runtime"
++	"sync"
+ 	"unsafe"
+ )
+ 
+@@ -130,13 +131,13 @@ var ConfigSafe = Config{UseSafeImplementation: true}.Froze()
+ 
+ type frozenConfig struct {
+ 	useSafeImplementation bool
+-	cache                 *concurrent.Map
++	cache                 *sync.Map
+ }
+ 
+ func (cfg Config) Froze() *frozenConfig {
+ 	return &frozenConfig{
+ 		useSafeImplementation: cfg.UseSafeImplementation,
+-		cache: concurrent.NewMap(),
++		cache:                 new(sync.Map),
+ 	}
+ }
+ 
+@@ -288,11 +289,12 @@ func NoEscape(p unsafe.Pointer) unsafe.Pointer {
+ }
+ 
+ func UnsafeCastString(str string) []byte {
++	bytes := make([]byte, 0)
+ 	stringHeader := (*reflect.StringHeader)(unsafe.Pointer(&str))
+-	sliceHeader := &reflect.SliceHeader{
+-		Data: stringHeader.Data,
+-		Cap: stringHeader.Len,
+-		Len: stringHeader.Len,
+-	}
+-	return *(*[]byte)(unsafe.Pointer(sliceHeader))
++	sliceHeader := (*reflect.SliceHeader)(unsafe.Pointer(&bytes))
++	sliceHeader.Data = stringHeader.Data
++	sliceHeader.Cap = stringHeader.Len
++	sliceHeader.Len = stringHeader.Len
++	runtime.KeepAlive(str)
++	return bytes
+ }
+diff --git a/vendor/github.com/modern-go/reflect2/test.sh b/vendor/github.com/modern-go/reflect2/test.sh
+deleted file mode 100644
+index 3d2b9768ce6..00000000000
+--- a/vendor/github.com/modern-go/reflect2/test.sh
++++ /dev/null
+@@ -1,12 +0,0 @@
+-#!/usr/bin/env bash
+-
+-set -e
+-echo "" > coverage.txt
+-
+-for d in $(go list github.com/modern-go/reflect2-tests/... | grep -v vendor); do
+-    go test -coverprofile=profile.out -coverpkg=github.com/modern-go/reflect2 $d
+-    if [ -f profile.out ]; then
+-        cat profile.out >> coverage.txt
+-        rm profile.out
+-    fi
+-done
+diff --git a/vendor/github.com/modern-go/reflect2/type_map.go b/vendor/github.com/modern-go/reflect2/type_map.go
+index 3acfb55803a..4b13c3155c8 100644
+--- a/vendor/github.com/modern-go/reflect2/type_map.go
++++ b/vendor/github.com/modern-go/reflect2/type_map.go
+@@ -1,17 +1,13 @@
++// +build !gccgo
++
+ package reflect2
+ 
+ import (
+ 	"reflect"
+-	"runtime"
+-	"strings"
+ 	"sync"
+ 	"unsafe"
+ )
+ 
+-// typelinks1 for 1.5 ~ 1.6
+-//go:linkname typelinks1 reflect.typelinks
+-func typelinks1() [][]unsafe.Pointer
+-
+ // typelinks2 for 1.7 ~
+ //go:linkname typelinks2 reflect.typelinks
+ func typelinks2() (sections []unsafe.Pointer, offset [][]int32)
+@@ -27,49 +23,10 @@ func discoverTypes() {
+ 	types = make(map[string]reflect.Type)
+ 	packages = make(map[string]map[string]reflect.Type)
+ 
+-	ver := runtime.Version()
+-	if ver == "go1.5" || strings.HasPrefix(ver, "go1.5.") {
+-		loadGo15Types()
+-	} else if ver == "go1.6" || strings.HasPrefix(ver, "go1.6.") {
+-		loadGo15Types()
+-	} else {
+-		loadGo17Types()
+-	}
+-}
+-
+-func loadGo15Types() {
+-	var obj interface{} = reflect.TypeOf(0)
+-	typePtrss := typelinks1()
+-	for _, typePtrs := range typePtrss {
+-		for _, typePtr := range typePtrs {
+-			(*emptyInterface)(unsafe.Pointer(&obj)).word = typePtr
+-			typ := obj.(reflect.Type)
+-			if typ.Kind() == reflect.Ptr && typ.Elem().Kind() == reflect.Struct {
+-				loadedType := typ.Elem()
+-				pkgTypes := packages[loadedType.PkgPath()]
+-				if pkgTypes == nil {
+-					pkgTypes = map[string]reflect.Type{}
+-					packages[loadedType.PkgPath()] = pkgTypes
+-				}
+-				types[loadedType.String()] = loadedType
+-				pkgTypes[loadedType.Name()] = loadedType
+-			}
+-			if typ.Kind() == reflect.Slice && typ.Elem().Kind() == reflect.Ptr &&
+-				typ.Elem().Elem().Kind() == reflect.Struct {
+-				loadedType := typ.Elem().Elem()
+-				pkgTypes := packages[loadedType.PkgPath()]
+-				if pkgTypes == nil {
+-					pkgTypes = map[string]reflect.Type{}
+-					packages[loadedType.PkgPath()] = pkgTypes
+-				}
+-				types[loadedType.String()] = loadedType
+-				pkgTypes[loadedType.Name()] = loadedType
+-			}
+-		}
+-	}
++	loadGoTypes()
+ }
+ 
+-func loadGo17Types() {
++func loadGoTypes() {
+ 	var obj interface{} = reflect.TypeOf(0)
+ 	sections, offset := typelinks2()
+ 	for i, offs := range offset {
+diff --git a/vendor/github.com/modern-go/reflect2/unsafe_link.go b/vendor/github.com/modern-go/reflect2/unsafe_link.go
+index 57229c8db41..b49f614efc5 100644
+--- a/vendor/github.com/modern-go/reflect2/unsafe_link.go
++++ b/vendor/github.com/modern-go/reflect2/unsafe_link.go
+@@ -19,18 +19,12 @@ func typedslicecopy(elemType unsafe.Pointer, dst, src sliceHeader) int
+ 
+ //go:linkname mapassign reflect.mapassign
+ //go:noescape
+-func mapassign(rtype unsafe.Pointer, m unsafe.Pointer, key, val unsafe.Pointer)
++func mapassign(rtype unsafe.Pointer, m unsafe.Pointer, key unsafe.Pointer, val unsafe.Pointer)
+ 
+ //go:linkname mapaccess reflect.mapaccess
+ //go:noescape
+ func mapaccess(rtype unsafe.Pointer, m unsafe.Pointer, key unsafe.Pointer) (val unsafe.Pointer)
+ 
+-// m escapes into the return value, but the caller of mapiterinit
+-// doesn't let the return value escape.
+-//go:noescape
+-//go:linkname mapiterinit reflect.mapiterinit
+-func mapiterinit(rtype unsafe.Pointer, m unsafe.Pointer) *hiter
+-
+ //go:noescape
+ //go:linkname mapiternext reflect.mapiternext
+ func mapiternext(it *hiter)
+@@ -42,9 +36,21 @@ func ifaceE2I(rtype unsafe.Pointer, src interface{}, dst unsafe.Pointer)
+ // If you modify hiter, also change cmd/internal/gc/reflect.go to indicate
+ // the layout of this structure.
+ type hiter struct {
+-	key   unsafe.Pointer // Must be in first position.  Write nil to indicate iteration end (see cmd/internal/gc/range.go).
+-	value unsafe.Pointer // Must be in second position (see cmd/internal/gc/range.go).
+-	// rest fields are ignored
++	key         unsafe.Pointer
++	value       unsafe.Pointer
++	t           unsafe.Pointer
++	h           unsafe.Pointer
++	buckets     unsafe.Pointer
++	bptr        unsafe.Pointer
++	overflow    *[]unsafe.Pointer
++	oldoverflow *[]unsafe.Pointer
++	startBucket uintptr
++	offset      uint8
++	wrapped     bool
++	B           uint8
++	i           uint8
++	bucket      uintptr
++	checkBucket uintptr
+ }
+ 
+ // add returns p+x.
+diff --git a/vendor/github.com/modern-go/reflect2/unsafe_map.go b/vendor/github.com/modern-go/reflect2/unsafe_map.go
+index f2e76e6bb14..37872da8191 100644
+--- a/vendor/github.com/modern-go/reflect2/unsafe_map.go
++++ b/vendor/github.com/modern-go/reflect2/unsafe_map.go
+@@ -107,14 +107,6 @@ func (type2 *UnsafeMapType) Iterate(obj interface{}) MapIterator {
+ 	return type2.UnsafeIterate(objEFace.data)
+ }
+ 
+-func (type2 *UnsafeMapType) UnsafeIterate(obj unsafe.Pointer) MapIterator {
+-	return &UnsafeMapIterator{
+-		hiter:      mapiterinit(type2.rtype, *(*unsafe.Pointer)(obj)),
+-		pKeyRType:  type2.pKeyRType,
+-		pElemRType: type2.pElemRType,
+-	}
+-}
+-
+ type UnsafeMapIterator struct {
+ 	*hiter
+ 	pKeyRType  unsafe.Pointer
+diff --git a/vendor/modules.txt b/vendor/modules.txt
+index 60b248f2b49..88cfad865d7 100644
+--- a/vendor/modules.txt
++++ b/vendor/modules.txt
+@@ -800,9 +800,9 @@ github.com/moby/term/windows
+ # github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd => github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd
+ github.com/modern-go/concurrent
+ # github.com/modern-go/concurrent => github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd
+-# github.com/modern-go/reflect2 v1.0.1 => github.com/modern-go/reflect2 v1.0.1
++# github.com/modern-go/reflect2 v1.0.2 => github.com/modern-go/reflect2 v1.0.2
+ github.com/modern-go/reflect2
+-# github.com/modern-go/reflect2 => github.com/modern-go/reflect2 v1.0.1
++# github.com/modern-go/reflect2 => github.com/modern-go/reflect2 v1.0.2
+ # github.com/mohae/deepcopy v0.0.0-20170603005431-491d3605edfb => github.com/mohae/deepcopy v0.0.0-20170603005431-491d3605edfb
+ ## explicit
+ github.com/mohae/deepcopy
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 01:10:32 -0700
+Subject: [PATCH 2/2] go1.25: fix printf-style vet failures
+
+Unit tests run in GOPATH mode, so files are vetted at the toolchain
+language version and go1.24+ reports non-constant format strings in
+printf-style calls. Pass such strings through "%s" instead.
+
+Rename ExampleLocalBuilder to ExampleNewLocalBuilder (upstream
+a58eb1b3da8) so the go1.24+ tests analyzer does not reject it.
+---
+ pkg/apis/core/v1/defaults_test.go             |  4 +--
+ .../endpoint/endpoints_controller_test.go     |  2 +-
+ .../node_lifecycle_controller_test.go         |  8 +++---
+ pkg/controller/podautoscaler/horizontal.go    | 28 +++++++++----------
+ .../podautoscaler/horizontal_test.go          |  2 +-
+ .../cache/actual_state_of_world.go            |  2 +-
+ .../volume/expand/expand_controller.go        |  4 +--
+ .../volume/persistentvolume/pv_controller.go  |  2 +-
+ .../cm/node_container_manager_linux.go        |  4 +--
+ pkg/kubelet/dockershim/docker_streaming.go    |  2 +-
+ .../kuberuntime/kuberuntime_container.go      | 10 +++----
+ pkg/kubelet/kuberuntime/logs/logs_test.go     |  2 +-
+ pkg/kubelet/network/dns/dns.go                |  2 +-
+ .../cache/desired_state_of_world.go           |  4 +--
+ pkg/proxy/iptables/proxier_test.go            |  4 +--
+ pkg/proxy/userspace/proxier_test.go           |  8 +++---
+ pkg/proxy/winuserspace/proxier_test.go        | 18 ++++++------
+ pkg/scheduler/core/extender.go                |  4 +--
+ pkg/scheduler/internal/cache/cache.go         |  2 +-
+ pkg/scheduler/scheduler_test.go               |  2 +-
+ pkg/volume/downwardapi/downwardapi_test.go    |  4 +--
+ pkg/volume/secret/secret.go                   |  2 +-
+ .../operationexecutor/operation_executor.go   | 16 +++++------
+ .../util/recyclerclient/recycler_client.go    |  2 +-
+ pkg/volume/util/subpath/subpath_linux_test.go | 14 +++++-----
+ .../pkg/api/errors/errors_test.go             |  2 +-
+ .../apiserver/pkg/endpoints/apiserver_test.go |  6 ++--
+ .../handlers/responsewriters/errors.go        |  2 +-
+ .../handlers/responsewriters/writers_test.go  |  2 +-
+ .../storage/storagebackend/factory/etcd3.go   |  2 +-
+ .../k8s.io/cli-runtime/pkg/printers/json.go   |  8 +++---
+ .../cli-runtime/pkg/printers/jsonpath.go      |  2 +-
+ .../k8s.io/cli-runtime/pkg/printers/name.go   |  2 +-
+ .../cli-runtime/pkg/printers/template.go      |  2 +-
+ .../cli-runtime/pkg/resource/builder.go       |  4 +--
+ .../pkg/resource/builder_example_test.go      |  4 +--
+ .../cli-runtime/pkg/resource/builder_test.go  |  2 +-
+ .../plugin/pkg/client/auth/gcp/gcp_test.go    |  2 +-
+ .../src/k8s.io/client-go/rest/client_test.go  |  2 +-
+ .../client-go/tools/remotecommand/v4.go       |  2 +-
+ .../k8s.io/kubectl/pkg/cmd/attach/attach.go   |  2 +-
+ .../src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go  |  2 +-
+ .../kubectl/pkg/cmd/create/create_service.go  |  4 +--
+ .../src/k8s.io/kubectl/pkg/cmd/drain/drain.go |  2 +-
+ .../src/k8s.io/kubectl/pkg/cmd/exec/exec.go   |  2 +-
+ .../k8s.io/kubectl/pkg/cmd/expose/expose.go   |  2 +-
+ .../kubectl/pkg/cmd/get/customcolumn.go       |  4 +--
+ staging/src/k8s.io/kubectl/pkg/cmd/get/get.go |  2 +-
+ .../pkg/cmd/portforward/portforward.go        |  2 +-
+ .../src/k8s.io/kubectl/pkg/cmd/taint/taint.go |  2 +-
+ .../kubectl/pkg/describe/describe_test.go     |  8 +++---
+ .../kubectl/pkg/explain/model_printer.go      |  2 +-
+ .../azure/azure_backoff_test.go               |  4 +--
+ .../azure/azure_blobDiskController.go         |  2 +-
+ .../azure/azure_controller_common_test.go     |  2 +-
+ .../azure/azure_instances_test.go             |  4 +--
+ .../azure/azure_storageaccount.go             |  2 +-
+ .../gce/gce_loadbalancer_utils_test.go        |  2 +-
+ .../openstack/openstack_loadbalancer.go       |  6 ++--
+ .../vsphere/shared_datastore.go               |  4 +--
+ .../vsphere/vsphere_util.go                   |  2 +-
+ staging/src/k8s.io/mount-utils/mount_linux.go |  4 +--
+ .../k8s.io/sample-controller/controller.go    |  2 +-
+ test/e2e/framework/framework.go               |  2 +-
+ test/e2e/framework/ingress/ingress_utils.go   |  2 +-
+ test/e2e/framework/node/resource.go           |  2 +-
+ test/e2e/framework/providers/gce/ingress.go   |  2 +-
+ test/e2e/framework/providers/gce/util.go      |  2 +-
+ test/e2e/framework/resource_usage_gatherer.go |  2 +-
+ 69 files changed, 138 insertions(+), 138 deletions(-)
+
+diff --git a/pkg/apis/core/v1/defaults_test.go b/pkg/apis/core/v1/defaults_test.go
+index b20fee58f61..bf2924e83eb 100644
+--- a/pkg/apis/core/v1/defaults_test.go
++++ b/pkg/apis/core/v1/defaults_test.go
+@@ -161,7 +161,7 @@ func TestWorkloadDefaults(t *testing.T) {
+ 	defaults := detectDefaults(t, rc, reflect.ValueOf(template))
+ 	if !reflect.DeepEqual(expectedDefaults, defaults) {
+ 		t.Errorf("Defaults for PodTemplateSpec changed. This can cause spurious rollouts of workloads on API server upgrade.")
+-		t.Logf(diff.ObjectReflectDiff(expectedDefaults, defaults))
++		t.Logf("%s", diff.ObjectReflectDiff(expectedDefaults, defaults))
+ 	}
+ }
+ 
+@@ -288,7 +288,7 @@ func TestPodDefaults(t *testing.T) {
+ 	defaults := detectDefaults(t, pod, reflect.ValueOf(pod))
+ 	if !reflect.DeepEqual(expectedDefaults, defaults) {
+ 		t.Errorf("Defaults for PodSpec changed. This can cause spurious restarts of containers on API server upgrade.")
+-		t.Logf(diff.ObjectReflectDiff(expectedDefaults, defaults))
++		t.Logf("%s", diff.ObjectReflectDiff(expectedDefaults, defaults))
+ 	}
+ }
+ 
+diff --git a/pkg/controller/endpoint/endpoints_controller_test.go b/pkg/controller/endpoint/endpoints_controller_test.go
+index da612674b21..ea311c7fc8b 100644
+--- a/pkg/controller/endpoint/endpoints_controller_test.go
++++ b/pkg/controller/endpoint/endpoints_controller_test.go
+@@ -2277,7 +2277,7 @@ func waitForChanReceive(t *testing.T, timeout time.Duration, receivingChan chan
+ 	timer := time.NewTimer(timeout)
+ 	select {
+ 	case <-timer.C:
+-		t.Errorf(errorMsg)
++		t.Errorf("%s", errorMsg)
+ 	case <-receivingChan:
+ 	}
+ }
+diff --git a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+index a2a9060629d..1962334b806 100644
+--- a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
++++ b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+@@ -2759,7 +2759,7 @@ func TestApplyNoExecuteTaints(t *testing.T) {
+ 	node2.Status = healthyNodeNewStatus
+ 	_, err = fakeNodeHandler.UpdateStatus(context.TODO(), node2, metav1.UpdateOptions{})
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 	if err := nodeController.syncNodeStore(fakeNodeHandler); err != nil {
+@@ -2905,7 +2905,7 @@ func TestApplyNoExecuteTaintsToNodesEnqueueTwice(t *testing.T) {
+ 	node0.Status = healthyNodeNewStatus
+ 	_, err = fakeNodeHandler.UpdateStatus(context.TODO(), node0, metav1.UpdateOptions{})
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 
+@@ -3138,12 +3138,12 @@ func TestSwapUnreachableNotReadyTaints(t *testing.T) {
+ 	node1.Status = healthyNodeNewStatus
+ 	_, err = fakeNodeHandler.UpdateStatus(context.TODO(), node0, metav1.UpdateOptions{})
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 	_, err = fakeNodeHandler.UpdateStatus(context.TODO(), node1, metav1.UpdateOptions{})
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 
+diff --git a/pkg/controller/podautoscaler/horizontal.go b/pkg/controller/podautoscaler/horizontal.go
+index 665542a12a7..6d90ac08715 100644
+--- a/pkg/controller/podautoscaler/horizontal.go
++++ b/pkg/controller/podautoscaler/horizontal.go
+@@ -252,15 +252,15 @@ func (a *HorizontalController) computeReplicasForMetrics(hpa *autoscalingv2.Hori
+ 		errMsg := "selector is required"
+ 		a.eventRecorder.Event(hpa, v1.EventTypeWarning, "SelectorRequired", errMsg)
+ 		setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionFalse, "InvalidSelector", "the HPA target's scale is missing a selector")
+-		return 0, "", nil, time.Time{}, fmt.Errorf(errMsg)
++		return 0, "", nil, time.Time{}, fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	selector, err := labels.Parse(scale.Status.Selector)
+ 	if err != nil {
+ 		errMsg := fmt.Sprintf("couldn't convert selector into a corresponding internal selector object: %v", err)
+ 		a.eventRecorder.Event(hpa, v1.EventTypeWarning, "InvalidSelector", errMsg)
+-		setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionFalse, "InvalidSelector", errMsg)
+-		return 0, "", nil, time.Time{}, fmt.Errorf(errMsg)
++		setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionFalse, "InvalidSelector", "%s", errMsg)
++		return 0, "", nil, time.Time{}, fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	specReplicas := scale.Spec.Replicas
+@@ -292,7 +292,7 @@ func (a *HorizontalController) computeReplicasForMetrics(hpa *autoscalingv2.Hori
+ 	// return an error and set the condition of the hpa based on the first invalid metric.
+ 	// Otherwise set the condition as scaling active as we're going to scale
+ 	if invalidMetricsCount >= len(metricSpecs) || (invalidMetricsCount > 0 && replicas < specReplicas) {
+-		setCondition(hpa, invalidMetricCondition.Type, invalidMetricCondition.Status, invalidMetricCondition.Reason, invalidMetricCondition.Message)
++		setCondition(hpa, invalidMetricCondition.Type, invalidMetricCondition.Status, invalidMetricCondition.Reason, "%s", invalidMetricCondition.Message)
+ 		return 0, "", statuses, time.Time{}, fmt.Errorf("invalid metrics (%v invalid out of %v), first error is: %v", invalidMetricsCount, len(metricSpecs), invalidMetricError)
+ 	}
+ 	setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionTrue, "ValidMetricFound", "the HPA was able to successfully calculate a replica count from %s", metric)
+@@ -343,7 +343,7 @@ func (a *HorizontalController) computeReplicasForMetric(hpa *autoscalingv2.Horiz
+ 		}
+ 	default:
+ 		errMsg := fmt.Sprintf("unknown metric source type %q", string(spec.Type))
+-		err = fmt.Errorf(errMsg)
++		err = fmt.Errorf("%s", errMsg)
+ 		condition := a.getUnableComputeReplicaCountCondition(hpa, "InvalidMetricSourceType", err)
+ 		return 0, "", time.Time{}, condition, err
+ 	}
+@@ -414,7 +414,7 @@ func (a *HorizontalController) computeStatusForObjectMetric(specReplicas, status
+ 		return replicaCountProposal, timestampProposal, fmt.Sprintf("external metric %s(%+v)", metricSpec.Object.Metric.Name, metricSpec.Object.Metric.Selector), autoscalingv2.HorizontalPodAutoscalerCondition{}, nil
+ 	}
+ 	errMsg := "invalid object metric source: neither a value target nor an average value target was set"
+-	err = fmt.Errorf(errMsg)
++	err = fmt.Errorf("%s", errMsg)
+ 	condition = a.getUnableComputeReplicaCountCondition(hpa, "FailedGetObjectMetric", err)
+ 	return 0, time.Time{}, "", condition, err
+ }
+@@ -461,7 +461,7 @@ func (a *HorizontalController) computeStatusForResourceMetricGeneric(currentRepl
+ 
+ 	if target.AverageUtilization == nil {
+ 		errMsg := "invalid resource metric source: neither a utilization target nor a value target was set"
+-		return 0, nil, time.Time{}, "", condition, fmt.Errorf(errMsg)
++		return 0, nil, time.Time{}, "", condition, fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	targetUtilization := *target.AverageUtilization
+@@ -560,9 +560,9 @@ func (a *HorizontalController) computeStatusForExternalMetric(specReplicas, stat
+ 		return replicaCountProposal, timestampProposal, fmt.Sprintf("external metric %s(%+v)", metricSpec.External.Metric.Name, metricSpec.External.Metric.Selector), autoscalingv2.HorizontalPodAutoscalerCondition{}, nil
+ 	}
+ 	errMsg := "invalid external metric source: neither a value target nor an average value target was set"
+-	err = fmt.Errorf(errMsg)
++	err = fmt.Errorf("%s", errMsg)
+ 	condition = a.getUnableComputeReplicaCountCondition(hpa, "FailedGetExternalMetric", err)
+-	return 0, time.Time{}, "", condition, fmt.Errorf(errMsg)
++	return 0, time.Time{}, "", condition, fmt.Errorf("%s", errMsg)
+ }
+ 
+ func (a *HorizontalController) recordInitialRecommendation(currentReplicas int32, key string) {
+@@ -744,9 +744,9 @@ func (a *HorizontalController) normalizeDesiredReplicas(hpa *autoscalingv2.Horiz
+ 	desiredReplicas, condition, reason := convertDesiredReplicasWithRules(currentReplicas, stabilizedRecommendation, minReplicas, hpa.Spec.MaxReplicas)
+ 
+ 	if desiredReplicas == stabilizedRecommendation {
+-		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionFalse, condition, reason)
++		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionFalse, condition, "%s", reason)
+ 	} else {
+-		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionTrue, condition, reason)
++		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionTrue, condition, "%s", reason)
+ 	}
+ 
+ 	return desiredReplicas
+@@ -782,15 +782,15 @@ func (a *HorizontalController) normalizeDesiredReplicasWithBehaviors(hpa *autosc
+ 	normalizationArg.DesiredReplicas = stabilizedRecommendation
+ 	if stabilizedRecommendation != prenormalizedDesiredReplicas {
+ 		// "ScaleUpStabilized" || "ScaleDownStabilized"
+-		setCondition(hpa, autoscalingv2.AbleToScale, v1.ConditionTrue, reason, message)
++		setCondition(hpa, autoscalingv2.AbleToScale, v1.ConditionTrue, reason, "%s", message)
+ 	} else {
+ 		setCondition(hpa, autoscalingv2.AbleToScale, v1.ConditionTrue, "ReadyForNewScale", "recommended size matches current size")
+ 	}
+ 	desiredReplicas, reason, message := a.convertDesiredReplicasWithBehaviorRate(normalizationArg)
+ 	if desiredReplicas == stabilizedRecommendation {
+-		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionFalse, reason, message)
++		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionFalse, reason, "%s", message)
+ 	} else {
+-		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionTrue, reason, message)
++		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionTrue, reason, "%s", message)
+ 	}
+ 
+ 	return desiredReplicas
+diff --git a/pkg/controller/podautoscaler/horizontal_test.go b/pkg/controller/podautoscaler/horizontal_test.go
+index 01a34786f2e..0de5928115b 100644
+--- a/pkg/controller/podautoscaler/horizontal_test.go
++++ b/pkg/controller/podautoscaler/horizontal_test.go
+@@ -77,7 +77,7 @@ func statusOkWithOverrides(overrides ...autoscalingv2.HorizontalPodAutoscalerCon
+ 	resv2 := make([]autoscalingv2.HorizontalPodAutoscalerCondition, len(statusOk))
+ 	copy(resv2, statusOk)
+ 	for _, override := range overrides {
+-		resv2 = setConditionInList(resv2, override.Type, override.Status, override.Reason, override.Message)
++		resv2 = setConditionInList(resv2, override.Type, override.Status, override.Reason, "%s", override.Message)
+ 	}
+ 
+ 	// copy to a v1 slice
+diff --git a/pkg/controller/volume/attachdetach/cache/actual_state_of_world.go b/pkg/controller/volume/attachdetach/cache/actual_state_of_world.go
+index 652d5421d9a..5409c213220 100644
+--- a/pkg/controller/volume/attachdetach/cache/actual_state_of_world.go
++++ b/pkg/controller/volume/attachdetach/cache/actual_state_of_world.go
+@@ -523,7 +523,7 @@ func (asw *actualStateOfWorld) updateNodeStatusUpdateNeeded(nodeName types.NodeN
+ 		// should not happen
+ 		errMsg := fmt.Sprintf("Failed to set statusUpdateNeeded to needed %t, because nodeName=%q does not exist",
+ 			needed, nodeName)
+-		return fmt.Errorf(errMsg)
++		return fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	nodeToUpdate.statusUpdateNeeded = needed
+diff --git a/pkg/controller/volume/expand/expand_controller.go b/pkg/controller/volume/expand/expand_controller.go
+index 2bd420674d0..41eaa4f7136 100644
+--- a/pkg/controller/volume/expand/expand_controller.go
++++ b/pkg/controller/volume/expand/expand_controller.go
+@@ -265,14 +265,14 @@ func (expc *expandController) syncHandler(key string) error {
+ 		if err != nil {
+ 			errorMsg := fmt.Sprintf("error getting CSI driver name for pvc %s, with error %v", util.ClaimToClaimKey(pvc), err)
+ 			expc.recorder.Event(pvc, v1.EventTypeWarning, events.ExternalExpanding, errorMsg)
+-			return fmt.Errorf(errorMsg)
++			return fmt.Errorf("%s", errorMsg)
+ 		}
+ 
+ 		pvc, err := util.SetClaimResizer(pvc, csiResizerName, expc.kubeClient)
+ 		if err != nil {
+ 			errorMsg := fmt.Sprintf("error setting resizer annotation to pvc %s, with error %v", util.ClaimToClaimKey(pvc), err)
+ 			expc.recorder.Event(pvc, v1.EventTypeWarning, events.ExternalExpanding, errorMsg)
+-			return fmt.Errorf(errorMsg)
++			return fmt.Errorf("%s", errorMsg)
+ 		}
+ 		return nil
+ 	}
+diff --git a/pkg/controller/volume/persistentvolume/pv_controller.go b/pkg/controller/volume/persistentvolume/pv_controller.go
+index c0865c34d23..ac7aa8e966c 100644
+--- a/pkg/controller/volume/persistentvolume/pv_controller.go
++++ b/pkg/controller/volume/persistentvolume/pv_controller.go
+@@ -1494,7 +1494,7 @@ func (ctrl *PersistentVolumeController) provisionClaimOperation(
+ 		strerr := fmt.Sprintf("plugin %q is not a CSI plugin. Only CSI plugin can provision a claim with a datasource", pluginName)
+ 		klog.V(2).Infof(strerr)
+ 		ctrl.eventRecorder.Event(claim, v1.EventTypeWarning, events.ProvisioningFailed, strerr)
+-		return pluginName, fmt.Errorf(strerr)
++		return pluginName, fmt.Errorf("%s", strerr)
+ 
+ 	}
+ 	provisionerName := storageClass.Provisioner
+diff --git a/pkg/kubelet/cm/node_container_manager_linux.go b/pkg/kubelet/cm/node_container_manager_linux.go
+index d9132c11464..3933b697499 100644
+--- a/pkg/kubelet/cm/node_container_manager_linux.go
++++ b/pkg/kubelet/cm/node_container_manager_linux.go
+@@ -113,7 +113,7 @@ func (cm *containerManagerImpl) enforceNodeAllocatableCgroups() error {
+ 		if err := enforceExistingCgroup(cm.cgroupManager, cm.cgroupManager.CgroupName(nc.SystemReservedCgroupName), nc.SystemReserved); err != nil {
+ 			message := fmt.Sprintf("Failed to enforce System Reserved Cgroup Limits on %q: %v", nc.SystemReservedCgroupName, err)
+ 			cm.recorder.Event(nodeRef, v1.EventTypeWarning, events.FailedNodeAllocatableEnforcement, message)
+-			return fmt.Errorf(message)
++			return fmt.Errorf("%s", message)
+ 		}
+ 		cm.recorder.Eventf(nodeRef, v1.EventTypeNormal, events.SuccessfulNodeAllocatableEnforcement, "Updated limits on system reserved cgroup %v", nc.SystemReservedCgroupName)
+ 	}
+@@ -122,7 +122,7 @@ func (cm *containerManagerImpl) enforceNodeAllocatableCgroups() error {
+ 		if err := enforceExistingCgroup(cm.cgroupManager, cm.cgroupManager.CgroupName(nc.KubeReservedCgroupName), nc.KubeReserved); err != nil {
+ 			message := fmt.Sprintf("Failed to enforce Kube Reserved Cgroup Limits on %q: %v", nc.KubeReservedCgroupName, err)
+ 			cm.recorder.Event(nodeRef, v1.EventTypeWarning, events.FailedNodeAllocatableEnforcement, message)
+-			return fmt.Errorf(message)
++			return fmt.Errorf("%s", message)
+ 		}
+ 		cm.recorder.Eventf(nodeRef, v1.EventTypeNormal, events.SuccessfulNodeAllocatableEnforcement, "Updated limits on kube reserved cgroup %v", nc.KubeReservedCgroupName)
+ 	}
+diff --git a/pkg/kubelet/dockershim/docker_streaming.go b/pkg/kubelet/dockershim/docker_streaming.go
+index c7d68ddeb6e..f227f7b7b82 100644
+--- a/pkg/kubelet/dockershim/docker_streaming.go
++++ b/pkg/kubelet/dockershim/docker_streaming.go
+@@ -94,7 +94,7 @@ func (ds *dockerService) ExecSync(ctx context.Context, req *runtimeapi.ExecSyncR
+ 
+ 	// kubelet's remote runtime expects a grpc error with status code DeadlineExceeded on time out.
+ 	if errors.Is(err, context.DeadlineExceeded) {
+-		return nil, status.Errorf(codes.DeadlineExceeded, err.Error())
++		return nil, status.Errorf(codes.DeadlineExceeded, "%s", err.Error())
+ 	}
+ 
+ 	var exitCode int32
+diff --git a/pkg/kubelet/kuberuntime/kuberuntime_container.go b/pkg/kubelet/kuberuntime/kuberuntime_container.go
+index de5d2628907..19cedb14c91 100644
+--- a/pkg/kubelet/kuberuntime/kuberuntime_container.go
++++ b/pkg/kubelet/kuberuntime/kuberuntime_container.go
+@@ -241,7 +241,7 @@ func (m *kubeGenericRuntimeManager) startContainer(podSandboxID string, podSandb
+ 		m.recordContainerEvent(pod, container, containerID, v1.EventTypeWarning, events.FailedToStartContainer, "Internal PreStartContainer hook failed: %v", s.Message())
+ 		return s.Message(), ErrPreStartHook
+ 	}
+-	m.recordContainerEvent(pod, container, containerID, v1.EventTypeNormal, events.CreatedContainer, fmt.Sprintf("Created container %s", container.Name))
++	m.recordContainerEvent(pod, container, containerID, v1.EventTypeNormal, events.CreatedContainer, "%s", fmt.Sprintf("Created container %s", container.Name))
+ 
+ 	// Step 3: start the container.
+ 	err = m.runtimeService.StartContainer(containerID)
+@@ -250,7 +250,7 @@ func (m *kubeGenericRuntimeManager) startContainer(podSandboxID string, podSandb
+ 		m.recordContainerEvent(pod, container, containerID, v1.EventTypeWarning, events.FailedToStartContainer, "Error: %v", s.Message())
+ 		return s.Message(), kubecontainer.ErrRunContainer
+ 	}
+-	m.recordContainerEvent(pod, container, containerID, v1.EventTypeNormal, events.StartedContainer, fmt.Sprintf("Started container %s", container.Name))
++	m.recordContainerEvent(pod, container, containerID, v1.EventTypeNormal, events.StartedContainer, "%s", fmt.Sprintf("Started container %s", container.Name))
+ 
+ 	// Symlink container logs to the legacy container log location for cluster logging
+ 	// support.
+@@ -279,7 +279,7 @@ func (m *kubeGenericRuntimeManager) startContainer(podSandboxID string, podSandb
+ 		}
+ 		msg, handlerErr := m.runner.Run(kubeContainerID, pod, container, container.Lifecycle.PostStart)
+ 		if handlerErr != nil {
+-			m.recordContainerEvent(pod, container, kubeContainerID.ID, v1.EventTypeWarning, events.FailedPostStartHook, msg)
++			m.recordContainerEvent(pod, container, kubeContainerID.ID, v1.EventTypeWarning, events.FailedPostStartHook, "%s", msg)
+ 			if err := m.killContainer(pod, kubeContainerID, container.Name, "FailedPostStartHook", reasonFailedPostStartHook, nil); err != nil {
+ 				klog.ErrorS(fmt.Errorf("%s: %v", ErrPostStartHook, handlerErr), "Failed to kill container", "pod", klog.KObj(pod),
+ 					"podUID", pod.UID, "containerName", container.Name, "containerID", kubeContainerID.String())
+@@ -586,7 +586,7 @@ func (m *kubeGenericRuntimeManager) executePreStopHook(pod *v1.Pod, containerID
+ 		if msg, err := m.runner.Run(containerID, pod, containerSpec, containerSpec.Lifecycle.PreStop); err != nil {
+ 			klog.ErrorS(err, "PreStop hook failed", "pod", klog.KObj(pod), "podUID", pod.UID,
+ 				"containerName", containerSpec.Name, "containerID", containerID.String())
+-			m.recordContainerEvent(pod, containerSpec, containerID.ID, v1.EventTypeWarning, events.FailedPreStopHook, msg)
++			m.recordContainerEvent(pod, containerSpec, containerID.ID, v1.EventTypeWarning, events.FailedPreStopHook, "%s", msg)
+ 		}
+ 	}()
+ 
+@@ -690,7 +690,7 @@ func (m *kubeGenericRuntimeManager) killContainer(pod *v1.Pod, containerID kubec
+ 	if len(message) == 0 {
+ 		message = fmt.Sprintf("Stopping container %s", containerSpec.Name)
+ 	}
+-	m.recordContainerEvent(pod, containerSpec, containerID.ID, v1.EventTypeNormal, events.KillingContainer, message)
++	m.recordContainerEvent(pod, containerSpec, containerID.ID, v1.EventTypeNormal, events.KillingContainer, "%s", message)
+ 
+ 	// Run internal pre-stop lifecycle hook
+ 	if err := m.internalLifecycle.PreStopContainer(containerID.ID); err != nil {
+diff --git a/pkg/kubelet/kuberuntime/logs/logs_test.go b/pkg/kubelet/kuberuntime/logs/logs_test.go
+index 37c23947d4e..643a27ce3c0 100644
+--- a/pkg/kubelet/kuberuntime/logs/logs_test.go
++++ b/pkg/kubelet/kuberuntime/logs/logs_test.go
+@@ -194,7 +194,7 @@ func TestReadLogs(t *testing.T) {
+ 			err = ReadLogs(context.TODO(), file.Name(), containerID, opts, fakeRuntimeService, stdoutBuf, stderrBuf)
+ 
+ 			if err != nil {
+-				t.Fatalf(err.Error())
++				t.Fatalf("%s", err.Error())
+ 			}
+ 			if stderrBuf.Len() > 0 {
+ 				t.Fatalf("Stderr: %v", stderrBuf.String())
+diff --git a/pkg/kubelet/network/dns/dns.go b/pkg/kubelet/network/dns/dns.go
+index 7d5dec8a7c2..57f93ba2e26 100644
+--- a/pkg/kubelet/network/dns/dns.go
++++ b/pkg/kubelet/network/dns/dns.go
+@@ -285,7 +285,7 @@ func getPodDNSType(pod *v1.Pod) (podDNSType, error) {
+ 	}
+ 	// This should not happen as kube-apiserver should have rejected
+ 	// invalid dnsPolicy.
+-	return podDNSCluster, fmt.Errorf(fmt.Sprintf("invalid DNSPolicy=%v", dnsPolicy))
++	return podDNSCluster, fmt.Errorf("%s", fmt.Sprintf("invalid DNSPolicy=%v", dnsPolicy))
+ }
+ 
+ // mergeDNSOptions merges DNS options. If duplicated, entries given by PodDNSConfigOption will
+diff --git a/pkg/kubelet/pluginmanager/cache/desired_state_of_world.go b/pkg/kubelet/pluginmanager/cache/desired_state_of_world.go
+index a190e7707a0..dfe23909b12 100644
+--- a/pkg/kubelet/pluginmanager/cache/desired_state_of_world.go
++++ b/pkg/kubelet/pluginmanager/cache/desired_state_of_world.go
+@@ -100,7 +100,7 @@ func (plugin *PluginInfo) GenerateMsg(prefixMsg, suffixMsg string) (simpleMsg, d
+ // that can be used in logs.
+ // The msg format follows the pattern "<prefixMsg> <plugin details>: <err> ",
+ func (plugin *PluginInfo) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(plugin.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", plugin.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for plugins to register
+@@ -108,7 +108,7 @@ func (plugin *PluginInfo) GenerateErrorDetailed(prefixMsg string, err error) (de
+ // The msg format follows the pattern "<prefixMsg> <plugin details>: <err> ".
+ func (plugin *PluginInfo) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := plugin.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ // Generates an error string with the format ": <err>" if err exists
+diff --git a/pkg/proxy/iptables/proxier_test.go b/pkg/proxy/iptables/proxier_test.go
+index e253a80bb0e..f0204426451 100644
+--- a/pkg/proxy/iptables/proxier_test.go
++++ b/pkg/proxy/iptables/proxier_test.go
+@@ -233,7 +233,7 @@ func TestDeleteEndpointConnectionsIPv4(t *testing.T) {
+ 			if tc.simulatedErr == "" {
+ 				cmdOutput = "1 flow entries have been deleted"
+ 			} else {
+-				simErr = fmt.Errorf(tc.simulatedErr)
++				simErr = fmt.Errorf("%s", tc.simulatedErr)
+ 			}
+ 			cmdFunc := func() ([]byte, []byte, error) { return []byte(cmdOutput), nil, simErr }
+ 			fcmd.CombinedOutputScript = append(fcmd.CombinedOutputScript, cmdFunc)
+@@ -376,7 +376,7 @@ func TestDeleteEndpointConnectionsIPv6(t *testing.T) {
+ 			if tc.simulatedErr == "" {
+ 				cmdOutput = "1 flow entries have been deleted"
+ 			} else {
+-				simErr = fmt.Errorf(tc.simulatedErr)
++				simErr = fmt.Errorf("%s", tc.simulatedErr)
+ 			}
+ 			cmdFunc := func() ([]byte, []byte, error) { return []byte(cmdOutput), nil, simErr }
+ 			fcmd.CombinedOutputScript = append(fcmd.CombinedOutputScript, cmdFunc)
+diff --git a/pkg/proxy/userspace/proxier_test.go b/pkg/proxy/userspace/proxier_test.go
+index 6d0bb008130..c0c721fd1f1 100644
+--- a/pkg/proxy/userspace/proxier_test.go
++++ b/pkg/proxy/userspace/proxier_test.go
+@@ -148,7 +148,7 @@ func deleteServiceAndWait(t *testing.T, p *Proxier, svcInfo *ServiceInfo, servic
+ 	p.OnServiceDelete(service)
+ 	// Wait for the port to really close.
+ 	if err := waitFunc(p, svcInfo.proxyPort); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForProxyFinished(t, svcInfo)
+ 	if svcInfo.IsAlive() {
+@@ -693,7 +693,7 @@ func TestTCPProxyUpdatePort(t *testing.T) {
+ 	p.OnServiceUpdate(service, newService)
+ 	// Wait for the socket to actually get free.
+ 	if err := waitForClosedPortTCP(p, int(origPort)); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForProxyFinished(t, svcInfo)
+ 
+@@ -731,7 +731,7 @@ func TestUDPProxyUpdatePort(t *testing.T) {
+ 	p.OnServiceUpdate(service, newService)
+ 	// Wait for the socket to actually get free.
+ 	if err := waitForClosedPortUDP(p, int(origPort)); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForProxyFinished(t, svcInfo)
+ 
+@@ -770,7 +770,7 @@ func TestProxyUpdatePublicIPs(t *testing.T) {
+ 
+ 	// Wait for the socket to actually get free.
+ 	if err := waitForClosedPortTCP(p, int(origPort)); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForProxyFinished(t, svcInfo)
+ 
+diff --git a/pkg/proxy/winuserspace/proxier_test.go b/pkg/proxy/winuserspace/proxier_test.go
+index 3951433e091..01356d6ff13 100644
+--- a/pkg/proxy/winuserspace/proxier_test.go
++++ b/pkg/proxy/winuserspace/proxier_test.go
+@@ -467,7 +467,7 @@ func TestTCPProxyStop(t *testing.T) {
+ 	}
+ 	// Wait for the port to really close.
+ 	if err := waitForClosedPortTCP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForNumProxyLoops(t, p, 0)
+ }
+@@ -505,7 +505,7 @@ func TestUDPProxyStop(t *testing.T) {
+ 	stopProxyByName(p, servicePortPortalName)
+ 	// Wait for the port to really close.
+ 	if err := waitForClosedPortUDP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForNumProxyLoops(t, p, 0)
+ }
+@@ -550,7 +550,7 @@ func TestTCPProxyUpdateDelete(t *testing.T) {
+ 		}}},
+ 	})
+ 	if err := waitForClosedPortTCP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForNumProxyLoops(t, p, 0)
+ }
+@@ -594,7 +594,7 @@ func TestUDPProxyUpdateDelete(t *testing.T) {
+ 		}}},
+ 	})
+ 	if err := waitForClosedPortUDP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForNumProxyLoops(t, p, 0)
+ }
+@@ -639,7 +639,7 @@ func TestTCPProxyUpdateDeleteUpdate(t *testing.T) {
+ 		}}},
+ 	})
+ 	if err := waitForClosedPortTCP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForNumProxyLoops(t, p, 0)
+ 
+@@ -701,7 +701,7 @@ func TestUDPProxyUpdateDeleteUpdate(t *testing.T) {
+ 		}}},
+ 	})
+ 	if err := waitForClosedPortUDP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	waitForNumProxyLoops(t, p, 0)
+ 
+@@ -759,7 +759,7 @@ func TestTCPProxyUpdatePort(t *testing.T) {
+ 	})
+ 	// Wait for the socket to actually get free.
+ 	if err := waitForClosedPortTCP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	svcInfo, exists := p.getServiceInfo(servicePortPortalName)
+ 	if !exists {
+@@ -806,7 +806,7 @@ func TestUDPProxyUpdatePort(t *testing.T) {
+ 	})
+ 	// Wait for the socket to actually get free.
+ 	if err := waitForClosedPortUDP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	svcInfo, exists := p.getServiceInfo(servicePortPortalName)
+ 	if !exists {
+@@ -856,7 +856,7 @@ func TestProxyUpdatePublicIPs(t *testing.T) {
+ 	})
+ 	// Wait for the socket to actually get free.
+ 	if err := waitForClosedPortTCP(p, getPortNum(t, svcInfo.socket.Addr().String())); err != nil {
+-		t.Fatalf(err.Error())
++		t.Fatalf("%s", err.Error())
+ 	}
+ 	svcInfo, exists := p.getServiceInfo(servicePortPortalName)
+ 	if !exists {
+diff --git a/pkg/scheduler/core/extender.go b/pkg/scheduler/core/extender.go
+index 86364422e6f..e303e62c1e6 100644
+--- a/pkg/scheduler/core/extender.go
++++ b/pkg/scheduler/core/extender.go
+@@ -315,7 +315,7 @@ func (h *HTTPExtender) Filter(
+ 		return nil, nil, nil, err
+ 	}
+ 	if result.Error != "" {
+-		return nil, nil, nil, fmt.Errorf(result.Error)
++		return nil, nil, nil, fmt.Errorf("%s", result.Error)
+ 	}
+ 
+ 	if h.nodeCacheCapable && result.NodeNames != nil {
+@@ -400,7 +400,7 @@ func (h *HTTPExtender) Bind(binding *v1.Binding) error {
+ 		return err
+ 	}
+ 	if result.Error != "" {
+-		return fmt.Errorf(result.Error)
++		return fmt.Errorf("%s", result.Error)
+ 	}
+ 	return nil
+ }
+diff --git a/pkg/scheduler/internal/cache/cache.go b/pkg/scheduler/internal/cache/cache.go
+index 504e776bdc2..e075f720008 100644
+--- a/pkg/scheduler/internal/cache/cache.go
++++ b/pkg/scheduler/internal/cache/cache.go
+@@ -275,7 +275,7 @@ func (cache *schedulerCache) UpdateSnapshot(nodeSnapshot *Snapshot) error {
+ 		// We will try to recover by re-creating the lists for the next scheduling cycle, but still return an
+ 		// error to surface the problem, the error will likely cause a failure to the current scheduling cycle.
+ 		cache.updateNodeInfoSnapshotList(nodeSnapshot, true)
+-		return fmt.Errorf(errMsg)
++		return fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	return nil
+diff --git a/pkg/scheduler/scheduler_test.go b/pkg/scheduler/scheduler_test.go
+index ac73f758193..0d95840c162 100644
+--- a/pkg/scheduler/scheduler_test.go
++++ b/pkg/scheduler/scheduler_test.go
+@@ -927,7 +927,7 @@ func setupTestSchedulerWithVolumeBinding(volumeBinder scheduling.SchedulerVolume
+ // end with a period.
+ func makePredicateError(failReason string) error {
+ 	s := fmt.Sprintf("0/1 nodes are available: %v.", failReason)
+-	return fmt.Errorf(s)
++	return fmt.Errorf("%s", s)
+ }
+ 
+ func TestSchedulerWithVolumeBinding(t *testing.T) {
+diff --git a/pkg/volume/downwardapi/downwardapi_test.go b/pkg/volume/downwardapi/downwardapi_test.go
+index 647ebe3ff56..64903950671 100644
+--- a/pkg/volume/downwardapi/downwardapi_test.go
++++ b/pkg/volume/downwardapi/downwardapi_test.go
+@@ -316,7 +316,7 @@ func (step stepName) getName() string { return step.name }
+ func doVerifyLinesInFile(t *testing.T, volumePath, filename string, expected string) {
+ 	data, err := ioutil.ReadFile(filepath.Join(volumePath, filename))
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 	actualStr := string(data)
+@@ -352,7 +352,7 @@ type verifyMode struct {
+ func (step verifyMode) run(test *downwardAPITest) {
+ 	fileInfo, err := os.Stat(filepath.Join(test.volumePath, step.name))
+ 	if err != nil {
+-		test.t.Errorf(err.Error())
++		test.t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 
+diff --git a/pkg/volume/secret/secret.go b/pkg/volume/secret/secret.go
+index 3c3ac552546..916a7d7d103 100644
+--- a/pkg/volume/secret/secret.go
++++ b/pkg/volume/secret/secret.go
+@@ -284,7 +284,7 @@ func MakePayload(mappings []v1.KeyToPath, secret *v1.Secret, defaultMode *int32,
+ 				}
+ 				errMsg := fmt.Sprintf("references non-existent secret key: %s", ktp.Key)
+ 				klog.Errorf(errMsg)
+-				return nil, fmt.Errorf(errMsg)
++				return nil, fmt.Errorf("%s", errMsg)
+ 			}
+ 
+ 			fileProjection.Data = []byte(content)
+diff --git a/pkg/volume/util/operationexecutor/operation_executor.go b/pkg/volume/util/operationexecutor/operation_executor.go
+index efe3e506f5f..52d97745c99 100644
+--- a/pkg/volume/util/operationexecutor/operation_executor.go
++++ b/pkg/volume/util/operationexecutor/operation_executor.go
+@@ -329,13 +329,13 @@ func (volume *VolumeToAttach) GenerateMsg(prefixMsg, suffixMsg string) (simpleMs
+ 
+ // GenerateErrorDetailed returns detailed errors for volumes to attach
+ func (volume *VolumeToAttach) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for volumes to attach
+ func (volume *VolumeToAttach) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := volume.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ // VolumeToMount represents a volume that should be attached to this node and
+@@ -437,13 +437,13 @@ func (volume *VolumeToMount) GenerateMsg(prefixMsg, suffixMsg string) (simpleMsg
+ 
+ // GenerateErrorDetailed returns detailed errors for volumes to mount
+ func (volume *VolumeToMount) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for volumes to mount
+ func (volume *VolumeToMount) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := volume.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ // AttachedVolume represents a volume that is attached to a node.
+@@ -497,13 +497,13 @@ func (volume *AttachedVolume) GenerateMsg(prefixMsg, suffixMsg string) (simpleMs
+ 
+ // GenerateErrorDetailed returns detailed errors for attached volumes
+ func (volume *AttachedVolume) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for attached volumes
+ func (volume *AttachedVolume) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := volume.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ // MountedVolume represents a volume that has successfully been mounted to a pod.
+@@ -638,13 +638,13 @@ func (volume *MountedVolume) GenerateMsg(prefixMsg, suffixMsg string) (simpleMsg
+ 
+ // GenerateErrorDetailed returns simple and detailed errors for mounted volumes
+ func (volume *MountedVolume) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for mounted volumes
+ func (volume *MountedVolume) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := volume.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ type operationExecutor struct {
+diff --git a/pkg/volume/util/recyclerclient/recycler_client.go b/pkg/volume/util/recyclerclient/recycler_client.go
+index 2afbc9a53ac..61430424875 100644
+--- a/pkg/volume/util/recyclerclient/recycler_client.go
++++ b/pkg/volume/util/recyclerclient/recycler_client.go
+@@ -128,7 +128,7 @@ func waitForPod(pod *v1.Pod, recyclerClient recyclerClient, podCh <-chan watch.E
+ 				}
+ 				if pod.Status.Phase == v1.PodFailed {
+ 					if pod.Status.Message != "" {
+-						return fmt.Errorf(pod.Status.Message)
++						return fmt.Errorf("%s", pod.Status.Message)
+ 					}
+ 					return fmt.Errorf("pod failed, pod.Status.Message unknown")
+ 				}
+diff --git a/pkg/volume/util/subpath/subpath_linux_test.go b/pkg/volume/util/subpath/subpath_linux_test.go
+index 4a739cec6b7..b51665826b9 100644
+--- a/pkg/volume/util/subpath/subpath_linux_test.go
++++ b/pkg/volume/util/subpath/subpath_linux_test.go
+@@ -258,7 +258,7 @@ func TestSafeMakeDir(t *testing.T) {
+ 		t.Run(test.name, func(t *testing.T) {
+ 			base, err := ioutil.TempDir("", "safe-make-dir-"+test.name+"-")
+ 			if err != nil {
+-				t.Fatalf(err.Error())
++				t.Fatalf("%s", err.Error())
+ 			}
+ 			defer os.RemoveAll(base)
+ 			test.prepare(base)
+@@ -384,7 +384,7 @@ func TestRemoveEmptyDirs(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "remove-empty-dirs-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 		if err = test.prepare(base); err != nil {
+ 			os.RemoveAll(base)
+@@ -614,7 +614,7 @@ func TestCleanSubPaths(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "clean-subpaths-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 		mounts, err := test.prepare(base)
+ 		if err != nil {
+@@ -871,7 +871,7 @@ func TestBindSubPath(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "bind-subpath-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 
+ 		mounts, volPath, subPath, err := test.prepare(base)
+@@ -985,7 +985,7 @@ func TestSubpath_PrepareSafeSubpath(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "bind-subpath-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 		defer os.RemoveAll(base)
+ 
+@@ -1219,7 +1219,7 @@ func TestSafeOpen(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "safe-open-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 
+ 		test.prepare(base)
+@@ -1366,7 +1366,7 @@ func TestFindExistingPrefix(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "find-prefix-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 		test.prepare(base)
+ 		path := filepath.Join(base, test.path)
+diff --git a/staging/src/k8s.io/apimachinery/pkg/api/errors/errors_test.go b/staging/src/k8s.io/apimachinery/pkg/api/errors/errors_test.go
+index 6b9e3b81093..f2f15f535c4 100644
+--- a/staging/src/k8s.io/apimachinery/pkg/api/errors/errors_test.go
++++ b/staging/src/k8s.io/apimachinery/pkg/api/errors/errors_test.go
+@@ -45,7 +45,7 @@ func TestErrorNew(t *testing.T) {
+ 		t.Errorf("expected to not be %s", metav1.StatusReasonConflict)
+ 	}
+ 	if IsNotFound(err) {
+-		t.Errorf(fmt.Sprintf("expected to not be %s", metav1.StatusReasonNotFound))
++		t.Errorf("%s", fmt.Sprintf("expected to not be %s", metav1.StatusReasonNotFound))
+ 	}
+ 	if IsInvalid(err) {
+ 		t.Errorf("expected to not be %s", metav1.StatusReasonInvalid)
+diff --git a/staging/src/k8s.io/apiserver/pkg/endpoints/apiserver_test.go b/staging/src/k8s.io/apiserver/pkg/endpoints/apiserver_test.go
+index 15855d18fae..ebea64127dd 100644
+--- a/staging/src/k8s.io/apiserver/pkg/endpoints/apiserver_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/endpoints/apiserver_test.go
+@@ -3091,7 +3091,7 @@ func TestDeleteWithOptions(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("unexpected error: %v", err)
+ 		}
+-		t.Logf(string(s))
++		t.Logf("%s", string(s))
+ 	}
+ 	if simpleStorage.deleted != ID {
+ 		t.Errorf("Unexpected delete: %s, expected %s", simpleStorage.deleted, ID)
+@@ -3131,7 +3131,7 @@ func TestDeleteWithOptionsQuery(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("unexpected error: %v", err)
+ 		}
+-		t.Logf(string(s))
++		t.Logf("%s", string(s))
+ 	}
+ 	if simpleStorage.deleted != ID {
+ 		t.Fatalf("Unexpected delete: %s, expected %s", simpleStorage.deleted, ID)
+@@ -3174,7 +3174,7 @@ func TestDeleteWithOptionsQueryAndBody(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("unexpected error: %v", err)
+ 		}
+-		t.Logf(string(s))
++		t.Logf("%s", string(s))
+ 	}
+ 	if simpleStorage.deleted != ID {
+ 		t.Errorf("Unexpected delete: %s, expected %s", simpleStorage.deleted, ID)
+diff --git a/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/errors.go b/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/errors.go
+index d13bee4d223..3440f1d825f 100644
+--- a/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/errors.go
++++ b/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/errors.go
+@@ -45,7 +45,7 @@ func Forbidden(ctx context.Context, attributes authorizer.Attributes, w http.Res
+ 	}
+ 	gv := schema.GroupVersion{Group: attributes.GetAPIGroup(), Version: attributes.GetAPIVersion()}
+ 	gr := schema.GroupResource{Group: attributes.GetAPIGroup(), Resource: attributes.GetResource()}
+-	ErrorNegotiated(apierrors.NewForbidden(gr, attributes.GetName(), fmt.Errorf(errMsg)), s, gv, w, req)
++	ErrorNegotiated(apierrors.NewForbidden(gr, attributes.GetName(), fmt.Errorf("%s", errMsg)), s, gv, w, req)
+ }
+ 
+ func forbiddenMessage(attributes authorizer.Attributes) string {
+diff --git a/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/writers_test.go b/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/writers_test.go
+index febb88a7da2..8a727c47e1f 100644
+--- a/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/writers_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/writers_test.go
+@@ -329,7 +329,7 @@ func TestSerializeObject(t *testing.T) {
+ 			compressionEnabled: true,
+ 			statusCode:         http.StatusInternalServerError,
+ 			out:                smallPayload,
+-			outErrs:            []error{fmt.Errorf(string(largePayload)), fmt.Errorf("bad2")},
++			outErrs:            []error{fmt.Errorf("%s", string(largePayload)), fmt.Errorf("bad2")},
+ 			mediaType:          "application/json",
+ 			req: &http.Request{
+ 				Header: http.Header{
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
+index 9b1b5ee9dd9..006b2f96fd1 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
+@@ -89,7 +89,7 @@ func newETCD3HealthCheck(c storagebackend.Config) (func() error, error) {
+ 
+ 	return func() error {
+ 		if errMsg := clientErrMsg.Load().(string); len(errMsg) > 0 {
+-			return fmt.Errorf(errMsg)
++			return fmt.Errorf("%s", errMsg)
+ 		}
+ 		client := clientValue.Load().(*clientv3.Client)
+ 		healthcheckTimeout := storagebackend.DefaultHealthcheckTimeout
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/json.go b/staging/src/k8s.io/cli-runtime/pkg/printers/json.go
+index 1c35b97d735..85912342533 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/json.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/json.go
+@@ -39,13 +39,13 @@ func (p *JSONPrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	switch obj := obj.(type) {
+ 	case *metav1.WatchEvent:
+ 		if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj.Object.Object)).Type().PkgPath()) {
+-			return fmt.Errorf(InternalObjectPrinterErr)
++			return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 		}
+ 		data, err := json.Marshal(obj)
+ 		if err != nil {
+@@ -95,7 +95,7 @@ func (p *YAMLPrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	count := atomic.AddInt64(&p.printCount, 1)
+@@ -108,7 +108,7 @@ func (p *YAMLPrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	switch obj := obj.(type) {
+ 	case *metav1.WatchEvent:
+ 		if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj.Object.Object)).Type().PkgPath()) {
+-			return fmt.Errorf(InternalObjectPrinterErr)
++			return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 		}
+ 		data, err := json.Marshal(obj)
+ 		if err != nil {
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/jsonpath.go b/staging/src/k8s.io/cli-runtime/pkg/printers/jsonpath.go
+index 333b9c33443..e8811e7654a 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/jsonpath.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/jsonpath.go
+@@ -119,7 +119,7 @@ func (j *JSONPathPrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	var queryObj interface{} = obj
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/name.go b/staging/src/k8s.io/cli-runtime/pkg/printers/name.go
+index 086166af272..f46e78f3850 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/name.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/name.go
+@@ -52,7 +52,7 @@ func (p *NamePrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	if meta.IsListType(obj) {
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/template.go b/staging/src/k8s.io/cli-runtime/pkg/printers/template.go
+index ccff542262c..b9813395a10 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/template.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/template.go
+@@ -61,7 +61,7 @@ func (p *GoTemplatePrinter) AllowMissingKeys(allow bool) {
+ // PrintObj formats the obj with the Go Template.
+ func (p *GoTemplatePrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	var data []byte
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/resource/builder.go b/staging/src/k8s.io/cli-runtime/pkg/resource/builder.go
+index a8ebf6410c8..72f13553690 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/resource/builder.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/resource/builder.go
+@@ -981,7 +981,7 @@ func (b *Builder) visitByResource() *Result {
+ 				if b.allNamespace {
+ 					errMsg = "a resource cannot be retrieved by name across all namespaces"
+ 				}
+-				return result.withError(fmt.Errorf(errMsg))
++				return result.withError(fmt.Errorf("%s", errMsg))
+ 			}
+ 		}
+ 
+@@ -1043,7 +1043,7 @@ func (b *Builder) visitByName() *Result {
+ 			if b.allNamespace {
+ 				errMsg = "a resource cannot be retrieved by name across all namespaces"
+ 			}
+-			return result.withError(fmt.Errorf(errMsg))
++			return result.withError(fmt.Errorf("%s", errMsg))
+ 		}
+ 	}
+ 
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
+index bfc11d50c91..5d655038bbe 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_example_test.go
+@@ -73,8 +73,8 @@ items:
+ ---
+ `
+ 
+-// ExampleLocalBuilderLoad demonstrates using a local resource builder to read typed resources from a manifest
+-func ExampleLocalBuilder() {
++// ExampleNewLocalBuilderLoad demonstrates using a local resource builder to read typed resources from a manifest
++func ExampleNewLocalBuilder() {
+ 	// Create a local builder...
+ 	builder := resource.NewLocalBuilder().
+ 		// Configure with a scheme to get typed objects in the versions registered with the scheme.
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_test.go b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_test.go
+index 5f5fe433ae1..0b2d1379dec 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_test.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_test.go
+@@ -1720,7 +1720,7 @@ func TestHasNames(t *testing.T) {
+ 			name:            "test8",
+ 			args:            []string{"rc/foo", "bar"},
+ 			expectedHasName: false,
+-			expectedError:   fmt.Errorf("there is no need to specify a resource type as a separate argument when passing arguments in resource/name form (e.g. '" + basename + " get resource/<resource_name>' instead of '" + basename + " get resource resource/<resource_name>'"),
++			expectedError:   fmt.Errorf("%s", "there is no need to specify a resource type as a separate argument when passing arguments in resource/name form (e.g. '"+basename+" get resource/<resource_name>' instead of '"+basename+" get resource resource/<resource_name>'"),
+ 		},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/staging/src/k8s.io/client-go/plugin/pkg/client/auth/gcp/gcp_test.go b/staging/src/k8s.io/client-go/plugin/pkg/client/auth/gcp/gcp_test.go
+index f49385a2cf7..5947403622b 100644
+--- a/staging/src/k8s.io/client-go/plugin/pkg/client/auth/gcp/gcp_test.go
++++ b/staging/src/k8s.io/client-go/plugin/pkg/client/auth/gcp/gcp_test.go
+@@ -113,7 +113,7 @@ func TestHelperProcess(t *testing.T) {
+ 		fmt.Fprintf(os.Stdout, "call cmd=%q got args %v, want: %v\n", gotCmd, gotArgs, output.args)
+ 		os.Exit(1)
+ 	}
+-	fmt.Fprintf(os.Stdout, output.output)
++	fmt.Fprintf(os.Stdout, "%s", output.output)
+ 	os.Exit(0)
+ }
+ 
+diff --git a/staging/src/k8s.io/client-go/rest/client_test.go b/staging/src/k8s.io/client-go/rest/client_test.go
+index 5e12152d403..deb746b6a29 100644
+--- a/staging/src/k8s.io/client-go/rest/client_test.go
++++ b/staging/src/k8s.io/client-go/rest/client_test.go
+@@ -301,7 +301,7 @@ func TestHTTPProxy(t *testing.T) {
+ 	}))
+ 	defer testProxyServer.Close()
+ 
+-	t.Logf(testProxyServer.URL)
++	t.Logf("%s", testProxyServer.URL)
+ 
+ 	u, err := url.Parse(testProxyServer.URL)
+ 	if err != nil {
+diff --git a/staging/src/k8s.io/client-go/tools/remotecommand/v4.go b/staging/src/k8s.io/client-go/tools/remotecommand/v4.go
+index 69ca934a0d7..66d4db4ae9d 100644
+--- a/staging/src/k8s.io/client-go/tools/remotecommand/v4.go
++++ b/staging/src/k8s.io/client-go/tools/remotecommand/v4.go
+@@ -115,5 +115,5 @@ func (d *errorDecoderV4) decode(message []byte) error {
+ 		return errors.New("error stream protocol error: unknown error")
+ 	}
+ 
+-	return fmt.Errorf(status.Message)
++	return fmt.Errorf("%s", status.Message)
+ }
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/attach/attach.go b/staging/src/k8s.io/kubectl/pkg/cmd/attach/attach.go
+index f7cc2b833c9..0a5a710007a 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/attach/attach.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/attach/attach.go
+@@ -177,7 +177,7 @@ func (o *AttachOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, args []s
+ 
+ 	o.GetPodTimeout, err = cmdutil.GetPodRunningTimeoutFlag(cmd)
+ 	if err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 
+ 	o.Builder = f.NewBuilder
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go b/staging/src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go
+index 10a1428ca9c..acafb360d24 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go
+@@ -990,6 +990,6 @@ func cmpFileData(t *testing.T, filePath, data string) {
+ type testWriter testing.T
+ 
+ func (t *testWriter) Write(p []byte) (n int, err error) {
+-	t.Logf(string(p))
++	t.Logf("%s", string(p))
+ 	return len(p), nil
+ }
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/create/create_service.go b/staging/src/k8s.io/kubectl/pkg/cmd/create/create_service.go
+index afb17169263..0973206647c 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/create/create_service.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/create/create_service.go
+@@ -397,12 +397,12 @@ func parsePorts(portString string) (int32, intstr.IntOrString, error) {
+ 	var targetPort intstr.IntOrString
+ 	if portNum, err := strconv.Atoi(portStringSlice[1]); err != nil {
+ 		if errs := validation.IsValidPortName(portStringSlice[1]); len(errs) != 0 {
+-			return 0, intstr.FromInt(0), fmt.Errorf(strings.Join(errs, ","))
++			return 0, intstr.FromInt(0), fmt.Errorf("%s", strings.Join(errs, ","))
+ 		}
+ 		targetPort = intstr.FromString(portStringSlice[1])
+ 	} else {
+ 		if errs := validation.IsValidPortNum(portNum); len(errs) != 0 {
+-			return 0, intstr.FromInt(0), fmt.Errorf(strings.Join(errs, ","))
++			return 0, intstr.FromInt(0), fmt.Errorf("%s", strings.Join(errs, ","))
+ 		}
+ 		targetPort = intstr.FromInt(portNum)
+ 	}
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/drain/drain.go b/staging/src/k8s.io/kubectl/pkg/cmd/drain/drain.go
+index 556fa3afa39..a89215de4d7 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/drain/drain.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/drain/drain.go
+@@ -208,7 +208,7 @@ func (o *DrainCmdOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, args [
+ 	var err error
+ 
+ 	if len(args) == 0 && !cmd.Flags().Changed("selector") {
+-		return cmdutil.UsageErrorf(cmd, fmt.Sprintf("USAGE: %s [flags]", cmd.Use))
++		return cmdutil.UsageErrorf(cmd, "%s", fmt.Sprintf("USAGE: %s [flags]", cmd.Use))
+ 	}
+ 	if len(args) > 0 && len(o.drainer.Selector) > 0 {
+ 		return cmdutil.UsageErrorf(cmd, "error: cannot specify both a node name and a --selector option")
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/exec/exec.go b/staging/src/k8s.io/kubectl/pkg/cmd/exec/exec.go
+index 1ff45f26fd5..92d534ca311 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/exec/exec.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/exec/exec.go
+@@ -195,7 +195,7 @@ func (p *ExecOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, argsIn []s
+ 
+ 	p.GetPodTimeout, err = cmdutil.GetPodRunningTimeoutFlag(cmd)
+ 	if err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 
+ 	p.Builder = f.NewBuilder
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/expose/expose.go b/staging/src/k8s.io/kubectl/pkg/cmd/expose/expose.go
+index 008dcb32c34..719272faa70 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/expose/expose.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/expose/expose.go
+@@ -225,7 +225,7 @@ func (o *ExposeServiceOptions) RunExpose(cmd *cobra.Command, args []string) erro
+ 		Do()
+ 	err := r.Err()
+ 	if err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 
+ 	// Get the generator, setup and validate all required parameters
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/get/customcolumn.go b/staging/src/k8s.io/kubectl/pkg/cmd/get/customcolumn.go
+index f9f481769b1..02215cc8916 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/get/customcolumn.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/get/customcolumn.go
+@@ -159,7 +159,7 @@ func (s *CustomColumnsPrinter) PrintObj(obj runtime.Object, out io.Writer) error
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	if printers.InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(printers.InternalObjectPrinterErr)
++		return fmt.Errorf("%s", printers.InternalObjectPrinterErr)
+ 	}
+ 
+ 	if _, found := out.(*tabwriter.Writer); !found {
+@@ -208,7 +208,7 @@ func (s *CustomColumnsPrinter) printOneObject(obj runtime.Object, parsers []*jso
+ 	switch u := obj.(type) {
+ 	case *metav1.WatchEvent:
+ 		if printers.InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(u.Object.Object)).Type().PkgPath()) {
+-			return fmt.Errorf(printers.InternalObjectPrinterErr)
++			return fmt.Errorf("%s", printers.InternalObjectPrinterErr)
+ 		}
+ 		unstructuredObject, err := runtime.DefaultUnstructuredConverter.ToUnstructured(u.Object.Object)
+ 		if err != nil {
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/get/get.go b/staging/src/k8s.io/kubectl/pkg/cmd/get/get.go
+index d83fbd37cf1..36e9be3dc54 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/get/get.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/get/get.go
+@@ -283,7 +283,7 @@ func (o *GetOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, args []stri
+ 				usageString = fmt.Sprintf("%s\nUse \"%s explain <resource>\" for a detailed description of that resource (e.g. %[2]s explain pods).", usageString, fullCmdName)
+ 			}
+ 
+-			return cmdutil.UsageErrorf(cmd, usageString)
++			return cmdutil.UsageErrorf(cmd, "%s", usageString)
+ 		}
+ 	}
+ 
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/portforward/portforward.go b/staging/src/k8s.io/kubectl/pkg/cmd/portforward/portforward.go
+index a6c1bac8c01..7368940971e 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/portforward/portforward.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/portforward/portforward.go
+@@ -306,7 +306,7 @@ func (o *PortForwardOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, arg
+ 
+ 	getPodTimeout, err := cmdutil.GetPodRunningTimeoutFlag(cmd)
+ 	if err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 
+ 	resourceName := args[0]
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/taint/taint.go b/staging/src/k8s.io/kubectl/pkg/cmd/taint/taint.go
+index 9430028e628..0936b5daee6 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/taint/taint.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/taint/taint.go
+@@ -182,7 +182,7 @@ func (o *TaintOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, args []st
+ 	}
+ 
+ 	if o.taintsToAdd, o.taintsToRemove, err = parseTaints(taintArgs); err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 	o.builder = f.NewBuilder().
+ 		WithScheme(scheme.Scheme, scheme.Scheme.PrioritizedVersionsAllGroups()...).
+diff --git a/staging/src/k8s.io/kubectl/pkg/describe/describe_test.go b/staging/src/k8s.io/kubectl/pkg/describe/describe_test.go
+index 2bb74e786b5..166a9410877 100644
+--- a/staging/src/k8s.io/kubectl/pkg/describe/describe_test.go
++++ b/staging/src/k8s.io/kubectl/pkg/describe/describe_test.go
+@@ -2468,8 +2468,8 @@ Events:       <none>
+ 				t.Errorf("unexpected error: %v", err)
+ 			}
+ 			if out != test.output {
+-				t.Logf(out)
+-				t.Logf(test.output)
++				t.Logf("%s", out)
++				t.Logf("%s", test.output)
+ 				t.Errorf("expected: \n%q\n but got output: \n%q\n", test.output, out)
+ 			}
+ 		})
+@@ -4131,7 +4131,7 @@ Parameters:
+ 				t.Errorf("unexpected error: %v", err)
+ 			}
+ 			if out != expectedOut {
+-				t.Logf(out)
++				t.Logf("%s", out)
+ 				t.Errorf("expected : %q\n but got output:\n %q", test.output, out)
+ 			}
+ 		})
+@@ -4922,7 +4922,7 @@ Events:         <none>` + "\n",
+ 				t.Errorf("unexpected error: %v", err)
+ 			}
+ 			if out != tc.output {
+-				t.Logf(out)
++				t.Logf("%s", out)
+ 				t.Errorf("expected :\n%s\nbut got output:\n%s", tc.output, out)
+ 			}
+ 		})
+diff --git a/staging/src/k8s.io/kubectl/pkg/explain/model_printer.go b/staging/src/k8s.io/kubectl/pkg/explain/model_printer.go
+index 2de90c11f34..8bd145dd20a 100644
+--- a/staging/src/k8s.io/kubectl/pkg/explain/model_printer.go
++++ b/staging/src/k8s.io/kubectl/pkg/explain/model_printer.go
+@@ -68,7 +68,7 @@ func (m *modelPrinter) PrintDescription(schema proto.Schema) error {
+ 				return err
+ 			}
+ 		}
+-		if err := m.Writer.Indent(descriptionIndentLevel).WriteWrapped(desc); err != nil {
++		if err := m.Writer.Indent(descriptionIndentLevel).WriteWrapped("%s", desc); err != nil {
+ 			return err
+ 		}
+ 	}
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_backoff_test.go b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_backoff_test.go
+index 34fdd4447cc..b3ae494cebb 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_backoff_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_backoff_test.go
+@@ -255,8 +255,8 @@ func TestCreateOrUpdateLB(t *testing.T) {
+ 			expectedErr: fmt.Errorf("Retriable: false, RetryAfter: 0s, HTTPStatusCode: 0, RawError: %w", fmt.Errorf("canceledandsupersededduetoanotheroperation")),
+ 		},
+ 		{
+-			clientErr:   &retry.Error{RawError: fmt.Errorf(referencedResourceNotProvisionedRawErrorString)},
+-			expectedErr: fmt.Errorf("Retriable: false, RetryAfter: 0s, HTTPStatusCode: 0, RawError: %w", fmt.Errorf(referencedResourceNotProvisionedRawErrorString)),
++			clientErr:   &retry.Error{RawError: fmt.Errorf("%s", referencedResourceNotProvisionedRawErrorString)},
++			expectedErr: fmt.Errorf("Retriable: false, RetryAfter: 0s, HTTPStatusCode: 0, RawError: %w", fmt.Errorf("%s", referencedResourceNotProvisionedRawErrorString)),
+ 		},
+ 	}
+ 
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_blobDiskController.go b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_blobDiskController.go
+index 02e8f16ee8b..dc6060b32ea 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_blobDiskController.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_blobDiskController.go
+@@ -510,7 +510,7 @@ func (c *BlobDiskController) createStorageAccount(storageAccountName string, sto
+ 
+ 		err := c.common.cloud.StorageAccountClient.Create(ctx, c.common.resourceGroup, storageAccountName, cp)
+ 		if err != nil {
+-			return fmt.Errorf(fmt.Sprintf("Create Storage Account: %s, error: %v", storageAccountName, err))
++			return fmt.Errorf("%s", fmt.Sprintf("Create Storage Account: %s, error: %v", storageAccountName, err))
+ 		}
+ 
+ 		newAccountState := &storageAccountState{
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_controller_common_test.go b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_controller_common_test.go
+index acbcf70d47b..1bc334dd290 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_controller_common_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_controller_common_test.go
+@@ -818,7 +818,7 @@ func TestIsInstanceNotFoundError(t *testing.T) {
+ 	}
+ 
+ 	for i, test := range testCases {
+-		result := isInstanceNotFoundError(fmt.Errorf(test.errMsg))
++		result := isInstanceNotFoundError(fmt.Errorf("%s", test.errMsg))
+ 		assert.Equal(t, test.expectedResult, result, "TestCase[%d]", i, result)
+ 	}
+ }
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_instances_test.go b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_instances_test.go
+index ff55daf9334..1f9f811b3ec 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_instances_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_instances_test.go
+@@ -211,7 +211,7 @@ func TestInstanceID(t *testing.T) {
+ 		mux := http.NewServeMux()
+ 		mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+ 			if test.metadataTemplate != "" {
+-				fmt.Fprintf(w, test.metadataTemplate)
++				fmt.Fprintf(w, "%s", test.metadataTemplate)
+ 			} else {
+ 				fmt.Fprintf(w, "{\"compute\":{\"name\":\"%s\",\"VMScaleSetName\":\"%s\",\"subscriptionId\":\"subscription\",\"resourceGroupName\":\"rg\"}}", test.metadataName, test.vmssName)
+ 			}
+@@ -550,7 +550,7 @@ func TestNodeAddresses(t *testing.T) {
+ 		mux := http.NewServeMux()
+ 		mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+ 			if test.metadataTemplate != "" {
+-				fmt.Fprintf(w, test.metadataTemplate)
++				fmt.Fprintf(w, "%s", test.metadataTemplate)
+ 			} else {
+ 				fmt.Fprintf(w, metadataTemplate, test.metadataName, test.ipV4, test.ipV4Public, test.ipV6, test.ipV6Public)
+ 			}
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_storageaccount.go b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_storageaccount.go
+index ea1371c98f3..0a8afd0f87d 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_storageaccount.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_storageaccount.go
+@@ -198,7 +198,7 @@ func (az *Cloud) EnsureStorageAccount(accountOptions *AccountOptions, genAccount
+ 			defer cancel()
+ 			rerr := az.StorageAccountClient.Create(ctx, resourceGroup, accountName, cp)
+ 			if rerr != nil {
+-				return "", "", fmt.Errorf(fmt.Sprintf("Failed to create storage account %s, error: %v", accountName, rerr))
++				return "", "", fmt.Errorf("%s", fmt.Sprintf("Failed to create storage account %s, error: %v", accountName, rerr))
+ 			}
+ 		}
+ 	}
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer_utils_test.go b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer_utils_test.go
+index 911c37bff07..f5b00b7c4ac 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer_utils_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer_utils_test.go
+@@ -303,7 +303,7 @@ func checkEvent(t *testing.T, recorder *record.FakeRecorder, expected string, sh
+ 	select {
+ 	case received := <-recorder.Events:
+ 		if strings.HasPrefix(received, expected) != shouldMatch {
+-			t.Errorf(received)
++			t.Errorf("%s", received)
+ 			if shouldMatch {
+ 				t.Errorf("Should receive message \"%v\" but got \"%v\".", expected, received)
+ 			} else {
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_loadbalancer.go b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_loadbalancer.go
+index 73d33fa46e0..5800a0d84a6 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_loadbalancer.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/openstack/openstack_loadbalancer.go
+@@ -1141,7 +1141,7 @@ func (lbaas *LbaasV2) ensureSecurityGroup(clusterName string, apiService *v1.Ser
+ 			res := neutronports.Update(lbaas.network, portID, updateOpts)
+ 			if res.Err != nil {
+ 				msg := fmt.Sprintf("Error occurred updating port %s for loadbalancer service %s/%s: %v", portID, apiService.Namespace, apiService.Name, res.Err)
+-				return fmt.Errorf(msg)
++				return fmt.Errorf("%s", msg)
+ 			}
+ 		}
+ 	}
+@@ -1160,7 +1160,7 @@ func (lbaas *LbaasV2) ensureSecurityGroup(clusterName string, apiService *v1.Ser
+ 			secGroupRules, err := getSecurityGroupRules(lbaas.network, opts)
+ 			if err != nil && !isNotFound(err) {
+ 				msg := fmt.Sprintf("Error finding rules for remote group id %s in security group id %s: %v", lbSecGroupID, nodeSecurityGroupID, err)
+-				return fmt.Errorf(msg)
++				return fmt.Errorf("%s", msg)
+ 			}
+ 			if len(secGroupRules) != 0 {
+ 				// Do not add rule when find rules for remote group in the Node Security Group
+@@ -1561,7 +1561,7 @@ func (lbaas *LbaasV2) EnsureSecurityGroupDeleted(clusterName string, service *v1
+ 
+ 			if err != nil && !isNotFound(err) {
+ 				msg := fmt.Sprintf("Error finding rules for remote group id %s in security group id %s: %v", lbSecGroupID, nodeSecurityGroupID, err)
+-				return fmt.Errorf(msg)
++				return fmt.Errorf("%s", msg)
+ 			}
+ 
+ 			for _, rule := range secGroupRules {
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/vsphere/shared_datastore.go b/staging/src/k8s.io/legacy-cloud-providers/vsphere/shared_datastore.go
+index 8db2e163cc1..23c803f120b 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/vsphere/shared_datastore.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/vsphere/shared_datastore.go
+@@ -96,7 +96,7 @@ func (shared *sharedDatastore) getSharedDatastore(ctcx context.Context) (*vclib.
+ 		if err != nil {
+ 			msg := fmt.Sprintf("error finding attached hosts to datastore %s: %v", datastoreInfo.Name(), err)
+ 			klog.Error(msg)
+-			return nil, fmt.Errorf(msg)
++			return nil, fmt.Errorf("%s", msg)
+ 		}
+ 		if shared.isIncluded(dataStoreHosts, nodeHosts) {
+ 			return datastoreInfo, nil
+@@ -162,7 +162,7 @@ func (shared *sharedDatastore) getNodeHosts(ctx context.Context, nodes []NodeInf
+ 		if vmo.Summary.Runtime.Host == nil {
+ 			msg := fmt.Sprintf("SharedHost.getNodeHosts: no host associated with vm %s", vmo.Name)
+ 			klog.Error(msg)
+-			return nil, fmt.Errorf(msg)
++			return nil, fmt.Errorf("%s", msg)
+ 		}
+ 		hostRefs = append(hostRefs, vmo.Summary.Runtime.Host.Reference())
+ 	}
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere_util.go b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere_util.go
+index 68fb9c5c736..a9d81a90e2a 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere_util.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere_util.go
+@@ -138,7 +138,7 @@ func getSharedDatastoresInK8SCluster(ctx context.Context, nodeManager *NodeManag
+ 	if len(nodeVmDetails) == 0 {
+ 		msg := fmt.Sprintf("Kubernetes node nodeVmDetail details is empty. nodeVmDetails : %+v", nodeVmDetails)
+ 		klog.Error(msg)
+-		return nil, fmt.Errorf(msg)
++		return nil, fmt.Errorf("%s", msg)
+ 	}
+ 	var sharedDatastores []*vclib.DatastoreInfo
+ 	for _, nodeVmDetail := range nodeVmDetails {
+diff --git a/staging/src/k8s.io/mount-utils/mount_linux.go b/staging/src/k8s.io/mount-utils/mount_linux.go
+index 8e5fa81a0e0..c515f1d05ae 100644
+--- a/staging/src/k8s.io/mount-utils/mount_linux.go
++++ b/staging/src/k8s.io/mount-utils/mount_linux.go
+@@ -447,7 +447,7 @@ func (mounter *SafeFormatAndMount) formatAndMountSensitive(source string, target
+ 			sensitiveOptionsLog := sanitizedOptionsForLogging(options, sensitiveOptions)
+ 			detailedErr := fmt.Sprintf("format of disk %q failed: type:(%q) target:(%q) options:(%q) errcode:(%v) output:(%v) ", source, fstype, target, sensitiveOptionsLog, err, string(output))
+ 			klog.Error(detailedErr)
+-			return NewMountError(FormatFailed, detailedErr)
++			return NewMountError(FormatFailed, "%s", detailedErr)
+ 		}
+ 
+ 		klog.Infof("Disk successfully formatted (mkfs): %s - %s %s", fstype, source, target)
+@@ -470,7 +470,7 @@ func (mounter *SafeFormatAndMount) formatAndMountSensitive(source string, target
+ 	// Mount the disk
+ 	klog.V(4).Infof("Attempting to mount disk %s in %s format at %s", source, fstype, target)
+ 	if err := mounter.MountSensitive(source, target, fstype, options, sensitiveOptions); err != nil {
+-		return NewMountError(mountErrorValue, err.Error())
++		return NewMountError(mountErrorValue, "%s", err.Error())
+ 	}
+ 
+ 	return nil
+diff --git a/staging/src/k8s.io/sample-controller/controller.go b/staging/src/k8s.io/sample-controller/controller.go
+index a3e481b0d8d..eca604a3741 100644
+--- a/staging/src/k8s.io/sample-controller/controller.go
++++ b/staging/src/k8s.io/sample-controller/controller.go
+@@ -289,7 +289,7 @@ func (c *Controller) syncHandler(key string) error {
+ 	if !metav1.IsControlledBy(deployment, foo) {
+ 		msg := fmt.Sprintf(MessageResourceExists, deployment.Name)
+ 		c.recorder.Event(foo, corev1.EventTypeWarning, ErrResourceExists, msg)
+-		return fmt.Errorf(msg)
++		return fmt.Errorf("%s", msg)
+ 	}
+ 
+ 	// If this number of the replicas on the Foo resource is specified, and the
+diff --git a/test/e2e/framework/framework.go b/test/e2e/framework/framework.go
+index bc9eeea61ca..06c091f0795 100644
+--- a/test/e2e/framework/framework.go
++++ b/test/e2e/framework/framework.go
+@@ -422,7 +422,7 @@ func (f *Framework) AfterEach() {
+ 			for namespaceKey, namespaceErr := range nsDeletionErrors {
+ 				messages = append(messages, fmt.Sprintf("Couldn't delete ns: %q: %s (%#v)", namespaceKey, namespaceErr, namespaceErr))
+ 			}
+-			Failf(strings.Join(messages, ","))
++			Failf("%s", strings.Join(messages, ","))
+ 		}
+ 	}()
+ 
+diff --git a/test/e2e/framework/ingress/ingress_utils.go b/test/e2e/framework/ingress/ingress_utils.go
+index 564e846cc8c..591e3b15986 100644
+--- a/test/e2e/framework/ingress/ingress_utils.go
++++ b/test/e2e/framework/ingress/ingress_utils.go
+@@ -487,7 +487,7 @@ func (j *TestJig) CreateIngress(manifestPath, ns string, ingAnnotations map[stri
+ 	for k, v := range ingAnnotations {
+ 		j.Ingress.Annotations[k] = v
+ 	}
+-	j.Logger.Infof(fmt.Sprintf("creating " + j.Ingress.Name + " ingress"))
++	j.Logger.Infof(fmt.Sprintf("%s", "creating "+j.Ingress.Name+" ingress"))
+ 	j.Ingress, err = j.runCreate(j.Ingress)
+ 	framework.ExpectNoError(err)
+ }
+diff --git a/test/e2e/framework/node/resource.go b/test/e2e/framework/node/resource.go
+index 93bbaae48dc..b1abb8e4bfa 100644
+--- a/test/e2e/framework/node/resource.go
++++ b/test/e2e/framework/node/resource.go
+@@ -851,7 +851,7 @@ func verifyThatTaintIsGone(c clientset.Interface, nodeName string, taint *v1.Tai
+ 	// TODO use wrapper methods in expect.go after removing core e2e dependency on node
+ 	gomega.ExpectWithOffset(2, err).NotTo(gomega.HaveOccurred())
+ 	if taintExists(nodeUpdated.Spec.Taints, taint) {
+-		e2elog.Failf("Failed removing taint " + taint.ToString() + " of the node " + nodeName)
++		e2elog.Failf("%s", "Failed removing taint "+taint.ToString()+" of the node "+nodeName)
+ 	}
+ }
+ 
+diff --git a/test/e2e/framework/providers/gce/ingress.go b/test/e2e/framework/providers/gce/ingress.go
+index 72e102c3509..fc59e3f3cbf 100644
+--- a/test/e2e/framework/providers/gce/ingress.go
++++ b/test/e2e/framework/providers/gce/ingress.go
+@@ -741,7 +741,7 @@ func (cont *IngressController) Cleanup(del bool) error {
+ 	if errMsg == "" {
+ 		return nil
+ 	}
+-	return fmt.Errorf(errMsg)
++	return fmt.Errorf("%s", errMsg)
+ }
+ 
+ // Init initializes the IngressController with an UID
+diff --git a/test/e2e/framework/providers/gce/util.go b/test/e2e/framework/providers/gce/util.go
+index 88dcaab4945..c028c3b7d70 100644
+--- a/test/e2e/framework/providers/gce/util.go
++++ b/test/e2e/framework/providers/gce/util.go
+@@ -96,7 +96,7 @@ func WaitForNodeBootIdsToChange(c clientset.Interface, nodes []v1.Node, timeout
+ 		}
+ 	}
+ 	if len(errMsg) > 0 {
+-		return fmt.Errorf(strings.Join(errMsg, ","))
++		return fmt.Errorf("%s", strings.Join(errMsg, ","))
+ 	}
+ 	return nil
+ }
+diff --git a/test/e2e/framework/resource_usage_gatherer.go b/test/e2e/framework/resource_usage_gatherer.go
+index 7c9c0407053..8662a552b0c 100644
+--- a/test/e2e/framework/resource_usage_gatherer.go
++++ b/test/e2e/framework/resource_usage_gatherer.go
+@@ -591,7 +591,7 @@ func (g *ContainerResourceGatherer) StopAndSummarize(percentiles []int, constrai
+ 		}
+ 	}
+ 	if len(violatedConstraints) > 0 {
+-		return &summary, fmt.Errorf(strings.Join(violatedConstraints, "\n"))
++		return &summary, fmt.Errorf("%s", strings.Join(violatedConstraints, "\n"))
+ 	}
+ 	return &summary, nil
+ }

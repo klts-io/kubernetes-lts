@@ -242,6 +242,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
       - bump-go-1-25-9.1.28
+      - fix-go1.25-compat.1.28
       - CVE-2024-9042
       - CVE-2025-0426
       - CVE-2025-13281
@@ -359,6 +360,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
       - bump-go-1-25-9.1.27
+      - fix-go1.25-compat.1.27
       - CVE-2024-10220
       - CVE-2024-9042
       - CVE-2025-0426
@@ -380,6 +382,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
       - bump-go-1-25-9.1.26
+      - fix-go1.25-compat.1.26
       - CVE-2024-10220
       - CVE-2025-0426
       - CVE-2025-13281
@@ -402,6 +405,7 @@ releases:
       - fix-etcd-put-key.1.24
       - codegens-to-scripts.1.25
       - bump-go-1-25-9.1.25
+      - fix-go1.25-compat.1.25
       - CVE-2024-10220
       - CVE-2025-0426
       - CVE-2025-13281
@@ -424,6 +428,7 @@ releases:
       - fix-etcd-put-key.1.24
       - codegens-to-scripts.1.24
       - bump-go-1-25-9.1.24
+      - fix-go1.25-compat.1.24
       - CVE-2024-10220
       - CVE-2025-13281
       - CVE-2025-1767
@@ -444,6 +449,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.23
       - bump-go-1-25-9.1.23
+      - fix-go1.25-compat.1.23
       - CVE-2024-10220
       - CVE-2025-13281
       - CVE-2025-1767
@@ -464,6 +470,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.23
       - bump-go-1-25-9.1.22
+      - fix-go1.25-compat.1.22
       - CVE-2024-10220
       - CVE-2025-13281
       - CVE-2025-1767
@@ -484,6 +491,7 @@ releases:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.23
       - bump-go-1-25-9.1.21
+      - fix-go1.25-compat.1.21
       - CVE-2024-10220
       - CVE-2025-13281
       - CVE-2025-1767
@@ -909,7 +917,7 @@ patches:
   - name: CVE-2019-1002100
     patch:
       - https://github.com/kubernetes/kubernetes/pull/74106.patch
-  - name: CVE-2019-1002100.1.10.patch
+  - name: CVE-2019-1002100.1.10
     patch:
       - patches/CVE-2019-1002100.1.10.patch
 
@@ -1083,6 +1091,30 @@ patches:
   - name: bump-go-1-25-9.1.29
     patch:
       - patches/bump-go-1-25-9.1.29.patch
+  - name: bump-go-1-25-9.1.28
+    patch:
+      - patches/bump-go-1-25-9.1.28.patch
+  - name: bump-go-1-25-9.1.27
+    patch:
+      - patches/bump-go-1-25-9.1.27.patch
+  - name: bump-go-1-25-9.1.26
+    patch:
+      - patches/bump-go-1-25-9.1.26.patch
+  - name: bump-go-1-25-9.1.25
+    patch:
+      - patches/bump-go-1-25-9.1.25.patch
+  - name: bump-go-1-25-9.1.24
+    patch:
+      - patches/bump-go-1-25-9.1.24.patch
+  - name: bump-go-1-25-9.1.23
+    patch:
+      - patches/bump-go-1-25-9.1.23.patch
+  - name: bump-go-1-25-9.1.22
+    patch:
+      - patches/bump-go-1-25-9.1.22.patch
+  - name: bump-go-1-25-9.1.21
+    patch:
+      - patches/bump-go-1-25-9.1.21.patch
 
   - name: fix-allocsperrun-parallel
     patch:
@@ -1106,6 +1138,30 @@ patches:
   - name: fix-go1.25-compat.1.29
     patch:
       - patches/fix-go1.25-compat.1.29.patch
+  - name: fix-go1.25-compat.1.28
+    patch:
+      - patches/fix-go1.25-compat.1.28.patch
+  - name: fix-go1.25-compat.1.27
+    patch:
+      - patches/fix-go1.25-compat.1.27.patch
+  - name: fix-go1.25-compat.1.26
+    patch:
+      - patches/fix-go1.25-compat.1.26.patch
+  - name: fix-go1.25-compat.1.25
+    patch:
+      - patches/fix-go1.25-compat.1.25.patch
+  - name: fix-go1.25-compat.1.24
+    patch:
+      - patches/fix-go1.25-compat.1.24.patch
+  - name: fix-go1.25-compat.1.23
+    patch:
+      - patches/fix-go1.25-compat.1.23.patch
+  - name: fix-go1.25-compat.1.22
+    patch:
+      - patches/fix-go1.25-compat.1.22.patch
+  - name: fix-go1.25-compat.1.21
+    patch:
+      - patches/fix-go1.25-compat.1.21.patch
 
   - name: fix-scheduler-volumebinding.1.28
     patch:
