@@ -260,23 +260,23 @@ releases:
     patches:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
+      - CVE-2025-1767
       - CVE-2026-126533.1.23
       - CVE-2026-124275
-    test_failures_tolerated:
-      - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
+    test_failures_tolerated: []
 
   - name: v1.33.13-ci
     base_release: v1.33.13
     patches:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
+      - CVE-2025-1767
       - CVE-2026-126533.1.32
       - CVE-2026-124275
       - CVE-2026-2270
       - CVE-2026-76654
       - CVE-2026-19444
-    test_failures_tolerated:
-      - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
+    test_failures_tolerated: []
 
   - name: v1.32.13-ci
     base_release: v1.32.13
@@ -754,7 +754,7 @@ patches:
   # CVSS Score 6.5, <= k8s1.34.11 (kubectl cp on Windows, same path check since k8s1.16), https://github.com/kubernetes/kubernetes/issues/141294
   - name: CVE-2026-19444
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/141674.patch
+      - patches/CVE-2026-19444.patch # Backport of kubernetes/kubernetes#141674
   - name: CVE-2026-19444.1.19
     patch:
       - patches/CVE-2026-19444.1.19.patch # Backport for 1.19, path helpers still in staging kubectl cp.go
@@ -820,7 +820,7 @@ patches:
   # CVSS Score 5.9, <= k8s1.34.11, https://github.com/kubernetes/kubernetes/issues/142097
   - name: CVE-2026-2270
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/142160.patch
+      - patches/CVE-2026-2270.patch # Backport of kubernetes/kubernetes#142160
   - name: CVE-2026-2270.1.27
     patch:
       - patches/CVE-2026-2270.1.27.patch # Backport for <=1.27, upstream test added as a standalone file
@@ -829,7 +829,7 @@ patches:
   # Not mapped to 1.16-1.17: subPath resolution there uses filepath.EvalSymlinks (no isDeviceOrUncPath check to extend)
   - name: CVE-2026-76654
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/142164.patch
+      - patches/CVE-2026-76654.patch # Backport of kubernetes/kubernetes#142164
 
   # CVSS Score 5.9, <= k8s1.29.12 on supported lines, https://github.com/kubernetes/kubernetes/issues/129654
   - name: CVE-2024-9042
