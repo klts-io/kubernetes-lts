@@ -238,6 +238,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -250,6 +251,7 @@ releases:
       - fix-allocsperrun-parallel
       - CVE-2025-1767
       - CVE-2026-124275
+      - CVE-2026-126533.1.32
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -264,6 +266,7 @@ releases:
       - CVE-2025-13281
       - CVE-2025-1767
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -280,6 +283,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -296,6 +300,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -312,6 +317,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -328,6 +334,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -346,6 +353,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -363,6 +371,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -379,6 +388,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -395,6 +405,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -411,6 +422,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -426,6 +438,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -444,6 +457,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275
+      - CVE-2026-126533.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -464,6 +478,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275.1.18
+      - CVE-2026-126533.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -483,6 +498,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275.1.18
+      - CVE-2026-126533.1.17
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/volume/csi
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -503,6 +519,7 @@ releases:
       - CVE-2025-1767
       - CVE-2025-5187
       - CVE-2026-124275.1.18
+      - CVE-2026-126533.1.17
     test_failures_tolerated:
       # - k8s.io/kubernetes/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions # Fix by fix-test.1.16
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -594,6 +611,20 @@ releases:
 
 patches:
   # CVSS Score >= 8.0
+
+  # CVSS Score 8.8, <= k8s1.35.11 (code since k8s1.12), https://github.com/kubernetes/kubernetes/issues/144790
+  - name: CVE-2026-126533
+    patch:
+      - patches/CVE-2026-126533.patch # Backport of kubernetes/kubernetes#144795 for 1.23-1.31 and 1.34
+  - name: CVE-2026-126533.1.32
+    patch:
+      - patches/CVE-2026-126533.1.32.patch # Same as above, metadata List() still has the WatchList path on 1.32-1.33
+  - name: CVE-2026-126533.1.22
+    patch:
+      - patches/CVE-2026-126533.1.22.patch # Metadata client validation only, the GC no-redirect client needs 1.23+ client-go APIs
+  - name: CVE-2026-126533.1.17
+    patch:
+      - patches/CVE-2026-126533.1.17.patch # Metadata client validation only, for the context-less metadata client
 
   # CVSS Score 8.0, <= k8s1.35.11 (code since k8s1.11), https://github.com/kubernetes/kubernetes/issues/144789
   - name: CVE-2026-124275
