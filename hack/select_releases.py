@@ -220,19 +220,14 @@ def parse_selector(selector: str, must: list[str]) -> list[str]:
 def git_changed_files(base_sha: str, head_sha: str) -> list[str]:
     if not base_sha or set(base_sha) == {"0"}:
         return ["*"]
+    # Two-dot diff compares the two trees directly, so a shallow fetch of
+    # the base and head commits is enough. Three-dot diff would need history.
     result = subprocess.run(
-        ["git", "diff", "--name-only", f"{base_sha}...{head_sha}"],
-        check=False,
+        ["git", "diff", "--name-only", base_sha, head_sha],
+        check=True,
         capture_output=True,
         text=True,
     )
-    if result.returncode != 0:
-        result = subprocess.run(
-            ["git", "diff", "--name-only", base_sha, head_sha],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
