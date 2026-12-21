@@ -240,6 +240,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -254,6 +255,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533.1.32
       - CVE-2026-2270
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -270,6 +272,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -288,6 +291,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -306,6 +310,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -324,6 +329,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -342,6 +348,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -362,6 +369,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -381,6 +389,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -399,6 +408,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -417,6 +427,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533.1.22
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -435,6 +446,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533.1.22
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -452,6 +464,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533.1.22
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -472,6 +485,7 @@ releases:
       - CVE-2026-124275
       - CVE-2026-126533.1.22
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -494,6 +508,7 @@ releases:
       - CVE-2026-124275.1.18
       - CVE-2026-126533.1.22
       - CVE-2026-2270.1.27
+      - CVE-2026-76654
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -739,6 +754,12 @@ patches:
   - name: CVE-2026-2270.1.27
     patch:
       - patches/CVE-2026-2270.1.27.patch # Backport for <=1.27, upstream test added as a standalone file
+
+  # CVSS Score 5.8, <= k8s1.34.11 (Windows kubelet only), https://github.com/kubernetes/kubernetes/issues/142098
+  # Not mapped to 1.16-1.17: subPath resolution there uses filepath.EvalSymlinks (no isDeviceOrUncPath check to extend)
+  - name: CVE-2026-76654
+    patch:
+      - https://github.com/kubernetes/kubernetes/pull/142164.patch
 
   # CVSS Score 5.9, <= k8s1.29.12 on supported lines, https://github.com/kubernetes/kubernetes/issues/129654
   - name: CVE-2024-9042
