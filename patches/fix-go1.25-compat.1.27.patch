@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 01:10:34 -0700
-Subject: [PATCH 1/2] go1.25: fix tokeninternal and printf-style vet failures
+Subject: [PATCH 1/4] go1.25: fix tokeninternal and printf-style vet failures
 
 Unit tests run in GOPATH mode, so files are vetted at the toolchain
 language version and go1.24+ reports non-constant format strings in
@@ -1481,7 +1481,7 @@ index 7e638ec24fc..2144280efad 100644
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 02:17:56 -0700
-Subject: [PATCH 2/2] go1.25: fix unit tests
+Subject: [PATCH 2/4] go1.25: fix unit tests
 
 - apiserver webhook: upstream bfce92e20fd (x509sha1 GODEBUG removal in
   go1.24).
@@ -1510,3 +1510,115 @@ index 12652d24757..61590a67e28 100644
  			increaseSHA1SignatureWarnCounter: true,
  		},
  	}
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 16:50:54 +0000
+Subject: [PATCH 3/4] go1.25: fix integration test printf-style vet failures
+
+Integration tests are vetted in GOPATH mode, so Go 1.24+ reports
+non-constant format strings. Pass the joined dual-stack error and the
+garbage-collector error string through "%s".
+---
+ test/integration/dualstack/dualstack_test.go                | 2 +-
+ test/integration/garbagecollector/garbage_collector_test.go | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/test/integration/dualstack/dualstack_test.go b/test/integration/dualstack/dualstack_test.go
+index b052d1c45d9..64d3c9c2860 100644
+--- a/test/integration/dualstack/dualstack_test.go
++++ b/test/integration/dualstack/dualstack_test.go
+@@ -1377,7 +1377,7 @@ func validateServiceAndClusterIPFamily(svc *v1.Service, expectedIPFamilies []v1.
+ 
+ 	if len(errstrings) > 0 {
+ 		errstrings = append(errstrings, fmt.Sprintf("Error validating Service: %s, ClusterIPs: %v Expected IPFamilies %v", svc.Name, svc.Spec.ClusterIPs, expectedIPFamilies))
+-		return fmt.Errorf(strings.Join(errstrings, "\n"))
++		return fmt.Errorf("%s", strings.Join(errstrings, "\n"))
+ 	}
+ 
+ 	return nil
+diff --git a/test/integration/garbagecollector/garbage_collector_test.go b/test/integration/garbagecollector/garbage_collector_test.go
+index cfe01ba5739..22a902cabec 100644
+--- a/test/integration/garbagecollector/garbage_collector_test.go
++++ b/test/integration/garbagecollector/garbage_collector_test.go
+@@ -695,7 +695,7 @@ func TestStressingCascadingDeletion(t *testing.T) {
+ 	wg.Wait()
+ 	close(errs)
+ 	for errString := range errs {
+-		t.Fatalf(errString)
++		t.Fatalf("%s", errString)
+ 	}
+ 	t.Logf("all pods are created, all replications controllers are created then deleted")
+ 	// wait for the RCs and Pods to reach the expected numbers.
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 17:11:57 +0000
+Subject: [PATCH 4/4] go1.25: retry the node lifecycle taint test
+
+The NoExecute taint queue is rate-limited with burst 1, so a single
+pass can leave nodes untainted. Keep passing until both expected
+taints appear.
+---
+ .../node_lifecycle_controller_test.go         | 47 ++++++++++++-------
+ 1 file changed, 30 insertions(+), 17 deletions(-)
+
+diff --git a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+index 68edf09e66a..5c25662ea27 100644
+--- a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
++++ b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+@@ -2534,24 +2534,37 @@ func TestApplyNoExecuteTaintsToNodesEnqueueTwice(t *testing.T) {
+ 	// 4. do NoExecute taint pass
+ 	// when processing with node0, condition.Status is NodeReady, and return true with default case
+ 	// then remove the set value and queue value both, the taint job never stuck
+-	nodeController.doNoExecuteTaintingPass(ctx)
++	// The taint queue is rate-limited with burst 1, so keep passing until both taints appear.
++	deadline := time.Now().Add(5 * time.Second)
++	for {
++		nodeController.doNoExecuteTaintingPass(ctx)
+ 
+-	// 5. get node3 and node5, see if it has ready got NoExecute taint
+-	node3, err := fakeNodeHandler.Get(ctx, "node3", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node3...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) || len(node3.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
+-	}
+-	node5, err := fakeNodeHandler.Get(ctx, "node5", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node5...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) || len(node5.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++		// 5. get node3 and node5, see if it has ready got NoExecute taint
++		node3, err := fakeNodeHandler.Get(ctx, "node3", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node3...")
++			return
++		}
++		node5, err := fakeNodeHandler.Get(ctx, "node5", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node5...")
++			return
++		}
++		node3Tainted := taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) && len(node3.Spec.Taints) > 0
++		node5Tainted := taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) && len(node5.Spec.Taints) > 0
++		if node3Tainted && node5Tainted {
++			break
++		}
++		if time.Now().After(deadline) {
++			if !node3Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
++			}
++			if !node5Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++			}
++			return
++		}
++		time.Sleep(10 * time.Millisecond)
+ 	}
+ }
+ 

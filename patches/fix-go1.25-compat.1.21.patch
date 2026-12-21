@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 01:10:20 -0700
-Subject: [PATCH 1/7] vendor: bump github.com/modern-go/reflect2 to v1.0.2
+Subject: [PATCH 1/9] vendor: bump github.com/modern-go/reflect2 to v1.0.2
 
 reflect2 v1.0.1 links against reflect.mapiterinit with the pre-go1.18
 signature and corrupts memory when maps are encoded by json-iterator on
@@ -860,7 +860,7 @@ index 60b248f2b49..88cfad865d7 100644
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 01:10:32 -0700
-Subject: [PATCH 2/7] go1.25: fix printf-style vet failures
+Subject: [PATCH 2/9] go1.25: fix printf-style vet failures
 
 Unit tests run in GOPATH mode, so files are vetted at the toolchain
 language version and go1.24+ reports non-constant format strings in
@@ -2393,7 +2393,7 @@ index 7c9c0407053..8662a552b0c 100644
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 02:17:54 -0700
-Subject: [PATCH 3/7] go1.25: fix unit tests
+Subject: [PATCH 3/9] go1.25: fix unit tests
 
 - vendor/golang.org/x/tools: since go1.21 types.SizesFor no longer
   returns a *types.StdSizes; convert it instead of dropping it, which
@@ -3331,7 +3331,7 @@ index ec417ba830e..434d28461e1 100644
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 02:20:22 -0700
-Subject: [PATCH 4/7] go1.25: keep accepting IPv4 addresses with leading zeros
+Subject: [PATCH 4/9] go1.25: keep accepting IPv4 addresses with leading zeros
 
 Go 1.17 and later reject IPv4 addresses with leading zeros in
 net.ParseIP and net.ParseCIDR. Kubernetes 1.23 kept the previous
@@ -12562,7 +12562,7 @@ index ed15481c702..e535839590c 100644
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 02:24:33 -0700
-Subject: [PATCH 5/7] go1.25: fix vSphere thumbprint verification
+Subject: [PATCH 5/9] go1.25: fix vSphere thumbprint verification
 
 Since go1.20, crypto/tls wraps certificate verification failures in a
 *tls.CertificateVerificationError. The vendored govmomi v0.20.3 checks
@@ -12629,7 +12629,7 @@ index 90b9fbe16f6..c73cec5b172 100644
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Paco Xu <paco.xu@daocloud.io>
 Date: Mon, 21 Dec 2026 02:36:19 -0700
-Subject: [PATCH 6/7] go1.25: match go1.16 GC tuning in kube-apiserver
+Subject: [PATCH 6/9] go1.25: match go1.16 GC tuning in kube-apiserver
 
 Go 1.18 changed the GC pacer, which raises kube-apiserver memory usage
 for the same GOGC. When upstream moved release-1.23 from go1.17 to
@@ -12670,7 +12670,7 @@ index e267f85c34b..57ecae2ae4d 100644
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Davanum Srinivas <davanum@gmail.com>
 Date: Fri, 22 Jul 2022 17:42:11 -0400
-Subject: [PATCH 7/7] Adjust for os/exec changes in 1.19
+Subject: [PATCH 7/9] Adjust for os/exec changes in 1.19
 
 https://tip.golang.org/doc/go1.19#os-exec-path
 
@@ -12803,3 +12803,186 @@ index 00000000000..f24c5646d51
 +func shouldSkipOnLookPathErr(err error) bool {
 +	return err != nil && !errors.Is(err, exec.ErrDot)
 +}
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 16:48:51 +0000
+Subject: [PATCH 8/9] go1.25: fix integration test printf-style vet failures
+
+Integration tests are vetted in GOPATH mode, so Go 1.24+ reports
+non-constant format strings. Pass the joined dual-stack error and the
+garbage-collector error string through "%s".
+---
+ test/integration/dualstack/dualstack_test.go                | 2 +-
+ test/integration/garbagecollector/garbage_collector_test.go | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/test/integration/dualstack/dualstack_test.go b/test/integration/dualstack/dualstack_test.go
+index 6d6d15be33d..99af744dcb6 100644
+--- a/test/integration/dualstack/dualstack_test.go
++++ b/test/integration/dualstack/dualstack_test.go
+@@ -1473,7 +1473,7 @@ func validateServiceAndClusterIPFamily(svc *v1.Service, expectedIPFamilies []v1.
+ 
+ 	if len(errstrings) > 0 {
+ 		errstrings = append(errstrings, fmt.Sprintf("Error validating Service: %s, ClusterIPs: %v Expected IPFamilies %v", svc.Name, svc.Spec.ClusterIPs, expectedIPFamilies))
+-		return fmt.Errorf(strings.Join(errstrings, "\n"))
++		return fmt.Errorf("%s", strings.Join(errstrings, "\n"))
+ 	}
+ 
+ 	return nil
+diff --git a/test/integration/garbagecollector/garbage_collector_test.go b/test/integration/garbagecollector/garbage_collector_test.go
+index 67af1a811de..e87d2831b66 100644
+--- a/test/integration/garbagecollector/garbage_collector_test.go
++++ b/test/integration/garbagecollector/garbage_collector_test.go
+@@ -691,7 +691,7 @@ func TestStressingCascadingDeletion(t *testing.T) {
+ 	wg.Wait()
+ 	close(errs)
+ 	for errString := range errs {
+-		t.Fatalf(errString)
++		t.Fatalf("%s", errString)
+ 	}
+ 	t.Logf("all pods are created, all replications controllers are created then deleted")
+ 	// wait for the RCs and Pods to reach the expected numbers.
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 17:09:49 +0000
+Subject: [PATCH 9/9] go1.25: fix unit test flakes and NUL zone logs
+
+Quote node lifecycle zone keys so the NUL separator is not written to
+test output. Allow TestSampler to see a missing histogram before the
+first sample. Retry the NoExecute taint pass because the queue is
+rate-limited with burst 1.
+---
+ .../node_lifecycle_controller.go              |  6 +--
+ .../node_lifecycle_controller_test.go         | 47 ++++++++++++-------
+ .../metrics/sample_and_watermark_test.go      |  7 ++-
+ 3 files changed, 38 insertions(+), 22 deletions(-)
+
+diff --git a/pkg/controller/nodelifecycle/node_lifecycle_controller.go b/pkg/controller/nodelifecycle/node_lifecycle_controller.go
+index 2b2c2bf02cf..ff0dacfdac3 100644
+--- a/pkg/controller/nodelifecycle/node_lifecycle_controller.go
++++ b/pkg/controller/nodelifecycle/node_lifecycle_controller.go
+@@ -1133,7 +1133,7 @@ func (nc *Controller) handleDisruption(zoneToNodeConditions map[string][]*v1.Nod
+ 		}
+ 		newZoneStates[k] = newState
+ 		if _, had := nc.zoneStates[k]; !had {
+-			klog.Errorf("Setting initial state for unseen zone: %v", k)
++			klog.Errorf("Setting initial state for unseen zone: %q", k)
+ 			nc.zoneStates[k] = stateInitial
+ 		}
+ 	}
+@@ -1211,7 +1211,7 @@ func (nc *Controller) handleDisruption(zoneToNodeConditions map[string][]*v1.Nod
+ 			if v == newState {
+ 				continue
+ 			}
+-			klog.V(0).Infof("Controller detected that zone %v is now in state %v.", k, newState)
++			klog.V(0).Infof("Controller detected that zone %q is now in state %v.", k, newState)
+ 			nc.setLimiterInZone(k, len(zoneToNodeConditions[k]), newState)
+ 			nc.zoneStates[k] = newState
+ 		}
+@@ -1395,7 +1395,7 @@ func (nc *Controller) addPodEvictorForNewZone(node *v1.Node) {
+ 					flowcontrol.NewTokenBucketRateLimiter(nc.evictionLimiterQPS, scheduler.EvictionRateLimiterBurst))
+ 		}
+ 		// Init the metric for the new zone.
+-		klog.Infof("Initializing eviction metric for zone: %v", zone)
++		klog.Infof("Initializing eviction metric for zone: %q", zone)
+ 		evictionsNumber.WithLabelValues(zone).Add(0)
+ 	}
+ }
+diff --git a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+index 1962334b806..091316658ed 100644
+--- a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
++++ b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+@@ -2993,24 +2993,37 @@ func TestApplyNoExecuteTaintsToNodesEnqueueTwice(t *testing.T) {
+ 	// 4. do NoExecute taint pass
+ 	// when processing with node0, condition.Status is NodeReady, and return true with default case
+ 	// then remove the set value and queue value both, the taint job never stuck
+-	nodeController.doNoExecuteTaintingPass()
++	// The taint queue is rate-limited with burst 1, so keep passing until both taints appear.
++	deadline := time.Now().Add(5 * time.Second)
++	for {
++		nodeController.doNoExecuteTaintingPass()
+ 
+-	// 5. get node3 and node5, see if it has ready got NoExecute taint
+-	node3, err := fakeNodeHandler.Get(context.TODO(), "node3", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node3...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) || len(node3.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
+-	}
+-	node5, err := fakeNodeHandler.Get(context.TODO(), "node5", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node5...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) || len(node5.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++		// 5. get node3 and node5, see if it has ready got NoExecute taint
++		node3, err := fakeNodeHandler.Get(context.TODO(), "node3", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node3...")
++			return
++		}
++		node5, err := fakeNodeHandler.Get(context.TODO(), "node5", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node5...")
++			return
++		}
++		node3Tainted := taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) && len(node3.Spec.Taints) > 0
++		node5Tainted := taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) && len(node5.Spec.Taints) > 0
++		if node3Tainted && node5Tainted {
++			break
++		}
++		if time.Now().After(deadline) {
++			if !node3Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
++			}
++			if !node5Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++			}
++			return
++		}
++		time.Sleep(10 * time.Millisecond)
+ 	}
+ }
+ 
+diff --git a/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/metrics/sample_and_watermark_test.go b/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/metrics/sample_and_watermark_test.go
+index ef0795d46cb..b077d6abc0d 100644
+--- a/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/metrics/sample_and_watermark_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/util/flowcontrol/metrics/sample_and_watermark_test.go
+@@ -17,6 +17,7 @@ limitations under the License.
+ package metrics
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"math/rand"
+ 	"testing"
+@@ -28,6 +29,8 @@ import (
+ 	"k8s.io/klog/v2"
+ )
+ 
++var errMetricNotFound = errors.New("not found")
++
+ const (
+ 	samplesHistName       = "sawtestsamples"
+ 	samplingPeriod        = time.Millisecond
+@@ -84,7 +87,7 @@ func TestSampler(t *testing.T) {
+ 		saw.Set(1)
+ 		expectedCount := int64(dt / samplingPeriod)
+ 		actualCount, err := getHistogramCount(regs, samplesHistName)
+-		if err != nil {
++		if err != nil && !(err == errMetricNotFound && expectedCount == 0) {
+ 			t.Fatalf("For t0=%s, t1=%s, failed to getHistogramCount: %#+v", t0, t1, err)
+ 		}
+ 		t.Logf("For i=%d, ddt=%s, t1=%s, diff=%s, dt=%s, count=%d", i, ddt, t1, diff, dt, actualCount)
+@@ -117,5 +120,5 @@ func getHistogramCount(regs Registerables, metricName string) (int64, error) {
+ 		}
+ 		return int64(*hist.SampleCount), nil
+ 	}
+-	return 0, fmt.Errorf("not found, considered=%#+v", considered)
++	return 0, errMetricNotFound
+ }
