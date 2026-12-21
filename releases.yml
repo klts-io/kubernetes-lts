@@ -612,6 +612,14 @@ releases:
 patches:
   # CVSS Score >= 8.0
 
+  # CVSS Score 8.0, <= k8s1.35.11, https://github.com/kubernetes/kubernetes/issues/144789
+  - name: CVE-2026-124275
+    patch:
+      - patches/CVE-2026-124275.patch
+  - name: CVE-2026-124275.1.16
+    patch:
+      - patches/CVE-2026-124275.1.16.patch # 1.16-1.18 track range scope in j.cur and j.stack
+
   # CVSS Score 8.1, <= k8s1.28.11, https://www.cvedetails.com/cve/CVE-2024-10220/
   - name: CVE-2024-10220
     patch:
