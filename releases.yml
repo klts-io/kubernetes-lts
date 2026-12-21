@@ -511,6 +511,7 @@ releases:
       - fix-go127-vet.1.22
       - fix-reflect2-go124.1.22
       - fix-go127-runtime.1.22
+      - fix-kubectl-plugin-lookpath.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -536,6 +537,7 @@ releases:
       - fix-go127-vet.1.21
       - fix-reflect2-go124.1.21
       - fix-go127-runtime.1.21
+      - fix-kubectl-plugin-lookpath.1.21
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -1181,6 +1183,12 @@ patches:
   - name: fix-go127-runtime.1.22
     patch:
       - patches/fix-go127-runtime.1.22.patch
+  - name: fix-kubectl-plugin-lookpath.1.21
+    patch:
+      - patches/fix-kubectl-plugin-lookpath.1.21.patch
+  - name: fix-kubectl-plugin-lookpath.1.22
+    patch:
+      - patches/fix-kubectl-plugin-lookpath.1.22.patch
   - name: fix-go127-runtime.1.23
     patch:
       - patches/fix-go127-runtime.1.23.patch

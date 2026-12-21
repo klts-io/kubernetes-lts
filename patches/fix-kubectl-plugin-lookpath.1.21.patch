@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Mon, 21 Dec 2026 18:04:36 +0000
+Subject: [PATCH] kubectl: treat exec.ErrDot as a successful plugin lookup
+
+Go 1.19 and later return exec.ErrDot from exec.LookPath when PATH
+contains a relative directory. release-1.21 still skips any LookPath
+error, so kubectl plugin commands fail when test/cmd/plugins.sh puts
+a relative fixture directory on PATH.
+---
+ staging/src/k8s.io/kubectl/pkg/cmd/cmd.go | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/cmd.go b/staging/src/k8s.io/kubectl/pkg/cmd/cmd.go
+index 1f94844720c..b9ed5b5a269 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/cmd.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/cmd.go
+@@ -22,6 +22,7 @@ import (
+ 	"io"
+ 	"net/http"
+ 	"os"
++	"errors"
+ 	"os/exec"
+ 	"runtime"
+ 	"strings"
+@@ -395,7 +396,8 @@ func NewDefaultPluginHandler(validPrefixes []string) *DefaultPluginHandler {
+ func (h *DefaultPluginHandler) Lookup(filename string) (string, bool) {
+ 	for _, prefix := range h.ValidPrefixes {
+ 		path, err := exec.LookPath(fmt.Sprintf("%s-%s", prefix, filename))
+-		if err != nil || len(path) == 0 {
++		// Go 1.19+ returns exec.ErrDot when PATH contains a relative directory.
++		if (err != nil && !errors.Is(err, exec.ErrDot)) || len(path) == 0 {
+ 			continue
+ 		}
+ 		return path, true
