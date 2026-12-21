@@ -7,3 +7,5 @@ debbuild/
 repos/
 tmp/
 .*
+!.github/
+!.github/**

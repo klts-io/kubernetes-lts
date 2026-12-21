@@ -43,7 +43,7 @@ verify: verify-patch
 
 .PHONY: verify-patch
 verify-patch: 
-	./hack/verify_patch.sh
+	./hack/verify_patch.sh $(RELEASES)
 
 .PHONY: verify-releases
 verify-releases: 
@@ -87,7 +87,17 @@ verify-build-image:
 
 .PHONY: gen-verify-workflows
 gen-verify-workflows:
-	./hack/gen_verify_workflows.sh > .github/workflows/verify.yml
+	./hack/gen_verify_workflows.sh
+
+.PHONY: select-releases
+select-releases:
+	./hack/select_releases.sh --event workflow_dispatch --dispatch-release "$(RELEASES)"
+
+.PHONY: test-select-releases
+test-select-releases:
+	./hack/select_releases_test.sh
+	./hack/verify_patch_test.sh
+	./hack/gen_verify_workflows.sh
 
 .PHONY: push-image
 push-image:
