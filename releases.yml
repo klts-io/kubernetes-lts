@@ -260,6 +260,8 @@ releases:
     patches:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
+      - CVE-2026-124275
+      - CVE-2026-126533
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -268,6 +270,11 @@ releases:
     patches:
       - no-delete-images.1.24
       - fix-etcd-put-key.1.24
+      - CVE-2026-124275
+      - CVE-2026-126533.1.32
+      - CVE-2026-2270
+      - CVE-2026-76654
+      - CVE-2026-19444
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
