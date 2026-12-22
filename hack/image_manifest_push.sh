@@ -67,13 +67,7 @@ for name in ${!IMAGE_ARCH[@]}; do
     done
 
     echo "+++ Creating manifest"
-    docker manifest create --amend "${REGISTRY}/${name}:${TAG}" ${manifests}
-
-    echo "+++ Annotating manifest with ARCH and OS"
-    for arch in ${IMAGE_ARCH[${name}]}; do
-        docker manifest annotate "${REGISTRY}/${name}:${TAG}" "${REGISTRY}/${name}:${TAG}__${arch}_${OS}" --arch "${arch}" --os "${OS}"
-    done
-
-    echo "+++ Pushing manifest ${REGISTRY}/${name}:${TAG}"
-    docker manifest push "${REGISTRY}/${name}:${TAG}" --purge
+    # imagetools accepts single-platform manifests and manifest lists.
+    # docker manifest create fails when a per-arch tag is already a list.
+    docker buildx imagetools create -t "${REGISTRY}/${name}:${TAG}" ${manifests}
 done

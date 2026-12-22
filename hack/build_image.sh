@@ -9,6 +9,11 @@ cd "${WORKDIR}"
 
 KUBE_DOCKER_REGISTRY=${KUBE_DOCKER_REGISTRY:-}
 
+# Kubernetes builds release images with `docker buildx build --load`.
+# Default provenance attestations turn each single-arch image into a
+# manifest list with an extra unknown/unknown entry.
+export BUILDX_NO_DEFAULT_ATTESTATIONS=1
+
 KUBE_BUILD_PLATFORMS=(
     linux/amd64
     linux/arm64
