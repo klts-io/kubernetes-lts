@@ -471,6 +471,7 @@ releases:
       - CVE-2023-3676
       - CVE-2023-3955
       - CVE-2023-5528
+      - CVE-2023-2727-2728.1.23
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -496,6 +497,7 @@ releases:
       - CVE-2023-3676
       - CVE-2023-3955
       - CVE-2023-5528.1.22
+      - CVE-2023-2727-2728.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -523,6 +525,7 @@ releases:
       - CVE-2023-5528.1.22
       - CVE-2022-3294
       - CVE-2022-3162.1.21
+      - CVE-2023-2727-2728.1.21
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -550,6 +553,7 @@ releases:
       - CVE-2023-5528.1.22
       - CVE-2022-3294
       - CVE-2022-3162.1.20
+      - CVE-2023-2727-2728.1.20
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -580,6 +584,7 @@ releases:
       - CVE-2023-5528.1.19
       - CVE-2022-3294
       - CVE-2022-3162.1.19
+      - CVE-2023-2727-2728.1.19
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -609,6 +614,7 @@ releases:
       - CVE-2023-5528.1.18
       - CVE-2022-3294
       - CVE-2022-3162.1.18
+      - CVE-2023-2727-2728.1.18
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -635,6 +641,7 @@ releases:
       - CVE-2023-5528.1.18
       - CVE-2022-3294
       - CVE-2022-3162.1.17
+      - CVE-2023-2727-2728.1.17
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/volume/csi
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -662,6 +669,7 @@ releases:
       - CVE-2023-5528.1.16
       - CVE-2022-3294
       - CVE-2022-3162.1.16
+      - CVE-2023-2727-2728.1.16
     test_failures_tolerated:
       # - k8s.io/kubernetes/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions # Fix by fix-test.1.16
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -875,6 +883,32 @@ patches:
   - name: CVE-2022-3162.1.16
     patch:
       - patches/CVE-2022-3162.1.16.patch
+
+  # CVSS Score 6.5, <= k8s1.24.14, https://github.com/kubernetes/kubernetes/issues/118640
+  - name: CVE-2023-2727-2728.1.23
+    patch:
+      - patches/CVE-2023-2727-2728.1.23.patch
+  - name: CVE-2023-2727-2728.1.22
+    patch:
+      - patches/CVE-2023-2727-2728.1.22.patch
+  - name: CVE-2023-2727-2728.1.21
+    patch:
+      - patches/CVE-2023-2727-2728.1.21.patch
+  - name: CVE-2023-2727-2728.1.20
+    patch:
+      - patches/CVE-2023-2727-2728.1.20.patch
+  - name: CVE-2023-2727-2728.1.19
+    patch:
+      - patches/CVE-2023-2727-2728.1.19.patch
+  - name: CVE-2023-2727-2728.1.18
+    patch:
+      - patches/CVE-2023-2727-2728.1.18.patch
+  - name: CVE-2023-2727-2728.1.17
+    patch:
+      - patches/CVE-2023-2727-2728.1.17.patch
+  - name: CVE-2023-2727-2728.1.16
+    patch:
+      - patches/CVE-2023-2727-2728.1.16.patch
 
   # CVSS Score 6.5, <= k8s1.34.11 (kubectl cp on Windows, same path check since k8s1.16), https://github.com/kubernetes/kubernetes/issues/141294
   - name: CVE-2026-19444
