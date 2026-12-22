@@ -6,6 +6,10 @@ on:
       - v*
 
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Release tag to publish, for example v1.32.13-lts.3. Leave empty to use the selected ref."
+        required: false
 
 jobs:
   Images:
@@ -20,8 +24,13 @@ jobs:
           git config --global user.email "noreply@github.com"
           git config --global user.name "GitHub"
       - name: Checkout
+        env:
+          RELEASE: ${{ github.event.inputs.release }}
         run: |
-          make $(basename ${GITHUB_REF})
+          if [[ -z "${RELEASE}" ]]; then
+            RELEASE="$(basename "${GITHUB_REF}")"
+          fi
+          make "${RELEASE}"
       - name: Build images
         run: |
           make build-image
