@@ -467,6 +467,7 @@ releases:
       - CVE-2026-2270.1.27
       - CVE-2026-76654
       - CVE-2026-19444
+      - CVE-2023-3676
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -489,6 +490,7 @@ releases:
       - CVE-2026-2270.1.27
       - CVE-2026-76654
       - CVE-2026-19444
+      - CVE-2023-3676
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -511,6 +513,7 @@ releases:
       - CVE-2026-2270.1.27
       - CVE-2026-76654
       - CVE-2026-19444
+      - CVE-2023-3676
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -530,6 +533,7 @@ releases:
       - CVE-2026-2270.1.27
       - CVE-2026-76654
       - CVE-2026-19444
+      - CVE-2023-3676
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -552,6 +556,7 @@ releases:
       - CVE-2026-2270.1.27
       - CVE-2026-76654
       - CVE-2026-19444.1.19
+      - CVE-2023-3676
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -576,6 +581,7 @@ releases:
       - CVE-2026-2270.1.27
       - CVE-2026-76654
       - CVE-2026-19444.1.18
+      - CVE-2023-3676
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -743,6 +749,12 @@ patches:
   - name: CVE-2026-124275.1.16
     patch:
       - patches/CVE-2026-124275.1.16.patch # 1.16-1.18 track range scope in j.cur and j.stack
+
+  # CVSS Score 8.8, <= k8s1.24.16 (Windows kubelet only), https://github.com/kubernetes/kubernetes/issues/119339
+  # Not mapped to 1.16-1.17: subPath resolution there uses filepath.EvalSymlinks, not PowerShell
+  - name: CVE-2023-3676
+    patch:
+      - patches/CVE-2023-3676.patch # Backport of kubernetes/kubernetes#120133
 
   # CVSS Score 8.1, <= k8s1.28.11, https://www.cvedetails.com/cve/CVE-2024-10220/
   - name: CVE-2024-10220
