@@ -1,0 +1,107 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Tue, 22 Dec 2026 01:41:52 +0000
+Subject: [PATCH] go1.27: fix remaining CI failures for release-1.30
+
+---
+ .../nodeshutdown_manager_linux.go             | 21 ++++++++++++++++---
+ .../nodeshutdown_manager_linux_test.go        | 16 +++++++-------
+ 2 files changed, 26 insertions(+), 11 deletions(-)
+
+diff --git a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux.go b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux.go
+index 8469cecdc0e..241898a80c3 100644
+--- a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux.go
++++ b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux.go
+@@ -53,8 +53,23 @@ const (
+ 	localStorageStateFile          = "graceful_node_shutdown_state"
+ )
+ 
+-var systemDbus = func() (dbusInhibiter, error) {
+-	return systemd.NewDBusCon()
++var (
++	systemDbusMu sync.Mutex
++	systemDbus   = func() (dbusInhibiter, error) {
++		return systemd.NewDBusCon()
++	}
++)
++
++func getSystemDbus() func() (dbusInhibiter, error) {
++	systemDbusMu.Lock()
++	defer systemDbusMu.Unlock()
++	return systemDbus
++}
++
++func setSystemDbus(fn func() (dbusInhibiter, error)) {
++	systemDbusMu.Lock()
++	defer systemDbusMu.Unlock()
++	systemDbus = fn
+ }
+ 
+ type dbusInhibiter interface {
+@@ -200,7 +215,7 @@ func (m *managerImpl) Start() error {
+ }
+ 
+ func (m *managerImpl) start() (chan struct{}, error) {
+-	systemBus, err := systemDbus()
++	systemBus, err := getSystemDbus()()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
+index e67c890d9c2..a8f6e22e2ec 100644
+--- a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
++++ b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
+@@ -104,9 +104,9 @@ func makePod(name string, priority int32, terminationGracePeriod *int64) *v1.Pod
+ }
+ 
+ func TestManager(t *testing.T) {
+-	systemDbusTmp := systemDbus
++	systemDbusTmp := getSystemDbus()
+ 	defer func() {
+-		systemDbus = systemDbusTmp
++		setSystemDbus(systemDbusTmp)
+ 	}()
+ 	normalPodNoGracePeriod := makePod("normal-pod-nil-grace-period", scheduling.DefaultPriorityWhenNoDefaultClassExists, nil /* terminationGracePeriod */)
+ 	criticalPodNoGracePeriod := makePod("critical-pod-nil-grace-period", scheduling.SystemCriticalPriority, nil /* terminationGracePeriod */)
+@@ -328,9 +328,9 @@ func TestManager(t *testing.T) {
+ 			fakeDbus := &fakeDbus{currentInhibitDelay: tc.systemInhibitDelay, shutdownChan: fakeShutdownChan, overrideSystemInhibitDelay: tc.overrideSystemInhibitDelay}
+ 
+ 			lock.Lock()
+-			systemDbus = func() (dbusInhibiter, error) {
++			setSystemDbus(func() (dbusInhibiter, error) {
+ 				return fakeDbus, nil
+-			}
++			})
+ 			defer featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, pkgfeatures.PodDisruptionConditions, tc.enablePodDisruptionConditions)()
+ 			defer featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, pkgfeatures.GracefulNodeShutdown, true)()
+ 
+@@ -461,9 +461,9 @@ func TestFeatureEnabled(t *testing.T) {
+ 
+ func TestRestart(t *testing.T) {
+ 	logger, _ := ktesting.NewTestContext(t)
+-	systemDbusTmp := systemDbus
++	systemDbusTmp := getSystemDbus()
+ 	defer func() {
+-		systemDbus = systemDbusTmp
++		setSystemDbus(systemDbusTmp)
+ 	}()
+ 
+ 	shutdownGracePeriodRequested := 30 * time.Second
+@@ -483,7 +483,7 @@ func TestRestart(t *testing.T) {
+ 	var connChan = make(chan struct{}, 1)
+ 
+ 	lock.Lock()
+-	systemDbus = func() (dbusInhibiter, error) {
++	setSystemDbus(func() (dbusInhibiter, error) {
+ 		defer func() {
+ 			connChan <- struct{}{}
+ 		}()
+@@ -493,7 +493,7 @@ func TestRestart(t *testing.T) {
+ 		shutdownChanMut.Unlock()
+ 		dbus := &fakeDbus{currentInhibitDelay: systemInhibitDelay, shutdownChan: ch, overrideSystemInhibitDelay: overrideSystemInhibitDelay}
+ 		return dbus, nil
+-	}
++	})
+ 
+ 	proberManager := probetest.FakeManager{}
+ 	fakeRecorder := &record.FakeRecorder{}

@@ -11,7 +11,7 @@ TMPFILE="${TMPDIR}/test.log"
 
 ./build/run.sh make test 2>&1 | tee "${TMPFILE}" | grep -a -v -E '^I\w+ ' && exit 0
 
-RETRY_CASES=$(cat "${TMPFILE}" | grep -a -E '^FAIL\s+k8s.io/kubernetes' | awk '{print $2}' || echo "")
+RETRY_CASES=$(cat "${TMPFILE}" | grep -a -E '^FAIL\s+k8s\.io/' | awk '{print $2}' || echo "")
 
 if [[ -z "${RETRY_CASES}" ]]; then
     echo "!!! Test failed without FAIL cases; treating as a build or setup error"
@@ -42,7 +42,7 @@ for n in {1..5}; do
     echo "${RETRY_CASES}"
     want=$(echo ${RETRY_CASES})
     ./build/run.sh make test WHAT="${want}" 2>&1 | tee "${TMPFILE}" | grep -a -v -E '^I\w+ ' && exit 0
-    RETRY_CASES=$(cat "${TMPFILE}" | grep -a -E '^FAIL\s+k8s.io/kubernetes' | awk '{print $2}' || echo "")
+    RETRY_CASES=$(cat "${TMPFILE}" | grep -a -E '^FAIL\s+k8s\.io/' | awk '{print $2}' || echo "")
 done
 
 echo "!!! Test failed, the case is as follows:"

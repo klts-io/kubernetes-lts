@@ -1,12 +1,1456 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Kubernetes LTS <noreply@github.com>
-Date: Mon, 21 Dec 2026 00:00:00 +0000
-Subject: [PATCH] go1.25: fix tokeninternal compile failure
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 01:10:34 -0700
+Subject: [PATCH 1/4] go1.25: fix tokeninternal and printf-style vet failures
 
+Unit tests run in GOPATH mode, so files are vetted at the toolchain
+language version and go1.24+ reports non-constant format strings in
+printf-style calls. Pass such strings through "%s" instead.
+
+Stop golang.org/x/tools/internal/tokeninternal from failing to compile
+against the go1.25 token.FileSet layout.
 ---
- .../tools/internal/tokeninternal/tokeninternal.go | 15 ++++++++++++---
- 1 file changed, 12 insertions(+), 3 deletions(-)
+ .../phases/certs/renewal/readwriter_test.go   |  2 +-
+ pkg/apis/core/v1/defaults_test.go             |  4 +-
+ .../endpoint/endpoints_controller_test.go     |  2 +-
+ .../node_lifecycle_controller_test.go         |  8 ++--
+ pkg/controller/podautoscaler/horizontal.go    | 30 +++++++--------
+ .../podautoscaler/horizontal_test.go          |  2 +-
+ .../statefulset/stateful_set_test.go          | 38 +++++++++----------
+ .../util/selectors/bimultimap_test.go         |  4 +-
+ .../cache/actual_state_of_world.go            |  2 +-
+ .../volume/expand/expand_controller.go        |  4 +-
+ .../volume/persistentvolume/pv_controller.go  |  2 +-
+ .../cm/node_container_manager_linux.go        |  4 +-
+ .../kuberuntime/kuberuntime_container.go      |  6 +--
+ pkg/kubelet/kuberuntime/logs/logs_test.go     |  2 +-
+ pkg/kubelet/nodeshutdown/storage_test.go      |  2 +-
+ .../cache/desired_state_of_world.go           |  4 +-
+ pkg/kubelet/prober/scale_test.go              |  2 +-
+ pkg/proxy/iptables/proxier_test.go            |  2 +-
+ pkg/scheduler/extender.go                     |  4 +-
+ pkg/scheduler/internal/cache/cache.go         |  2 +-
+ pkg/scheduler/schedule_one_test.go            |  2 +-
+ pkg/volume/downwardapi/downwardapi_test.go    |  4 +-
+ pkg/volume/secret/secret.go                   |  2 +-
+ .../operationexecutor/operation_executor.go   | 16 ++++----
+ .../util/recyclerclient/recycler_client.go    |  2 +-
+ pkg/volume/util/subpath/subpath_linux_test.go | 14 +++----
+ .../apiserver/validation/validation_test.go   |  2 +-
+ .../apiserver/pkg/endpoints/apiserver_test.go |  6 +--
+ .../handlers/responsewriters/errors.go        |  2 +-
+ .../handlers/responsewriters/writers_test.go  |  2 +-
+ .../storage/cacher/cacher_whitebox_test.go    |  2 +-
+ .../k8s.io/cli-runtime/pkg/printers/json.go   |  4 +-
+ .../cli-runtime/pkg/printers/jsonpath.go      |  2 +-
+ .../k8s.io/cli-runtime/pkg/printers/name.go   |  2 +-
+ .../cli-runtime/pkg/printers/template.go      |  2 +-
+ .../k8s.io/cli-runtime/pkg/printers/yaml.go   |  4 +-
+ .../cli-runtime/pkg/resource/builder.go       |  4 +-
+ .../cli-runtime/pkg/resource/builder_test.go  |  2 +-
+ .../src/k8s.io/client-go/rest/client_test.go  |  2 +-
+ .../client-go/tools/remotecommand/v4.go       |  2 +-
+ .../k8s.io/client-go/transport/cache_test.go  |  2 +-
+ .../k8s.io/kubectl/pkg/cmd/attach/attach.go   |  2 +-
+ .../src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go  |  2 +-
+ .../kubectl/pkg/cmd/create/create_service.go  |  4 +-
+ .../src/k8s.io/kubectl/pkg/cmd/diff/diff.go   |  2 +-
+ .../src/k8s.io/kubectl/pkg/cmd/drain/drain.go |  2 +-
+ .../src/k8s.io/kubectl/pkg/cmd/exec/exec.go   |  2 +-
+ .../kubectl/pkg/cmd/get/customcolumn.go       |  4 +-
+ staging/src/k8s.io/kubectl/pkg/cmd/get/get.go |  2 +-
+ .../pkg/cmd/portforward/portforward.go        |  2 +-
+ .../src/k8s.io/kubectl/pkg/cmd/taint/taint.go |  2 +-
+ .../kubectl/pkg/describe/describe_test.go     |  8 ++--
+ .../pkg/util/templates/help_flags_printer.go  |  2 +-
+ .../azure/azure_backoff_test.go               |  4 +-
+ .../azure/azure_controller_common_test.go     |  2 +-
+ .../azure/azure_instances_test.go             |  4 +-
+ .../gce/gce_loadbalancer_utils_test.go        |  2 +-
+ .../vsphere/shared_datastore.go               |  4 +-
+ .../vsphere/vsphere_util.go                   |  2 +-
+ staging/src/k8s.io/mount-utils/mount_linux.go |  4 +-
+ test/e2e/framework/framework.go               |  2 +-
+ test/e2e/framework/node/resource.go           |  2 +-
+ test/e2e/framework/providers/gce/ingress.go   |  2 +-
+ test/e2e/framework/providers/gce/util.go      |  2 +-
+ test/e2e/framework/skipper/skipper.go         |  2 +-
+ test/instrumentation/decode_metric.go         |  4 +-
+ .../internal/tokeninternal/tokeninternal.go   | 15 ++++++--
+ 67 files changed, 150 insertions(+), 141 deletions(-)
 
+diff --git a/cmd/kubeadm/app/phases/certs/renewal/readwriter_test.go b/cmd/kubeadm/app/phases/certs/renewal/readwriter_test.go
+index 46e9d2de31d..d226306af56 100644
+--- a/cmd/kubeadm/app/phases/certs/renewal/readwriter_test.go
++++ b/cmd/kubeadm/app/phases/certs/renewal/readwriter_test.go
+@@ -258,7 +258,7 @@ func TestPKICertificateReadWriterExists(t *testing.T) {
+ 		}
+ 	}()
+ 	filename := "testfile"
+-	tmpfilepath := filepath.Join(tmpdir, fmt.Sprintf(filename+".crt"))
++	tmpfilepath := filepath.Join(tmpdir, fmt.Sprintf("%s", filename+".crt"))
+ 	err = os.WriteFile(tmpfilepath, nil, 0644)
+ 	if err != nil {
+ 		t.Fatalf("Couldn't write file: %v", err)
+diff --git a/pkg/apis/core/v1/defaults_test.go b/pkg/apis/core/v1/defaults_test.go
+index feeeb12caec..463c425d3ab 100644
+--- a/pkg/apis/core/v1/defaults_test.go
++++ b/pkg/apis/core/v1/defaults_test.go
+@@ -180,7 +180,7 @@ func testWorkloadDefaults(t *testing.T, featuresEnabled bool) {
+ 	defaults := detectDefaults(t, rc, reflect.ValueOf(template))
+ 	if !reflect.DeepEqual(expectedDefaults, defaults) {
+ 		t.Errorf("Defaults for PodTemplateSpec changed. This can cause spurious rollouts of workloads on API server upgrade.")
+-		t.Logf(diff.ObjectReflectDiff(expectedDefaults, defaults))
++		t.Logf("%s", diff.ObjectReflectDiff(expectedDefaults, defaults))
+ 	}
+ }
+ 
+@@ -326,7 +326,7 @@ func testPodDefaults(t *testing.T, featuresEnabled bool) {
+ 	defaults := detectDefaults(t, pod, reflect.ValueOf(pod))
+ 	if !reflect.DeepEqual(expectedDefaults, defaults) {
+ 		t.Errorf("Defaults for PodSpec changed. This can cause spurious restarts of containers on API server upgrade.")
+-		t.Logf(diff.ObjectReflectDiff(expectedDefaults, defaults))
++		t.Logf("%s", diff.ObjectReflectDiff(expectedDefaults, defaults))
+ 	}
+ }
+ 
+diff --git a/pkg/controller/endpoint/endpoints_controller_test.go b/pkg/controller/endpoint/endpoints_controller_test.go
+index 1bfe983b6bc..73e961a26ab 100644
+--- a/pkg/controller/endpoint/endpoints_controller_test.go
++++ b/pkg/controller/endpoint/endpoints_controller_test.go
+@@ -2555,7 +2555,7 @@ func waitForChanReceive(t *testing.T, timeout time.Duration, receivingChan chan
+ 	timer := time.NewTimer(timeout)
+ 	select {
+ 	case <-timer.C:
+-		t.Errorf(errorMsg)
++		t.Errorf("%s", errorMsg)
+ 	case <-receivingChan:
+ 	}
+ }
+diff --git a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+index e2bc8940224..68edf09e66a 100644
+--- a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
++++ b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+@@ -2300,7 +2300,7 @@ func TestApplyNoExecuteTaints(t *testing.T) {
+ 	node2.Status = healthyNodeNewStatus
+ 	_, err = fakeNodeHandler.UpdateStatus(ctx, node2, metav1.UpdateOptions{})
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 	if err := nodeController.syncNodeStore(fakeNodeHandler); err != nil {
+@@ -2446,7 +2446,7 @@ func TestApplyNoExecuteTaintsToNodesEnqueueTwice(t *testing.T) {
+ 	node0.Status = healthyNodeNewStatus
+ 	_, err = fakeNodeHandler.UpdateStatus(ctx, node0, metav1.UpdateOptions{})
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 
+@@ -2678,12 +2678,12 @@ func TestSwapUnreachableNotReadyTaints(t *testing.T) {
+ 	node1.Status = healthyNodeNewStatus
+ 	_, err = fakeNodeHandler.UpdateStatus(ctx, node0, metav1.UpdateOptions{})
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 	_, err = fakeNodeHandler.UpdateStatus(ctx, node1, metav1.UpdateOptions{})
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 
+diff --git a/pkg/controller/podautoscaler/horizontal.go b/pkg/controller/podautoscaler/horizontal.go
+index 905ac74e820..647fc0933d8 100644
+--- a/pkg/controller/podautoscaler/horizontal.go
++++ b/pkg/controller/podautoscaler/horizontal.go
+@@ -337,7 +337,7 @@ func (a *HorizontalController) computeReplicasForMetrics(ctx context.Context, hp
+ 	// return an error and set the condition of the hpa based on the first invalid metric.
+ 	// Otherwise set the condition as scaling active as we're going to scale
+ 	if invalidMetricsCount >= len(metricSpecs) || (invalidMetricsCount > 0 && replicas < specReplicas) {
+-		setCondition(hpa, invalidMetricCondition.Type, invalidMetricCondition.Status, invalidMetricCondition.Reason, invalidMetricCondition.Message)
++		setCondition(hpa, invalidMetricCondition.Type, invalidMetricCondition.Status, invalidMetricCondition.Reason, "%s", invalidMetricCondition.Message)
+ 		return -1, "", statuses, time.Time{}, invalidMetricError
+ 	}
+ 	setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionTrue, "ValidMetricFound", "the HPA was able to successfully calculate a replica count from %s", metric)
+@@ -384,15 +384,15 @@ func (a *HorizontalController) validateAndParseSelector(hpa *autoscalingv2.Horiz
+ 		errMsg := "selector is required"
+ 		a.eventRecorder.Event(hpa, v1.EventTypeWarning, "SelectorRequired", errMsg)
+ 		setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionFalse, "InvalidSelector", "the HPA target's scale is missing a selector")
+-		return nil, fmt.Errorf(errMsg)
++		return nil, fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	parsedSelector, err := labels.Parse(selector)
+ 	if err != nil {
+ 		errMsg := fmt.Sprintf("couldn't convert selector into a corresponding internal selector object: %v", err)
+ 		a.eventRecorder.Event(hpa, v1.EventTypeWarning, "InvalidSelector", errMsg)
+-		setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionFalse, "InvalidSelector", errMsg)
+-		return nil, fmt.Errorf(errMsg)
++		setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionFalse, "InvalidSelector", "%s", errMsg)
++		return nil, fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	hpaKey := selectors.Key{Name: hpa.Name, Namespace: hpa.Namespace}
+@@ -412,8 +412,8 @@ func (a *HorizontalController) validateAndParseSelector(hpa *autoscalingv2.Horiz
+ 	if len(selectingHpas) > 1 {
+ 		errMsg := fmt.Sprintf("pods by selector %v are controlled by multiple HPAs: %v", selector, selectingHpas)
+ 		a.eventRecorder.Event(hpa, v1.EventTypeWarning, "AmbiguousSelector", errMsg)
+-		setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionFalse, "AmbiguousSelector", errMsg)
+-		return nil, fmt.Errorf(errMsg)
++		setCondition(hpa, autoscalingv2.ScalingActive, v1.ConditionFalse, "AmbiguousSelector", "%s", errMsg)
++		return nil, fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	return parsedSelector, nil
+@@ -575,7 +575,7 @@ func (a *HorizontalController) computeStatusForObjectMetric(specReplicas, status
+ 		return replicaCountProposal, timestampProposal, fmt.Sprintf("external metric %s(%+v)", metricSpec.Object.Metric.Name, metricSpec.Object.Metric.Selector), autoscalingv2.HorizontalPodAutoscalerCondition{}, nil
+ 	}
+ 	errMsg := "invalid object metric source: neither a value target nor an average value target was set"
+-	err = fmt.Errorf(errMsg)
++	err = fmt.Errorf("%s", errMsg)
+ 	condition = a.getUnableComputeReplicaCountCondition(hpa, "FailedGetObjectMetric", err)
+ 	return 0, time.Time{}, "", condition, err
+ }
+@@ -622,7 +622,7 @@ func (a *HorizontalController) computeStatusForResourceMetricGeneric(ctx context
+ 
+ 	if target.AverageUtilization == nil {
+ 		errMsg := "invalid resource metric source: neither an average utilization target nor an average value (usage) target was set"
+-		return 0, nil, time.Time{}, "", condition, fmt.Errorf(errMsg)
++		return 0, nil, time.Time{}, "", condition, fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	targetUtilization := *target.AverageUtilization
+@@ -724,9 +724,9 @@ func (a *HorizontalController) computeStatusForExternalMetric(specReplicas, stat
+ 		return replicaCountProposal, timestampProposal, fmt.Sprintf("external metric %s(%+v)", metricSpec.External.Metric.Name, metricSpec.External.Metric.Selector), autoscalingv2.HorizontalPodAutoscalerCondition{}, nil
+ 	}
+ 	errMsg := "invalid external metric source: neither a value target nor an average value target was set"
+-	err = fmt.Errorf(errMsg)
++	err = fmt.Errorf("%s", errMsg)
+ 	condition = a.getUnableComputeReplicaCountCondition(hpa, "FailedGetExternalMetric", err)
+-	return 0, time.Time{}, "", condition, fmt.Errorf(errMsg)
++	return 0, time.Time{}, "", condition, fmt.Errorf("%s", errMsg)
+ }
+ 
+ func (a *HorizontalController) recordInitialRecommendation(currentReplicas int32, key string) {
+@@ -958,9 +958,9 @@ func (a *HorizontalController) normalizeDesiredReplicas(hpa *autoscalingv2.Horiz
+ 	desiredReplicas, condition, reason := convertDesiredReplicasWithRules(currentReplicas, stabilizedRecommendation, minReplicas, hpa.Spec.MaxReplicas)
+ 
+ 	if desiredReplicas == stabilizedRecommendation {
+-		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionFalse, condition, reason)
++		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionFalse, condition, "%s", reason)
+ 	} else {
+-		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionTrue, condition, reason)
++		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionTrue, condition, "%s", reason)
+ 	}
+ 
+ 	return desiredReplicas
+@@ -996,15 +996,15 @@ func (a *HorizontalController) normalizeDesiredReplicasWithBehaviors(hpa *autosc
+ 	normalizationArg.DesiredReplicas = stabilizedRecommendation
+ 	if stabilizedRecommendation != prenormalizedDesiredReplicas {
+ 		// "ScaleUpStabilized" || "ScaleDownStabilized"
+-		setCondition(hpa, autoscalingv2.AbleToScale, v1.ConditionTrue, reason, message)
++		setCondition(hpa, autoscalingv2.AbleToScale, v1.ConditionTrue, reason, "%s", message)
+ 	} else {
+ 		setCondition(hpa, autoscalingv2.AbleToScale, v1.ConditionTrue, "ReadyForNewScale", "recommended size matches current size")
+ 	}
+ 	desiredReplicas, reason, message := a.convertDesiredReplicasWithBehaviorRate(normalizationArg)
+ 	if desiredReplicas == stabilizedRecommendation {
+-		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionFalse, reason, message)
++		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionFalse, reason, "%s", message)
+ 	} else {
+-		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionTrue, reason, message)
++		setCondition(hpa, autoscalingv2.ScalingLimited, v1.ConditionTrue, reason, "%s", message)
+ 	}
+ 
+ 	return desiredReplicas
+diff --git a/pkg/controller/podautoscaler/horizontal_test.go b/pkg/controller/podautoscaler/horizontal_test.go
+index 706df3112a9..9718540a331 100644
+--- a/pkg/controller/podautoscaler/horizontal_test.go
++++ b/pkg/controller/podautoscaler/horizontal_test.go
+@@ -80,7 +80,7 @@ func statusOkWithOverrides(overrides ...autoscalingv2.HorizontalPodAutoscalerCon
+ 	resv2 := make([]autoscalingv2.HorizontalPodAutoscalerCondition, len(statusOk))
+ 	copy(resv2, statusOk)
+ 	for _, override := range overrides {
+-		resv2 = setConditionInList(resv2, override.Type, override.Status, override.Reason, override.Message)
++		resv2 = setConditionInList(resv2, override.Type, override.Status, override.Reason, "%s", override.Message)
+ 	}
+ 
+ 	// copy to a v1 slice
+diff --git a/pkg/controller/statefulset/stateful_set_test.go b/pkg/controller/statefulset/stateful_set_test.go
+index a3934a3194b..8903889a15e 100644
+--- a/pkg/controller/statefulset/stateful_set_test.go
++++ b/pkg/controller/statefulset/stateful_set_test.go
+@@ -839,35 +839,35 @@ func TestStaleOwnerRefOnScaleup(t *testing.T) {
+ 		logger, ctx := ktesting.NewTestContext(t)
+ 		ssc, spc, om, _ := newFakeStatefulSetController(ctx, set)
+ 		if err := scaleUpStatefulSetController(logger, set, ssc, spc, om); err != nil {
+-			t.Errorf(onPolicy("Failed to turn up StatefulSet : %s", err))
++			t.Errorf("%s", onPolicy("Failed to turn up StatefulSet : %s", err))
+ 		}
+ 		var err error
+ 		if set, err = om.setsLister.StatefulSets(set.Namespace).Get(set.Name); err != nil {
+-			t.Errorf(onPolicy("Could not get scaled up set: %v", err))
++			t.Errorf("%s", onPolicy("Could not get scaled up set: %v", err))
+ 		}
+ 		if set.Status.Replicas != 3 {
+-			t.Errorf(onPolicy("set.Status.Replicas = %v; want 3", set.Status.Replicas))
++			t.Errorf("%s", onPolicy("set.Status.Replicas = %v; want 3", set.Status.Replicas))
+ 		}
+ 		*set.Spec.Replicas = 2
+ 		if err := scaleDownStatefulSetController(logger, set, ssc, spc, om); err != nil {
+-			t.Errorf(onPolicy("Failed to scale down StatefulSet : msg, %s", err))
++			t.Errorf("%s", onPolicy("Failed to scale down StatefulSet : msg, %s", err))
+ 		}
+ 		set, err = om.setsLister.StatefulSets(set.Namespace).Get(set.Name)
+ 		if err != nil {
+-			t.Errorf(onPolicy("Could not get scaled down StatefulSet: %v", err))
++			t.Errorf("%s", onPolicy("Could not get scaled down StatefulSet: %v", err))
+ 		}
+ 		if set.Status.Replicas != 2 {
+-			t.Errorf(onPolicy("Failed to scale statefulset to 2 replicas"))
++			t.Errorf("%s", onPolicy("Failed to scale statefulset to 2 replicas"))
+ 		}
+ 
+ 		var claim *v1.PersistentVolumeClaim
+ 		claim, err = om.claimsLister.PersistentVolumeClaims(set.Namespace).Get("datadir-foo-2")
+ 		if err != nil {
+-			t.Errorf(onPolicy("Could not find expected pvc datadir-foo-2"))
++			t.Errorf("%s", onPolicy("Could not find expected pvc datadir-foo-2"))
+ 		}
+ 		refs := claim.GetOwnerReferences()
+ 		if len(refs) != 1 {
+-			t.Errorf(onPolicy("Expected only one refs: %v", refs))
++			t.Errorf("%s", onPolicy("Expected only one refs: %v", refs))
+ 		}
+ 		// Make the pod ref stale.
+ 		for i := range refs {
+@@ -878,29 +878,29 @@ func TestStaleOwnerRefOnScaleup(t *testing.T) {
+ 		}
+ 		claim.SetOwnerReferences(refs)
+ 		if err = om.claimsIndexer.Update(claim); err != nil {
+-			t.Errorf(onPolicy("Could not update claim with new owner ref: %v", err))
++			t.Errorf("%s", onPolicy("Could not update claim with new owner ref: %v", err))
+ 		}
+ 
+ 		*set.Spec.Replicas = 3
+ 		// Until the stale PVC goes away, the scale up should never finish. Run 10 iterations, then delete the PVC.
+ 		if err := scaleUpStatefulSetControllerBounded(logger, set, ssc, spc, om, 10); err != nil {
+-			t.Errorf(onPolicy("Failed attempt to scale StatefulSet back up: %v", err))
++			t.Errorf("%s", onPolicy("Failed attempt to scale StatefulSet back up: %v", err))
+ 		}
+ 		set, err = om.setsLister.StatefulSets(set.Namespace).Get(set.Name)
+ 		if err != nil {
+-			t.Errorf(onPolicy("Could not get scaled down StatefulSet: %v", err))
++			t.Errorf("%s", onPolicy("Could not get scaled down StatefulSet: %v", err))
+ 		}
+ 		if set.Status.Replicas != 2 {
+-			t.Errorf(onPolicy("Expected set to stay at two replicas"))
++			t.Errorf("%s", onPolicy("Expected set to stay at two replicas"))
+ 		}
+ 
+ 		claim, err = om.claimsLister.PersistentVolumeClaims(set.Namespace).Get("datadir-foo-2")
+ 		if err != nil {
+-			t.Errorf(onPolicy("Could not find expected pvc datadir-foo-2"))
++			t.Errorf("%s", onPolicy("Could not find expected pvc datadir-foo-2"))
+ 		}
+ 		refs = claim.GetOwnerReferences()
+ 		if len(refs) != 1 {
+-			t.Errorf(onPolicy("Unexpected change to condemned pvc ownerRefs: %v", refs))
++			t.Errorf("%s", onPolicy("Unexpected change to condemned pvc ownerRefs: %v", refs))
+ 		}
+ 		foundPodRef := false
+ 		for i := range refs {
+@@ -910,21 +910,21 @@ func TestStaleOwnerRefOnScaleup(t *testing.T) {
+ 			}
+ 		}
+ 		if !foundPodRef {
+-			t.Errorf(onPolicy("Claim ref unexpectedly changed: %v", refs))
++			t.Errorf("%s", onPolicy("Claim ref unexpectedly changed: %v", refs))
+ 		}
+ 		if err = om.claimsIndexer.Delete(claim); err != nil {
+-			t.Errorf(onPolicy("Could not delete stale pvc: %v", err))
++			t.Errorf("%s", onPolicy("Could not delete stale pvc: %v", err))
+ 		}
+ 
+ 		if err := scaleUpStatefulSetController(logger, set, ssc, spc, om); err != nil {
+-			t.Errorf(onPolicy("Failed to scale StatefulSet back up: %v", err))
++			t.Errorf("%s", onPolicy("Failed to scale StatefulSet back up: %v", err))
+ 		}
+ 		set, err = om.setsLister.StatefulSets(set.Namespace).Get(set.Name)
+ 		if err != nil {
+-			t.Errorf(onPolicy("Could not get scaled down StatefulSet: %v", err))
++			t.Errorf("%s", onPolicy("Could not get scaled down StatefulSet: %v", err))
+ 		}
+ 		if set.Status.Replicas != 3 {
+-			t.Errorf(onPolicy("Failed to scale set back up once PVC was deleted"))
++			t.Errorf("%s", onPolicy("Failed to scale set back up once PVC was deleted"))
+ 		}
+ 	}
+ }
+diff --git a/pkg/controller/util/selectors/bimultimap_test.go b/pkg/controller/util/selectors/bimultimap_test.go
+index e0d23166ef0..cd3a4d00689 100644
+--- a/pkg/controller/util/selectors/bimultimap_test.go
++++ b/pkg/controller/util/selectors/bimultimap_test.go
+@@ -235,7 +235,7 @@ func TestAssociations(t *testing.T) {
+ 					// Run consistency check after every operation.
+ 					err := consistencyCheck(multimap)
+ 					if err != nil {
+-						t.Fatalf(err.Error())
++						t.Fatalf("%s", err.Error())
+ 					}
+ 				}
+ 				for _, expect := range tc.want {
+@@ -261,7 +261,7 @@ func TestEfficientAssociation(t *testing.T) {
+ 
+ 	err := forwardSelect(key("hpa-1"), key("pod-1"), key("pod-2"))(m)
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 	}
+ }
+ 
+diff --git a/pkg/controller/volume/attachdetach/cache/actual_state_of_world.go b/pkg/controller/volume/attachdetach/cache/actual_state_of_world.go
+index db79351be78..e9378d2efbd 100644
+--- a/pkg/controller/volume/attachdetach/cache/actual_state_of_world.go
++++ b/pkg/controller/volume/attachdetach/cache/actual_state_of_world.go
+@@ -531,7 +531,7 @@ func (asw *actualStateOfWorld) updateNodeStatusUpdateNeeded(nodeName types.NodeN
+ 		// should not happen
+ 		errMsg := fmt.Sprintf("Failed to set statusUpdateNeeded to needed %t, because nodeName=%q does not exist",
+ 			needed, nodeName)
+-		return fmt.Errorf(errMsg)
++		return fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	nodeToUpdate.statusUpdateNeeded = needed
+diff --git a/pkg/controller/volume/expand/expand_controller.go b/pkg/controller/volume/expand/expand_controller.go
+index 3c0bd7bd94b..c1792f608a5 100644
+--- a/pkg/controller/volume/expand/expand_controller.go
++++ b/pkg/controller/volume/expand/expand_controller.go
+@@ -267,14 +267,14 @@ func (expc *expandController) syncHandler(ctx context.Context, key string) error
+ 		if err != nil {
+ 			errorMsg := fmt.Sprintf("error getting CSI driver name for pvc %s, with error %v", key, err)
+ 			expc.recorder.Event(pvc, v1.EventTypeWarning, events.ExternalExpanding, errorMsg)
+-			return fmt.Errorf(errorMsg)
++			return fmt.Errorf("%s", errorMsg)
+ 		}
+ 
+ 		pvc, err := util.SetClaimResizer(pvc, csiResizerName, expc.kubeClient)
+ 		if err != nil {
+ 			errorMsg := fmt.Sprintf("error setting resizer annotation to pvc %s, with error %v", key, err)
+ 			expc.recorder.Event(pvc, v1.EventTypeWarning, events.ExternalExpanding, errorMsg)
+-			return fmt.Errorf(errorMsg)
++			return fmt.Errorf("%s", errorMsg)
+ 		}
+ 		return nil
+ 	}
+diff --git a/pkg/controller/volume/persistentvolume/pv_controller.go b/pkg/controller/volume/persistentvolume/pv_controller.go
+index 9ddb650f69d..527da14b5ff 100644
+--- a/pkg/controller/volume/persistentvolume/pv_controller.go
++++ b/pkg/controller/volume/persistentvolume/pv_controller.go
+@@ -1616,7 +1616,7 @@ func (ctrl *PersistentVolumeController) provisionClaimOperation(
+ 		strerr := fmt.Sprintf("plugin %q is not a CSI plugin. Only CSI plugin can provision a claim with a datasource", pluginName)
+ 		logger.V(2).Info(strerr)
+ 		ctrl.eventRecorder.Event(claim, v1.EventTypeWarning, events.ProvisioningFailed, strerr)
+-		return pluginName, fmt.Errorf(strerr)
++		return pluginName, fmt.Errorf("%s", strerr)
+ 
+ 	}
+ 	provisionerName := storageClass.Provisioner
+diff --git a/pkg/kubelet/cm/node_container_manager_linux.go b/pkg/kubelet/cm/node_container_manager_linux.go
+index 74221c67047..a4cce17d62b 100644
+--- a/pkg/kubelet/cm/node_container_manager_linux.go
++++ b/pkg/kubelet/cm/node_container_manager_linux.go
+@@ -117,7 +117,7 @@ func (cm *containerManagerImpl) enforceNodeAllocatableCgroups() error {
+ 		if err := enforceExistingCgroup(cm.cgroupManager, cm.cgroupManager.CgroupName(nc.SystemReservedCgroupName), nc.SystemReserved); err != nil {
+ 			message := fmt.Sprintf("Failed to enforce System Reserved Cgroup Limits on %q: %v", nc.SystemReservedCgroupName, err)
+ 			cm.recorder.Event(nodeRef, v1.EventTypeWarning, events.FailedNodeAllocatableEnforcement, message)
+-			return fmt.Errorf(message)
++			return fmt.Errorf("%s", message)
+ 		}
+ 		cm.recorder.Eventf(nodeRef, v1.EventTypeNormal, events.SuccessfulNodeAllocatableEnforcement, "Updated limits on system reserved cgroup %v", nc.SystemReservedCgroupName)
+ 	}
+@@ -126,7 +126,7 @@ func (cm *containerManagerImpl) enforceNodeAllocatableCgroups() error {
+ 		if err := enforceExistingCgroup(cm.cgroupManager, cm.cgroupManager.CgroupName(nc.KubeReservedCgroupName), nc.KubeReserved); err != nil {
+ 			message := fmt.Sprintf("Failed to enforce Kube Reserved Cgroup Limits on %q: %v", nc.KubeReservedCgroupName, err)
+ 			cm.recorder.Event(nodeRef, v1.EventTypeWarning, events.FailedNodeAllocatableEnforcement, message)
+-			return fmt.Errorf(message)
++			return fmt.Errorf("%s", message)
+ 		}
+ 		cm.recorder.Eventf(nodeRef, v1.EventTypeNormal, events.SuccessfulNodeAllocatableEnforcement, "Updated limits on kube reserved cgroup %v", nc.KubeReservedCgroupName)
+ 	}
+diff --git a/pkg/kubelet/kuberuntime/kuberuntime_container.go b/pkg/kubelet/kuberuntime/kuberuntime_container.go
+index 3fd849e4ae2..154d6529688 100644
+--- a/pkg/kubelet/kuberuntime/kuberuntime_container.go
++++ b/pkg/kubelet/kuberuntime/kuberuntime_container.go
+@@ -245,7 +245,7 @@ func (m *kubeGenericRuntimeManager) startContainer(ctx context.Context, podSandb
+ 		m.recordContainerEvent(pod, container, containerID, v1.EventTypeWarning, events.FailedToStartContainer, "Internal PreStartContainer hook failed: %v", s.Message())
+ 		return s.Message(), ErrPreStartHook
+ 	}
+-	m.recordContainerEvent(pod, container, containerID, v1.EventTypeNormal, events.CreatedContainer, fmt.Sprintf("Created container %s", container.Name))
++	m.recordContainerEvent(pod, container, containerID, v1.EventTypeNormal, events.CreatedContainer, "%s", fmt.Sprintf("Created container %s", container.Name))
+ 
+ 	// Step 3: start the container.
+ 	err = m.runtimeService.StartContainer(ctx, containerID)
+@@ -254,7 +254,7 @@ func (m *kubeGenericRuntimeManager) startContainer(ctx context.Context, podSandb
+ 		m.recordContainerEvent(pod, container, containerID, v1.EventTypeWarning, events.FailedToStartContainer, "Error: %v", s.Message())
+ 		return s.Message(), kubecontainer.ErrRunContainer
+ 	}
+-	m.recordContainerEvent(pod, container, containerID, v1.EventTypeNormal, events.StartedContainer, fmt.Sprintf("Started container %s", container.Name))
++	m.recordContainerEvent(pod, container, containerID, v1.EventTypeNormal, events.StartedContainer, "%s", fmt.Sprintf("Started container %s", container.Name))
+ 
+ 	// Symlink container logs to the legacy container log location for cluster logging
+ 	// support.
+@@ -723,7 +723,7 @@ func (m *kubeGenericRuntimeManager) killContainer(ctx context.Context, pod *v1.P
+ 	if len(message) == 0 {
+ 		message = fmt.Sprintf("Stopping container %s", containerSpec.Name)
+ 	}
+-	m.recordContainerEvent(pod, containerSpec, containerID.ID, v1.EventTypeNormal, events.KillingContainer, message)
++	m.recordContainerEvent(pod, containerSpec, containerID.ID, v1.EventTypeNormal, events.KillingContainer, "%s", message)
+ 
+ 	// Run the pre-stop lifecycle hooks if applicable and if there is enough time to run it
+ 	if containerSpec.Lifecycle != nil && containerSpec.Lifecycle.PreStop != nil && gracePeriod > 0 {
+diff --git a/pkg/kubelet/kuberuntime/logs/logs_test.go b/pkg/kubelet/kuberuntime/logs/logs_test.go
+index 965e1842ed5..1cede49e262 100644
+--- a/pkg/kubelet/kuberuntime/logs/logs_test.go
++++ b/pkg/kubelet/kuberuntime/logs/logs_test.go
+@@ -198,7 +198,7 @@ func TestReadLogs(t *testing.T) {
+ 			err = ReadLogs(context.TODO(), file.Name(), containerID, opts, fakeRuntimeService, stdoutBuf, stderrBuf)
+ 
+ 			if err != nil {
+-				t.Fatalf(err.Error())
++				t.Fatalf("%s", err.Error())
+ 			}
+ 			if stderrBuf.Len() > 0 {
+ 				t.Fatalf("Stderr: %v", stderrBuf.String())
+diff --git a/pkg/kubelet/nodeshutdown/storage_test.go b/pkg/kubelet/nodeshutdown/storage_test.go
+index 3ad3e39fb14..dadee4794de 100644
+--- a/pkg/kubelet/nodeshutdown/storage_test.go
++++ b/pkg/kubelet/nodeshutdown/storage_test.go
+@@ -60,7 +60,7 @@ func TestLocalStorage(t *testing.T) {
+ 		return
+ 	}
+ 	nowStr := now.Format(time.RFC3339Nano)
+-	wantRaw := fmt.Sprintf(`{"startTime":"` + nowStr + `","endTime":"` + nowStr + `"}`)
++	wantRaw := fmt.Sprintf("%s", `{"startTime":"`+nowStr+`","endTime":"`+nowStr+`"}`)
+ 	if string(raw) != wantRaw {
+ 		t.Errorf("got %s, want %s", string(raw), wantRaw)
+ 		return
+diff --git a/pkg/kubelet/pluginmanager/cache/desired_state_of_world.go b/pkg/kubelet/pluginmanager/cache/desired_state_of_world.go
+index 46d1c7d7653..14dca07332c 100644
+--- a/pkg/kubelet/pluginmanager/cache/desired_state_of_world.go
++++ b/pkg/kubelet/pluginmanager/cache/desired_state_of_world.go
+@@ -100,7 +100,7 @@ func (plugin *PluginInfo) GenerateMsg(prefixMsg, suffixMsg string) (simpleMsg, d
+ // that can be used in logs.
+ // The msg format follows the pattern "<prefixMsg> <plugin details>: <err> ",
+ func (plugin *PluginInfo) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(plugin.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", plugin.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for plugins to register
+@@ -108,7 +108,7 @@ func (plugin *PluginInfo) GenerateErrorDetailed(prefixMsg string, err error) (de
+ // The msg format follows the pattern "<prefixMsg> <plugin details>: <err> ".
+ func (plugin *PluginInfo) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := plugin.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ // Generates an error string with the format ": <err>" if err exists
+diff --git a/pkg/kubelet/prober/scale_test.go b/pkg/kubelet/prober/scale_test.go
+index 9b07ab851ec..deef17c24c5 100644
+--- a/pkg/kubelet/prober/scale_test.go
++++ b/pkg/kubelet/prober/scale_test.go
+@@ -80,7 +80,7 @@ func TestTCPPortExhaustion(t *testing.T) {
+ 		{"HTTP", true},
+ 	}
+ 	for _, tt := range tests {
+-		t.Run(fmt.Sprintf(tt.name), func(t *testing.T) {
++		t.Run(fmt.Sprintf("%s", tt.name), func(t *testing.T) {
+ 			testRootDir := ""
+ 			if tempDir, err := ioutil.TempDir("", "kubelet_test."); err != nil {
+ 				t.Fatalf("can't make a temp rootdir: %v", err)
+diff --git a/pkg/proxy/iptables/proxier_test.go b/pkg/proxy/iptables/proxier_test.go
+index 7e2793145bb..c4640c6b92f 100644
+--- a/pkg/proxy/iptables/proxier_test.go
++++ b/pkg/proxy/iptables/proxier_test.go
+@@ -170,7 +170,7 @@ func TestDeleteEndpointConnections(t *testing.T) {
+ 				// Second call may succeed or fail
+ 				if tc.simulatedErr != "" {
+ 					cmdOutput = ""
+-					simErr = fmt.Errorf(tc.simulatedErr)
++					simErr = fmt.Errorf("%s", tc.simulatedErr)
+ 				}
+ 				fcmd.CombinedOutputScript = append(fcmd.CombinedOutputScript,
+ 					func() ([]byte, []byte, error) { return []byte(cmdOutput), nil, simErr },
+diff --git a/pkg/scheduler/extender.go b/pkg/scheduler/extender.go
+index 8350e04c95a..f4abded86ed 100644
+--- a/pkg/scheduler/extender.go
++++ b/pkg/scheduler/extender.go
+@@ -287,7 +287,7 @@ func (h *HTTPExtender) Filter(
+ 		return nil, nil, nil, err
+ 	}
+ 	if result.Error != "" {
+-		return nil, nil, nil, fmt.Errorf(result.Error)
++		return nil, nil, nil, fmt.Errorf("%s", result.Error)
+ 	}
+ 
+ 	if h.nodeCacheCapable && result.NodeNames != nil {
+@@ -372,7 +372,7 @@ func (h *HTTPExtender) Bind(binding *v1.Binding) error {
+ 		return err
+ 	}
+ 	if result.Error != "" {
+-		return fmt.Errorf(result.Error)
++		return fmt.Errorf("%s", result.Error)
+ 	}
+ 	return nil
+ }
+diff --git a/pkg/scheduler/internal/cache/cache.go b/pkg/scheduler/internal/cache/cache.go
+index 0b60a82f9c2..17cbf120b2b 100644
+--- a/pkg/scheduler/internal/cache/cache.go
++++ b/pkg/scheduler/internal/cache/cache.go
+@@ -284,7 +284,7 @@ func (cache *cacheImpl) UpdateSnapshot(nodeSnapshot *Snapshot) error {
+ 		// We will try to recover by re-creating the lists for the next scheduling cycle, but still return an
+ 		// error to surface the problem, the error will likely cause a failure to the current scheduling cycle.
+ 		cache.updateNodeInfoSnapshotList(nodeSnapshot, true)
+-		return fmt.Errorf(errMsg)
++		return fmt.Errorf("%s", errMsg)
+ 	}
+ 
+ 	return nil
+diff --git a/pkg/scheduler/schedule_one_test.go b/pkg/scheduler/schedule_one_test.go
+index 4a8c22526e3..fb69f38a1ac 100644
+--- a/pkg/scheduler/schedule_one_test.go
++++ b/pkg/scheduler/schedule_one_test.go
+@@ -3125,7 +3125,7 @@ func setupTestSchedulerWithVolumeBinding(ctx context.Context, t *testing.T, volu
+ // end with a period.
+ func makePredicateError(failReason string) error {
+ 	s := fmt.Sprintf("0/1 nodes are available: %v.", failReason)
+-	return fmt.Errorf(s)
++	return fmt.Errorf("%s", s)
+ }
+ 
+ func mustNewPodInfo(t *testing.T, pod *v1.Pod) *framework.PodInfo {
+diff --git a/pkg/volume/downwardapi/downwardapi_test.go b/pkg/volume/downwardapi/downwardapi_test.go
+index c6d80910351..eed3f862065 100644
+--- a/pkg/volume/downwardapi/downwardapi_test.go
++++ b/pkg/volume/downwardapi/downwardapi_test.go
+@@ -322,7 +322,7 @@ func (step stepName) getName() string { return step.name }
+ func doVerifyLinesInFile(t *testing.T, volumePath, filename string, expected string) {
+ 	data, err := ioutil.ReadFile(filepath.Join(volumePath, filename))
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 	actualStr := string(data)
+@@ -358,7 +358,7 @@ type verifyMode struct {
+ func (step verifyMode) run(test *downwardAPITest) {
+ 	fileInfo, err := os.Stat(filepath.Join(test.volumePath, step.name))
+ 	if err != nil {
+-		test.t.Errorf(err.Error())
++		test.t.Errorf("%s", err.Error())
+ 		return
+ 	}
+ 
+diff --git a/pkg/volume/secret/secret.go b/pkg/volume/secret/secret.go
+index f1d2c9c59ff..0d89877f267 100644
+--- a/pkg/volume/secret/secret.go
++++ b/pkg/volume/secret/secret.go
+@@ -283,7 +283,7 @@ func MakePayload(mappings []v1.KeyToPath, secret *v1.Secret, defaultMode *int32,
+ 				}
+ 				errMsg := fmt.Sprintf("references non-existent secret key: %s", ktp.Key)
+ 				klog.Errorf(errMsg)
+-				return nil, fmt.Errorf(errMsg)
++				return nil, fmt.Errorf("%s", errMsg)
+ 			}
+ 
+ 			fileProjection.Data = []byte(content)
+diff --git a/pkg/volume/util/operationexecutor/operation_executor.go b/pkg/volume/util/operationexecutor/operation_executor.go
+index 502d1bd8ec4..d7b69c828e0 100644
+--- a/pkg/volume/util/operationexecutor/operation_executor.go
++++ b/pkg/volume/util/operationexecutor/operation_executor.go
+@@ -358,13 +358,13 @@ func (volume *VolumeToAttach) GenerateMsg(prefixMsg, suffixMsg string) (simpleMs
+ 
+ // GenerateErrorDetailed returns detailed errors for volumes to attach
+ func (volume *VolumeToAttach) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for volumes to attach
+ func (volume *VolumeToAttach) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := volume.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ // String combines key fields of the volume for logging in text format.
+@@ -520,13 +520,13 @@ func (volume *VolumeToMount) GenerateMsg(prefixMsg, suffixMsg string) (simpleMsg
+ 
+ // GenerateErrorDetailed returns detailed errors for volumes to mount
+ func (volume *VolumeToMount) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for volumes to mount
+ func (volume *VolumeToMount) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := volume.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ // AttachedVolume represents a volume that is attached to a node.
+@@ -582,13 +582,13 @@ func (volume *AttachedVolume) GenerateMsg(prefixMsg, suffixMsg string) (simpleMs
+ 
+ // GenerateErrorDetailed returns detailed errors for attached volumes
+ func (volume *AttachedVolume) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for attached volumes
+ func (volume *AttachedVolume) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := volume.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ // String combines key fields of the volume for logging in text format.
+@@ -754,13 +754,13 @@ func (volume *MountedVolume) GenerateMsg(prefixMsg, suffixMsg string) (simpleMsg
+ 
+ // GenerateErrorDetailed returns simple and detailed errors for mounted volumes
+ func (volume *MountedVolume) GenerateErrorDetailed(prefixMsg string, err error) (detailedErr error) {
+-	return fmt.Errorf(volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
++	return fmt.Errorf("%s", volume.GenerateMsgDetailed(prefixMsg, errSuffix(err)))
+ }
+ 
+ // GenerateError returns simple and detailed errors for mounted volumes
+ func (volume *MountedVolume) GenerateError(prefixMsg string, err error) (simpleErr, detailedErr error) {
+ 	simpleMsg, detailedMsg := volume.GenerateMsg(prefixMsg, errSuffix(err))
+-	return fmt.Errorf(simpleMsg), fmt.Errorf(detailedMsg)
++	return fmt.Errorf("%s", simpleMsg), fmt.Errorf("%s", detailedMsg)
+ }
+ 
+ type operationExecutor struct {
+diff --git a/pkg/volume/util/recyclerclient/recycler_client.go b/pkg/volume/util/recyclerclient/recycler_client.go
+index b7197dbdfe4..13e89add6cb 100644
+--- a/pkg/volume/util/recyclerclient/recycler_client.go
++++ b/pkg/volume/util/recyclerclient/recycler_client.go
+@@ -128,7 +128,7 @@ func waitForPod(pod *v1.Pod, recyclerClient recyclerClient, podCh <-chan watch.E
+ 				}
+ 				if pod.Status.Phase == v1.PodFailed {
+ 					if pod.Status.Message != "" {
+-						return fmt.Errorf(pod.Status.Message)
++						return fmt.Errorf("%s", pod.Status.Message)
+ 					}
+ 					return fmt.Errorf("pod failed, pod.Status.Message unknown")
+ 				}
+diff --git a/pkg/volume/util/subpath/subpath_linux_test.go b/pkg/volume/util/subpath/subpath_linux_test.go
+index 86f24da11ff..d7674bbef21 100644
+--- a/pkg/volume/util/subpath/subpath_linux_test.go
++++ b/pkg/volume/util/subpath/subpath_linux_test.go
+@@ -259,7 +259,7 @@ func TestSafeMakeDir(t *testing.T) {
+ 		t.Run(test.name, func(t *testing.T) {
+ 			base, err := ioutil.TempDir("", "safe-make-dir-"+test.name+"-")
+ 			if err != nil {
+-				t.Fatalf(err.Error())
++				t.Fatalf("%s", err.Error())
+ 			}
+ 			defer os.RemoveAll(base)
+ 			test.prepare(base)
+@@ -385,7 +385,7 @@ func TestRemoveEmptyDirs(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "remove-empty-dirs-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 		if err = test.prepare(base); err != nil {
+ 			os.RemoveAll(base)
+@@ -615,7 +615,7 @@ func TestCleanSubPaths(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "clean-subpaths-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 		mounts, err := test.prepare(base)
+ 		if err != nil {
+@@ -872,7 +872,7 @@ func TestBindSubPath(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "bind-subpath-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 
+ 		mounts, volPath, subPath, err := test.prepare(base)
+@@ -986,7 +986,7 @@ func TestSubpath_PrepareSafeSubpath(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "bind-subpath-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 		defer os.RemoveAll(base)
+ 
+@@ -1220,7 +1220,7 @@ func TestSafeOpen(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "safe-open-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 
+ 		test.prepare(base)
+@@ -1367,7 +1367,7 @@ func TestFindExistingPrefix(t *testing.T) {
+ 		klog.V(4).Infof("test %q", test.name)
+ 		base, err := ioutil.TempDir("", "find-prefix-"+test.name+"-")
+ 		if err != nil {
+-			t.Fatalf(err.Error())
++			t.Fatalf("%s", err.Error())
+ 		}
+ 		test.prepare(base)
+ 		path := filepath.Join(base, test.path)
+diff --git a/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/validation/validation_test.go b/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/validation/validation_test.go
+index 7bbeba3eae5..30db90830fc 100644
+--- a/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/validation/validation_test.go
++++ b/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/validation/validation_test.go
+@@ -620,7 +620,7 @@ func TestValidateCustomResource(t *testing.T) {
+ 				}
+ 				errs, _ := celValidator.Validate(context.TODO(), nil, structural, obj, oldObject, celconfig.RuntimeCELCostBudget)
+ 				if len(errs) > 0 {
+-					t.Errorf(errs.ToAggregate().Error())
++					t.Errorf("%s", errs.ToAggregate().Error())
+ 				}
+ 			}
+ 			for i, failingObject := range tt.failingObjects {
+diff --git a/staging/src/k8s.io/apiserver/pkg/endpoints/apiserver_test.go b/staging/src/k8s.io/apiserver/pkg/endpoints/apiserver_test.go
+index f3003119cee..b3d40b03380 100644
+--- a/staging/src/k8s.io/apiserver/pkg/endpoints/apiserver_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/endpoints/apiserver_test.go
+@@ -2824,7 +2824,7 @@ func TestDeleteWithOptions(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("unexpected error: %v", err)
+ 		}
+-		t.Logf(string(s))
++		t.Logf("%s", string(s))
+ 	}
+ 	if simpleStorage.deleted != ID {
+ 		t.Errorf("Unexpected delete: %s, expected %s", simpleStorage.deleted, ID)
+@@ -2864,7 +2864,7 @@ func TestDeleteWithOptionsQuery(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("unexpected error: %v", err)
+ 		}
+-		t.Logf(string(s))
++		t.Logf("%s", string(s))
+ 	}
+ 	if simpleStorage.deleted != ID {
+ 		t.Fatalf("Unexpected delete: %s, expected %s", simpleStorage.deleted, ID)
+@@ -2907,7 +2907,7 @@ func TestDeleteWithOptionsQueryAndBody(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("unexpected error: %v", err)
+ 		}
+-		t.Logf(string(s))
++		t.Logf("%s", string(s))
+ 	}
+ 	if simpleStorage.deleted != ID {
+ 		t.Errorf("Unexpected delete: %s, expected %s", simpleStorage.deleted, ID)
+diff --git a/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/errors.go b/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/errors.go
+index d13bee4d223..3440f1d825f 100644
+--- a/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/errors.go
++++ b/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/errors.go
+@@ -45,7 +45,7 @@ func Forbidden(ctx context.Context, attributes authorizer.Attributes, w http.Res
+ 	}
+ 	gv := schema.GroupVersion{Group: attributes.GetAPIGroup(), Version: attributes.GetAPIVersion()}
+ 	gr := schema.GroupResource{Group: attributes.GetAPIGroup(), Resource: attributes.GetResource()}
+-	ErrorNegotiated(apierrors.NewForbidden(gr, attributes.GetName(), fmt.Errorf(errMsg)), s, gv, w, req)
++	ErrorNegotiated(apierrors.NewForbidden(gr, attributes.GetName(), fmt.Errorf("%s", errMsg)), s, gv, w, req)
+ }
+ 
+ func forbiddenMessage(attributes authorizer.Attributes) string {
+diff --git a/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/writers_test.go b/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/writers_test.go
+index febb88a7da2..8a727c47e1f 100644
+--- a/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/writers_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/responsewriters/writers_test.go
+@@ -329,7 +329,7 @@ func TestSerializeObject(t *testing.T) {
+ 			compressionEnabled: true,
+ 			statusCode:         http.StatusInternalServerError,
+ 			out:                smallPayload,
+-			outErrs:            []error{fmt.Errorf(string(largePayload)), fmt.Errorf("bad2")},
++			outErrs:            []error{fmt.Errorf("%s", string(largePayload)), fmt.Errorf("bad2")},
+ 			mediaType:          "application/json",
+ 			req: &http.Request{
+ 				Header: http.Header{
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_whitebox_test.go b/staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_whitebox_test.go
+index 0948a96e453..8636e641c64 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_whitebox_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_whitebox_test.go
+@@ -1270,7 +1270,7 @@ func verifyEvents(t *testing.T, w watch.Interface, events []watch.Event, strictO
+ 			if !valid {
+ 				t.Logf("(called from line %d)", line)
+ 				for _, err := range errors {
+-					t.Errorf(err)
++					t.Errorf("%s", err)
+ 				}
+ 			}
+ 		}
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/json.go b/staging/src/k8s.io/cli-runtime/pkg/printers/json.go
+index 8ab2235f8b2..36c30a20512 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/json.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/json.go
+@@ -36,13 +36,13 @@ func (p *JSONPrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	switch obj := obj.(type) {
+ 	case *metav1.WatchEvent:
+ 		if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj.Object.Object)).Type().PkgPath()) {
+-			return fmt.Errorf(InternalObjectPrinterErr)
++			return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 		}
+ 		data, err := json.Marshal(obj)
+ 		if err != nil {
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/jsonpath.go b/staging/src/k8s.io/cli-runtime/pkg/printers/jsonpath.go
+index 769960d6677..03490637c7e 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/jsonpath.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/jsonpath.go
+@@ -119,7 +119,7 @@ func (j *JSONPathPrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	var queryObj interface{} = obj
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/name.go b/staging/src/k8s.io/cli-runtime/pkg/printers/name.go
+index 086166af272..f46e78f3850 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/name.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/name.go
+@@ -52,7 +52,7 @@ func (p *NamePrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	if meta.IsListType(obj) {
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/template.go b/staging/src/k8s.io/cli-runtime/pkg/printers/template.go
+index ccff542262c..b9813395a10 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/template.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/template.go
+@@ -61,7 +61,7 @@ func (p *GoTemplatePrinter) AllowMissingKeys(allow bool) {
+ // PrintObj formats the obj with the Go Template.
+ func (p *GoTemplatePrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	var data []byte
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/printers/yaml.go b/staging/src/k8s.io/cli-runtime/pkg/printers/yaml.go
+index 9c444bdc265..ec16ebe28d7 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/printers/yaml.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/printers/yaml.go
+@@ -42,7 +42,7 @@ func (p *YAMLPrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(InternalObjectPrinterErr)
++		return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 	}
+ 
+ 	count := atomic.AddInt64(&p.printCount, 1)
+@@ -55,7 +55,7 @@ func (p *YAMLPrinter) PrintObj(obj runtime.Object, w io.Writer) error {
+ 	switch obj := obj.(type) {
+ 	case *metav1.WatchEvent:
+ 		if InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj.Object.Object)).Type().PkgPath()) {
+-			return fmt.Errorf(InternalObjectPrinterErr)
++			return fmt.Errorf("%s", InternalObjectPrinterErr)
+ 		}
+ 		data, err := yaml.Marshal(obj)
+ 		if err != nil {
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/resource/builder.go b/staging/src/k8s.io/cli-runtime/pkg/resource/builder.go
+index fac3d02390c..06509e14ae0 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/resource/builder.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/resource/builder.go
+@@ -1021,7 +1021,7 @@ func (b *Builder) visitByResource() *Result {
+ 				if b.allNamespace {
+ 					errMsg = "a resource cannot be retrieved by name across all namespaces"
+ 				}
+-				return result.withError(fmt.Errorf(errMsg))
++				return result.withError(fmt.Errorf("%s", errMsg))
+ 			}
+ 		}
+ 
+@@ -1084,7 +1084,7 @@ func (b *Builder) visitByName() *Result {
+ 			if b.allNamespace {
+ 				errMsg = "a resource cannot be retrieved by name across all namespaces"
+ 			}
+-			return result.withError(fmt.Errorf(errMsg))
++			return result.withError(fmt.Errorf("%s", errMsg))
+ 		}
+ 	}
+ 
+diff --git a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_test.go b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_test.go
+index c4530254a31..bd49f7144b2 100644
+--- a/staging/src/k8s.io/cli-runtime/pkg/resource/builder_test.go
++++ b/staging/src/k8s.io/cli-runtime/pkg/resource/builder_test.go
+@@ -1874,7 +1874,7 @@ func TestHasNames(t *testing.T) {
+ 			name:            "test8",
+ 			args:            []string{"rc/foo", "bar"},
+ 			expectedHasName: false,
+-			expectedError:   fmt.Errorf("there is no need to specify a resource type as a separate argument when passing arguments in resource/name form (e.g. '" + basename + " get resource/<resource_name>' instead of '" + basename + " get resource resource/<resource_name>'"),
++			expectedError:   fmt.Errorf("%s", "there is no need to specify a resource type as a separate argument when passing arguments in resource/name form (e.g. '"+basename+" get resource/<resource_name>' instead of '"+basename+" get resource resource/<resource_name>'"),
+ 		},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/staging/src/k8s.io/client-go/rest/client_test.go b/staging/src/k8s.io/client-go/rest/client_test.go
+index 6b359aa7cef..9c712e92fd2 100644
+--- a/staging/src/k8s.io/client-go/rest/client_test.go
++++ b/staging/src/k8s.io/client-go/rest/client_test.go
+@@ -300,7 +300,7 @@ func TestHTTPProxy(t *testing.T) {
+ 	}))
+ 	defer testProxyServer.Close()
+ 
+-	t.Logf(testProxyServer.URL)
++	t.Logf("%s", testProxyServer.URL)
+ 
+ 	u, err := url.Parse(testProxyServer.URL)
+ 	if err != nil {
+diff --git a/staging/src/k8s.io/client-go/tools/remotecommand/v4.go b/staging/src/k8s.io/client-go/tools/remotecommand/v4.go
+index 69ca934a0d7..66d4db4ae9d 100644
+--- a/staging/src/k8s.io/client-go/tools/remotecommand/v4.go
++++ b/staging/src/k8s.io/client-go/tools/remotecommand/v4.go
+@@ -115,5 +115,5 @@ func (d *errorDecoderV4) decode(message []byte) error {
+ 		return errors.New("error stream protocol error: unknown error")
+ 	}
+ 
+-	return fmt.Errorf(status.Message)
++	return fmt.Errorf("%s", status.Message)
+ }
+diff --git a/staging/src/k8s.io/client-go/transport/cache_test.go b/staging/src/k8s.io/client-go/transport/cache_test.go
+index f2e455ccb04..07a25e99959 100644
+--- a/staging/src/k8s.io/client-go/transport/cache_test.go
++++ b/staging/src/k8s.io/client-go/transport/cache_test.go
+@@ -159,7 +159,7 @@ func TestTLSConfigKey(t *testing.T) {
+ 
+ 			shouldCacheA := valueA.Proxy == nil
+ 			if shouldCacheA != canCacheA {
+-				t.Errorf("Unexpected canCache=false for " + nameA)
++				t.Errorf("%s", "Unexpected canCache=false for "+nameA)
+ 			}
+ 
+ 			configIsNotEmpty := !reflect.DeepEqual(*valueA, Config{})
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/attach/attach.go b/staging/src/k8s.io/kubectl/pkg/cmd/attach/attach.go
+index e403b5208f5..01b583198b4 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/attach/attach.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/attach/attach.go
+@@ -181,7 +181,7 @@ func (o *AttachOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, args []s
+ 
+ 	o.GetPodTimeout, err = cmdutil.GetPodRunningTimeoutFlag(cmd)
+ 	if err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 
+ 	o.Builder = f.NewBuilder
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go b/staging/src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go
+index 383f34df62f..bc161757a17 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/cp/cp_test.go
+@@ -988,6 +988,6 @@ func cmpFileData(t *testing.T, filePath, data string) {
+ type testWriter testing.T
+ 
+ func (t *testWriter) Write(p []byte) (n int, err error) {
+-	t.Logf(string(p))
++	t.Logf("%s", string(p))
+ 	return len(p), nil
+ }
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/create/create_service.go b/staging/src/k8s.io/kubectl/pkg/cmd/create/create_service.go
+index 84863b347ba..e46891b19cc 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/create/create_service.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/create/create_service.go
+@@ -397,12 +397,12 @@ func parsePorts(portString string) (int32, intstr.IntOrString, error) {
+ 	var targetPort intstr.IntOrString
+ 	if portNum, err := strconv.Atoi(portStringSlice[1]); err != nil {
+ 		if errs := validation.IsValidPortName(portStringSlice[1]); len(errs) != 0 {
+-			return 0, intstr.FromInt(0), fmt.Errorf(strings.Join(errs, ","))
++			return 0, intstr.FromInt(0), fmt.Errorf("%s", strings.Join(errs, ","))
+ 		}
+ 		targetPort = intstr.FromString(portStringSlice[1])
+ 	} else {
+ 		if errs := validation.IsValidPortNum(portNum); len(errs) != 0 {
+-			return 0, intstr.FromInt(0), fmt.Errorf(strings.Join(errs, ","))
++			return 0, intstr.FromInt(0), fmt.Errorf("%s", strings.Join(errs, ","))
+ 		}
+ 		targetPort = intstr.FromInt(portNum)
+ 	}
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/diff/diff.go b/staging/src/k8s.io/kubectl/pkg/cmd/diff/diff.go
+index 4f1f37f434f..316ad980915 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/diff/diff.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/diff/diff.go
+@@ -158,7 +158,7 @@ func NewCmdDiff(f cmdutil.Factory, streams genericclioptions.IOStreams) *cobra.C
+ 	// command it means changes were found.
+ 	// Thus, it should return status code greater than 1.
+ 	cmd.SetFlagErrorFunc(func(command *cobra.Command, err error) error {
+-		cmdutil.CheckDiffErr(cmdutil.UsageErrorf(cmd, err.Error()))
++		cmdutil.CheckDiffErr(cmdutil.UsageErrorf(cmd, "%s", err.Error()))
+ 		return nil
+ 	})
+ 
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/drain/drain.go b/staging/src/k8s.io/kubectl/pkg/cmd/drain/drain.go
+index 9e6cd4958fa..c15f3088239 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/drain/drain.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/drain/drain.go
+@@ -214,7 +214,7 @@ func (o *DrainCmdOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, args [
+ 	var err error
+ 
+ 	if len(args) == 0 && !cmd.Flags().Changed("selector") {
+-		return cmdutil.UsageErrorf(cmd, fmt.Sprintf("USAGE: %s [flags]", cmd.Use))
++		return cmdutil.UsageErrorf(cmd, "%s", fmt.Sprintf("USAGE: %s [flags]", cmd.Use))
+ 	}
+ 	if len(args) > 0 && len(o.drainer.Selector) > 0 {
+ 		return cmdutil.UsageErrorf(cmd, "error: cannot specify both a node name and a --selector option")
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/exec/exec.go b/staging/src/k8s.io/kubectl/pkg/cmd/exec/exec.go
+index 3c312fac121..dc5acc3306f 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/exec/exec.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/exec/exec.go
+@@ -200,7 +200,7 @@ func (p *ExecOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, argsIn []s
+ 
+ 	p.GetPodTimeout, err = cmdutil.GetPodRunningTimeoutFlag(cmd)
+ 	if err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 
+ 	p.Builder = f.NewBuilder
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/get/customcolumn.go b/staging/src/k8s.io/kubectl/pkg/cmd/get/customcolumn.go
+index 38024cfa5db..c988e18ca2d 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/get/customcolumn.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/get/customcolumn.go
+@@ -161,7 +161,7 @@ func (s *CustomColumnsPrinter) PrintObj(obj runtime.Object, out io.Writer) error
+ 	// we need an actual value in order to retrieve the package path for an object.
+ 	// using reflect.Indirect indiscriminately is valid here, as all runtime.Objects are supposed to be pointers.
+ 	if printers.InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(obj)).Type().PkgPath()) {
+-		return fmt.Errorf(printers.InternalObjectPrinterErr)
++		return fmt.Errorf("%s", printers.InternalObjectPrinterErr)
+ 	}
+ 
+ 	if _, found := out.(*tabwriter.Writer); !found {
+@@ -210,7 +210,7 @@ func (s *CustomColumnsPrinter) printOneObject(obj runtime.Object, parsers []*jso
+ 	switch u := obj.(type) {
+ 	case *metav1.WatchEvent:
+ 		if printers.InternalObjectPreventer.IsForbidden(reflect.Indirect(reflect.ValueOf(u.Object.Object)).Type().PkgPath()) {
+-			return fmt.Errorf(printers.InternalObjectPrinterErr)
++			return fmt.Errorf("%s", printers.InternalObjectPrinterErr)
+ 		}
+ 		unstructuredObject, err := runtime.DefaultUnstructuredConverter.ToUnstructured(u.Object.Object)
+ 		if err != nil {
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/get/get.go b/staging/src/k8s.io/kubectl/pkg/cmd/get/get.go
+index c7426bd0f9f..31421852b2c 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/get/get.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/get/get.go
+@@ -280,7 +280,7 @@ func (o *GetOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, args []stri
+ 				usageString = fmt.Sprintf("%s\nUse \"%s explain <resource>\" for a detailed description of that resource (e.g. %[2]s explain pods).", usageString, fullCmdName)
+ 			}
+ 
+-			return cmdutil.UsageErrorf(cmd, usageString)
++			return cmdutil.UsageErrorf(cmd, "%s", usageString)
+ 		}
+ 	}
+ 
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/portforward/portforward.go b/staging/src/k8s.io/kubectl/pkg/cmd/portforward/portforward.go
+index baff6b5b469..b582c2646fe 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/portforward/portforward.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/portforward/portforward.go
+@@ -308,7 +308,7 @@ func (o *PortForwardOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, arg
+ 
+ 	getPodTimeout, err := cmdutil.GetPodRunningTimeoutFlag(cmd)
+ 	if err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 
+ 	resourceName := args[0]
+diff --git a/staging/src/k8s.io/kubectl/pkg/cmd/taint/taint.go b/staging/src/k8s.io/kubectl/pkg/cmd/taint/taint.go
+index eab09551bc2..29140ad2619 100644
+--- a/staging/src/k8s.io/kubectl/pkg/cmd/taint/taint.go
++++ b/staging/src/k8s.io/kubectl/pkg/cmd/taint/taint.go
+@@ -182,7 +182,7 @@ func (o *TaintOptions) Complete(f cmdutil.Factory, cmd *cobra.Command, args []st
+ 	}
+ 
+ 	if o.taintsToAdd, o.taintsToRemove, err = parseTaints(taintArgs); err != nil {
+-		return cmdutil.UsageErrorf(cmd, err.Error())
++		return cmdutil.UsageErrorf(cmd, "%s", err.Error())
+ 	}
+ 	o.builder = f.NewBuilder().
+ 		WithScheme(scheme.Scheme, scheme.Scheme.PrioritizedVersionsAllGroups()...).
+diff --git a/staging/src/k8s.io/kubectl/pkg/describe/describe_test.go b/staging/src/k8s.io/kubectl/pkg/describe/describe_test.go
+index 8841c0ef132..99c8702a89c 100644
+--- a/staging/src/k8s.io/kubectl/pkg/describe/describe_test.go
++++ b/staging/src/k8s.io/kubectl/pkg/describe/describe_test.go
+@@ -3169,8 +3169,8 @@ Events:       <none>
+ 				t.Errorf("unexpected error: %v", err)
+ 			}
+ 			if out != test.output {
+-				t.Logf(out)
+-				t.Logf(test.output)
++				t.Logf("%s", out)
++				t.Logf("%s", test.output)
+ 				t.Errorf("expected: \n%q\n but got output: \n%q\n", test.output, out)
+ 			}
+ 		})
+@@ -4791,7 +4791,7 @@ Parameters:
+ 				t.Errorf("unexpected error: %v", err)
+ 			}
+ 			if out != expectedOut {
+-				t.Logf(out)
++				t.Logf("%s", out)
+ 				t.Errorf("expected : %q\n but got output:\n %q", test.output, out)
+ 			}
+ 		})
+@@ -5621,7 +5621,7 @@ Events:         <none>` + "\n",
+ 				t.Errorf("unexpected error: %v", err)
+ 			}
+ 			if out != tc.output {
+-				t.Logf(out)
++				t.Logf("%s", out)
+ 				t.Errorf("expected :\n%s\nbut got output:\n%s", tc.output, out)
+ 			}
+ 		})
+diff --git a/staging/src/k8s.io/kubectl/pkg/util/templates/help_flags_printer.go b/staging/src/k8s.io/kubectl/pkg/util/templates/help_flags_printer.go
+index fdfdf08eeb1..e28b8efc1af 100644
+--- a/staging/src/k8s.io/kubectl/pkg/util/templates/help_flags_printer.go
++++ b/staging/src/k8s.io/kubectl/pkg/util/templates/help_flags_printer.go
+@@ -62,7 +62,7 @@ func (p *HelpFlagPrinter) PrintHelpFlag(flag *flag.Flag) {
+ 	}
+ 	appendTabStr := strings.ReplaceAll(wrappedStr, "\n", "\n\t")
+ 
+-	fmt.Fprintf(p.out, appendTabStr+"\n\n")
++	fmt.Fprintf(p.out, "%s", appendTabStr+"\n\n")
+ }
+ 
+ // writeFlag will output the help flag based
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_backoff_test.go b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_backoff_test.go
+index 8fdab88f5f7..875b2d869e8 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_backoff_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_backoff_test.go
+@@ -256,8 +256,8 @@ func TestCreateOrUpdateLB(t *testing.T) {
+ 			expectedErr: fmt.Errorf("Retriable: false, RetryAfter: 0s, HTTPStatusCode: 0, RawError: %w", fmt.Errorf("canceledandsupersededduetoanotheroperation")),
+ 		},
+ 		{
+-			clientErr:   &retry.Error{RawError: fmt.Errorf(referencedResourceNotProvisionedRawErrorString)},
+-			expectedErr: fmt.Errorf("Retriable: false, RetryAfter: 0s, HTTPStatusCode: 0, RawError: %w", fmt.Errorf(referencedResourceNotProvisionedRawErrorString)),
++			clientErr:   &retry.Error{RawError: fmt.Errorf("%s", referencedResourceNotProvisionedRawErrorString)},
++			expectedErr: fmt.Errorf("Retriable: false, RetryAfter: 0s, HTTPStatusCode: 0, RawError: %w", fmt.Errorf("%s", referencedResourceNotProvisionedRawErrorString)),
+ 		},
+ 	}
+ 
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_controller_common_test.go b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_controller_common_test.go
+index 5efb685a2e9..afbf8adfe27 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_controller_common_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_controller_common_test.go
+@@ -818,7 +818,7 @@ func TestIsInstanceNotFoundError(t *testing.T) {
+ 	}
+ 
+ 	for i, test := range testCases {
+-		result := isInstanceNotFoundError(fmt.Errorf(test.errMsg))
++		result := isInstanceNotFoundError(fmt.Errorf("%s", test.errMsg))
+ 		assert.Equal(t, test.expectedResult, result, "TestCase[%d]", i, result)
+ 	}
+ }
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_instances_test.go b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_instances_test.go
+index c699d5c9d64..527aaf2eed7 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/azure/azure_instances_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/azure/azure_instances_test.go
+@@ -214,7 +214,7 @@ func TestInstanceID(t *testing.T) {
+ 		mux := http.NewServeMux()
+ 		mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+ 			if test.metadataTemplate != "" {
+-				fmt.Fprintf(w, test.metadataTemplate)
++				fmt.Fprintf(w, "%s", test.metadataTemplate)
+ 			} else {
+ 				fmt.Fprintf(w, "{\"compute\":{\"name\":\"%s\",\"VMScaleSetName\":\"%s\",\"subscriptionId\":\"subscription\",\"resourceGroupName\":\"rg\"}}", test.metadataName, test.vmssName)
+ 			}
+@@ -594,7 +594,7 @@ func TestNodeAddresses(t *testing.T) {
+ 			}
+ 
+ 			if test.metadataTemplate != "" {
+-				fmt.Fprintf(w, test.metadataTemplate)
++				fmt.Fprintf(w, "%s", test.metadataTemplate)
+ 			} else {
+ 				if test.loadBalancerSku == "standard" {
+ 					fmt.Fprintf(w, metadataTemplate, test.metadataName, test.ipV4, "", test.ipV6, "")
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer_utils_test.go b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer_utils_test.go
+index 3871eeb5fb1..63a4549a747 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer_utils_test.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_loadbalancer_utils_test.go
+@@ -304,7 +304,7 @@ func checkEvent(t *testing.T, recorder *record.FakeRecorder, expected string, sh
+ 	select {
+ 	case received := <-recorder.Events:
+ 		if strings.HasPrefix(received, expected) != shouldMatch {
+-			t.Errorf(received)
++			t.Errorf("%s", received)
+ 			if shouldMatch {
+ 				t.Errorf("Should receive message \"%v\" but got \"%v\".", expected, received)
+ 			} else {
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/vsphere/shared_datastore.go b/staging/src/k8s.io/legacy-cloud-providers/vsphere/shared_datastore.go
+index 45bf8d8d657..876bdf599b7 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/vsphere/shared_datastore.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/vsphere/shared_datastore.go
+@@ -97,7 +97,7 @@ func (shared *sharedDatastore) getSharedDatastore(ctcx context.Context) (*vclib.
+ 		if err != nil {
+ 			msg := fmt.Sprintf("error finding attached hosts to datastore %s: %v", datastoreInfo.Name(), err)
+ 			klog.Error(msg)
+-			return nil, fmt.Errorf(msg)
++			return nil, fmt.Errorf("%s", msg)
+ 		}
+ 		if shared.isIncluded(dataStoreHosts, nodeHosts) {
+ 			return datastoreInfo, nil
+@@ -163,7 +163,7 @@ func (shared *sharedDatastore) getNodeHosts(ctx context.Context, nodes []NodeInf
+ 		if vmo.Summary.Runtime.Host == nil {
+ 			msg := fmt.Sprintf("SharedHost.getNodeHosts: no host associated with vm %s", vmo.Name)
+ 			klog.Error(msg)
+-			return nil, fmt.Errorf(msg)
++			return nil, fmt.Errorf("%s", msg)
+ 		}
+ 		hostRefs = append(hostRefs, vmo.Summary.Runtime.Host.Reference())
+ 	}
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere_util.go b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere_util.go
+index db4f361f024..f3a101efd2c 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere_util.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/vsphere/vsphere_util.go
+@@ -139,7 +139,7 @@ func getSharedDatastoresInK8SCluster(ctx context.Context, nodeManager *NodeManag
+ 	if len(nodeVmDetails) == 0 {
+ 		msg := fmt.Sprintf("Kubernetes node nodeVmDetail details is empty. nodeVmDetails : %+v", nodeVmDetails)
+ 		klog.Error(msg)
+-		return nil, fmt.Errorf(msg)
++		return nil, fmt.Errorf("%s", msg)
+ 	}
+ 	var sharedDatastores []*vclib.DatastoreInfo
+ 	for _, nodeVmDetail := range nodeVmDetails {
+diff --git a/staging/src/k8s.io/mount-utils/mount_linux.go b/staging/src/k8s.io/mount-utils/mount_linux.go
+index f0125fcb489..555654f67a4 100644
+--- a/staging/src/k8s.io/mount-utils/mount_linux.go
++++ b/staging/src/k8s.io/mount-utils/mount_linux.go
+@@ -522,7 +522,7 @@ func (mounter *SafeFormatAndMount) formatAndMountSensitive(source string, target
+ 			sensitiveOptionsLog := sanitizedOptionsForLogging(options, sensitiveOptions)
+ 			detailedErr := fmt.Sprintf("format of disk %q failed: type:(%q) target:(%q) options:(%q) errcode:(%v) output:(%v) ", source, fstype, target, sensitiveOptionsLog, err, string(output))
+ 			klog.Error(detailedErr)
+-			return NewMountError(FormatFailed, detailedErr)
++			return NewMountError(FormatFailed, "%s", detailedErr)
+ 		}
+ 
+ 		klog.Infof("Disk successfully formatted (mkfs): %s - %s %s", fstype, source, target)
+@@ -545,7 +545,7 @@ func (mounter *SafeFormatAndMount) formatAndMountSensitive(source string, target
+ 	// Mount the disk
+ 	klog.V(4).Infof("Attempting to mount disk %s in %s format at %s", source, fstype, target)
+ 	if err := mounter.MountSensitive(source, target, fstype, options, sensitiveOptions); err != nil {
+-		return NewMountError(mountErrorValue, err.Error())
++		return NewMountError(mountErrorValue, "%s", err.Error())
+ 	}
+ 
+ 	return nil
+diff --git a/test/e2e/framework/framework.go b/test/e2e/framework/framework.go
+index ecd54705939..6ce0418b987 100644
+--- a/test/e2e/framework/framework.go
++++ b/test/e2e/framework/framework.go
+@@ -384,7 +384,7 @@ func (f *Framework) AfterEach(ctx context.Context) {
+ 			for namespaceKey, namespaceErr := range nsDeletionErrors {
+ 				messages = append(messages, fmt.Sprintf("Couldn't delete ns: %q: %s (%#v)", namespaceKey, namespaceErr, namespaceErr))
+ 			}
+-			Failf(strings.Join(messages, ","))
++			Failf("%s", strings.Join(messages, ","))
+ 		}
+ 	}()
+ 
+diff --git a/test/e2e/framework/node/resource.go b/test/e2e/framework/node/resource.go
+index a8b166c6574..82e75825e33 100644
+--- a/test/e2e/framework/node/resource.go
++++ b/test/e2e/framework/node/resource.go
+@@ -822,6 +822,6 @@ func verifyThatTaintIsGone(ctx context.Context, c clientset.Interface, nodeName
+ 	// TODO use wrapper methods in expect.go after removing core e2e dependency on node
+ 	gomega.ExpectWithOffset(2, err).NotTo(gomega.HaveOccurred())
+ 	if taintExists(nodeUpdated.Spec.Taints, taint) {
+-		framework.Failf("Failed removing taint " + taint.ToString() + " of the node " + nodeName)
++		framework.Failf("%s", "Failed removing taint "+taint.ToString()+" of the node "+nodeName)
+ 	}
+ }
+diff --git a/test/e2e/framework/providers/gce/ingress.go b/test/e2e/framework/providers/gce/ingress.go
+index 1b283e6762c..8ae1367ec71 100644
+--- a/test/e2e/framework/providers/gce/ingress.go
++++ b/test/e2e/framework/providers/gce/ingress.go
+@@ -741,7 +741,7 @@ func (cont *IngressController) Cleanup(del bool) error {
+ 	if errMsg == "" {
+ 		return nil
+ 	}
+-	return fmt.Errorf(errMsg)
++	return fmt.Errorf("%s", errMsg)
+ }
+ 
+ // Init initializes the IngressController with an UID
+diff --git a/test/e2e/framework/providers/gce/util.go b/test/e2e/framework/providers/gce/util.go
+index 9b31a4cbf9d..384d840aa9f 100644
+--- a/test/e2e/framework/providers/gce/util.go
++++ b/test/e2e/framework/providers/gce/util.go
+@@ -96,7 +96,7 @@ func WaitForNodeBootIdsToChange(ctx context.Context, c clientset.Interface, node
+ 		}
+ 	}
+ 	if len(errMsg) > 0 {
+-		return fmt.Errorf(strings.Join(errMsg, ","))
++		return fmt.Errorf("%s", strings.Join(errMsg, ","))
+ 	}
+ 	return nil
+ }
+diff --git a/test/e2e/framework/skipper/skipper.go b/test/e2e/framework/skipper/skipper.go
+index 3c0a2bf781d..f0ae6cdf160 100644
+--- a/test/e2e/framework/skipper/skipper.go
++++ b/test/e2e/framework/skipper/skipper.go
+@@ -52,7 +52,7 @@ func Skipf(format string, args ...interface{}) {
+ // SkipUnlessAtLeast skips if the value is less than the minValue.
+ func SkipUnlessAtLeast(value int, minValue int, message string) {
+ 	if value < minValue {
+-		skipInternalf(1, message)
++		skipInternalf(1, "%s", message)
+ 	}
+ }
+ 
+diff --git a/test/instrumentation/decode_metric.go b/test/instrumentation/decode_metric.go
+index 3946b9f3b3d..1432d8d82c3 100644
+--- a/test/instrumentation/decode_metric.go
++++ b/test/instrumentation/decode_metric.go
+@@ -345,7 +345,7 @@ func (c *metricDecoder) decodeOpts(expr ast.Expr) (metric, error) {
+ 			var err error
+ 			s, err := c.decodeString(kv.Value)
+ 			if err != nil {
+-				return m, newDecodeErrorf(expr, err.Error())
++				return m, newDecodeErrorf(expr, "%s", err.Error())
+ 			}
+ 			value = *s
+ 			switch key {
+@@ -763,7 +763,7 @@ func (c *metricDecoder) decodeBuildFQNameArguments(fc *ast.CallExpr) (string, st
+ 	for i, elt := range fc.Args {
+ 		s, err := c.decodeString(elt)
+ 		if err != nil || s == nil {
+-			return "", "", "", newDecodeErrorf(fc, err.Error())
++			return "", "", "", newDecodeErrorf(fc, "%s", err.Error())
+ 		}
+ 		strArgs[i] = *s
+ 	}
 diff --git a/vendor/golang.org/x/tools/internal/tokeninternal/tokeninternal.go b/vendor/golang.org/x/tools/internal/tokeninternal/tokeninternal.go
 index 7e638ec24fc..2144280efad 100644
 --- a/vendor/golang.org/x/tools/internal/tokeninternal/tokeninternal.go
@@ -33,3 +1477,148 @@ index 7e638ec24fc..2144280efad 100644
  
  	type uP = unsafe.Pointer
  	var ptr *tokenFileSet
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 02:17:56 -0700
+Subject: [PATCH 2/4] go1.25: fix unit tests
+
+- apiserver webhook: upstream bfce92e20fd (x509sha1 GODEBUG removal in
+  go1.24).
+---
+ staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+index 12652d24757..61590a67e28 100644
+--- a/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/util/webhook/webhook_test.go
+@@ -407,14 +407,14 @@ func TestTLSConfig(t *testing.T) {
+ 			test:       "server cert with SHA1 signature",
+ 			clientCA:   caCert,
+ 			serverCert: append(append(sha1ServerCertInter, byte('\n')), caCertInter...), serverKey: serverKey,
+-			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA \\(temporarily override with GODEBUG=x509sha1=1\\)",
++			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA",
+ 			increaseSHA1SignatureWarnCounter: true,
+ 		},
+ 		{
+ 			test:       "server cert signed by an intermediate CA with SHA1 signature",
+ 			clientCA:   caCert,
+ 			serverCert: append(append(serverCertInterSHA1, byte('\n')), caCertInterSHA1...), serverKey: serverKey,
+-			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA \\(temporarily override with GODEBUG=x509sha1=1\\)",
++			errRegex:                         "x509: cannot verify signature: insecure algorithm SHA1-RSA",
+ 			increaseSHA1SignatureWarnCounter: true,
+ 		},
+ 	}
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 16:50:54 +0000
+Subject: [PATCH 3/4] go1.25: fix integration test printf-style vet failures
+
+Integration tests are vetted in GOPATH mode, so Go 1.24+ reports
+non-constant format strings. Pass the joined dual-stack error and the
+garbage-collector error string through "%s".
+---
+ test/integration/dualstack/dualstack_test.go                | 2 +-
+ test/integration/garbagecollector/garbage_collector_test.go | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/test/integration/dualstack/dualstack_test.go b/test/integration/dualstack/dualstack_test.go
+index b052d1c45d9..64d3c9c2860 100644
+--- a/test/integration/dualstack/dualstack_test.go
++++ b/test/integration/dualstack/dualstack_test.go
+@@ -1377,7 +1377,7 @@ func validateServiceAndClusterIPFamily(svc *v1.Service, expectedIPFamilies []v1.
+ 
+ 	if len(errstrings) > 0 {
+ 		errstrings = append(errstrings, fmt.Sprintf("Error validating Service: %s, ClusterIPs: %v Expected IPFamilies %v", svc.Name, svc.Spec.ClusterIPs, expectedIPFamilies))
+-		return fmt.Errorf(strings.Join(errstrings, "\n"))
++		return fmt.Errorf("%s", strings.Join(errstrings, "\n"))
+ 	}
+ 
+ 	return nil
+diff --git a/test/integration/garbagecollector/garbage_collector_test.go b/test/integration/garbagecollector/garbage_collector_test.go
+index cfe01ba5739..22a902cabec 100644
+--- a/test/integration/garbagecollector/garbage_collector_test.go
++++ b/test/integration/garbagecollector/garbage_collector_test.go
+@@ -695,7 +695,7 @@ func TestStressingCascadingDeletion(t *testing.T) {
+ 	wg.Wait()
+ 	close(errs)
+ 	for errString := range errs {
+-		t.Fatalf(errString)
++		t.Fatalf("%s", errString)
+ 	}
+ 	t.Logf("all pods are created, all replications controllers are created then deleted")
+ 	// wait for the RCs and Pods to reach the expected numbers.
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Mon, 21 Dec 2026 17:11:57 +0000
+Subject: [PATCH 4/4] go1.25: retry the node lifecycle taint test
+
+The NoExecute taint queue is rate-limited with burst 1, so a single
+pass can leave nodes untainted. Keep passing until both expected
+taints appear.
+---
+ .../node_lifecycle_controller_test.go         | 47 ++++++++++++-------
+ 1 file changed, 30 insertions(+), 17 deletions(-)
+
+diff --git a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+index 68edf09e66a..5c25662ea27 100644
+--- a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
++++ b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+@@ -2534,24 +2534,37 @@ func TestApplyNoExecuteTaintsToNodesEnqueueTwice(t *testing.T) {
+ 	// 4. do NoExecute taint pass
+ 	// when processing with node0, condition.Status is NodeReady, and return true with default case
+ 	// then remove the set value and queue value both, the taint job never stuck
+-	nodeController.doNoExecuteTaintingPass(ctx)
++	// The taint queue is rate-limited with burst 1, so keep passing until both taints appear.
++	deadline := time.Now().Add(5 * time.Second)
++	for {
++		nodeController.doNoExecuteTaintingPass(ctx)
+ 
+-	// 5. get node3 and node5, see if it has ready got NoExecute taint
+-	node3, err := fakeNodeHandler.Get(ctx, "node3", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node3...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) || len(node3.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
+-	}
+-	node5, err := fakeNodeHandler.Get(ctx, "node5", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node5...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) || len(node5.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++		// 5. get node3 and node5, see if it has ready got NoExecute taint
++		node3, err := fakeNodeHandler.Get(ctx, "node3", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node3...")
++			return
++		}
++		node5, err := fakeNodeHandler.Get(ctx, "node5", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node5...")
++			return
++		}
++		node3Tainted := taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) && len(node3.Spec.Taints) > 0
++		node5Tainted := taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) && len(node5.Spec.Taints) > 0
++		if node3Tainted && node5Tainted {
++			break
++		}
++		if time.Now().After(deadline) {
++			if !node3Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
++			}
++			if !node5Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++			}
++			return
++		}
++		time.Sleep(10 * time.Millisecond)
+ 	}
+ }
+ 

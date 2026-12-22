@@ -1,0 +1,107 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Tue, 22 Dec 2026 01:45:00 +0000
+Subject: [PATCH] go1.27: fix remaining CI failures for release-1.31
+
+---
+ .../nodeshutdown_manager_linux.go             | 21 ++++++++++++++++---
+ .../nodeshutdown_manager_linux_test.go        | 16 +++++++-------
+ 2 files changed, 26 insertions(+), 11 deletions(-)
+
+diff --git a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux.go b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux.go
+index a5fc6f9583f..6338ff40c72 100644
+--- a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux.go
++++ b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux.go
+@@ -53,8 +53,23 @@ const (
+ 	localStorageStateFile          = "graceful_node_shutdown_state"
+ )
+ 
+-var systemDbus = func() (dbusInhibiter, error) {
+-	return systemd.NewDBusCon()
++var (
++	systemDbusMu sync.Mutex
++	systemDbus   = func() (dbusInhibiter, error) {
++		return systemd.NewDBusCon()
++	}
++)
++
++func getSystemDbus() func() (dbusInhibiter, error) {
++	systemDbusMu.Lock()
++	defer systemDbusMu.Unlock()
++	return systemDbus
++}
++
++func setSystemDbus(fn func() (dbusInhibiter, error)) {
++	systemDbusMu.Lock()
++	defer systemDbusMu.Unlock()
++	systemDbus = fn
+ }
+ 
+ type dbusInhibiter interface {
+@@ -200,7 +215,7 @@ func (m *managerImpl) Start() error {
+ }
+ 
+ func (m *managerImpl) start() (chan struct{}, error) {
+-	systemBus, err := systemDbus()
++	systemBus, err := getSystemDbus()()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
+index 65bfe014c84..5ba0ed6a5ba 100644
+--- a/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
++++ b/pkg/kubelet/nodeshutdown/nodeshutdown_manager_linux_test.go
+@@ -104,9 +104,9 @@ func makePod(name string, priority int32, terminationGracePeriod *int64) *v1.Pod
+ }
+ 
+ func TestManager(t *testing.T) {
+-	systemDbusTmp := systemDbus
++	systemDbusTmp := getSystemDbus()
+ 	defer func() {
+-		systemDbus = systemDbusTmp
++		setSystemDbus(systemDbusTmp)
+ 	}()
+ 	normalPodNoGracePeriod := makePod("normal-pod-nil-grace-period", scheduling.DefaultPriorityWhenNoDefaultClassExists, nil /* terminationGracePeriod */)
+ 	criticalPodNoGracePeriod := makePod("critical-pod-nil-grace-period", scheduling.SystemCriticalPriority, nil /* terminationGracePeriod */)
+@@ -341,9 +341,9 @@ func TestManager(t *testing.T) {
+ 			fakeDbus := &fakeDbus{currentInhibitDelay: tc.systemInhibitDelay, shutdownChan: fakeShutdownChan, overrideSystemInhibitDelay: tc.overrideSystemInhibitDelay}
+ 
+ 			lock.Lock()
+-			systemDbus = func() (dbusInhibiter, error) {
++			setSystemDbus(func() (dbusInhibiter, error) {
+ 				return fakeDbus, nil
+-			}
++			})
+ 			featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, pkgfeatures.GracefulNodeShutdown, true)
+ 
+ 			proberManager := probetest.FakeManager{}
+@@ -473,9 +473,9 @@ func TestFeatureEnabled(t *testing.T) {
+ 
+ func TestRestart(t *testing.T) {
+ 	logger, _ := ktesting.NewTestContext(t)
+-	systemDbusTmp := systemDbus
++	systemDbusTmp := getSystemDbus()
+ 	defer func() {
+-		systemDbus = systemDbusTmp
++		setSystemDbus(systemDbusTmp)
+ 	}()
+ 
+ 	shutdownGracePeriodRequested := 30 * time.Second
+@@ -495,7 +495,7 @@ func TestRestart(t *testing.T) {
+ 	var connChan = make(chan struct{}, 1)
+ 
+ 	lock.Lock()
+-	systemDbus = func() (dbusInhibiter, error) {
++	setSystemDbus(func() (dbusInhibiter, error) {
+ 		defer func() {
+ 			connChan <- struct{}{}
+ 		}()
+@@ -505,7 +505,7 @@ func TestRestart(t *testing.T) {
+ 		shutdownChanMut.Unlock()
+ 		dbus := &fakeDbus{currentInhibitDelay: systemInhibitDelay, shutdownChan: ch, overrideSystemInhibitDelay: overrideSystemInhibitDelay}
+ 		return dbus, nil
+-	}
++	})
+ 
+ 	proberManager := probetest.FakeManager{}
+ 	fakeRecorder := &record.FakeRecorder{}

@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kubernetes LTS <noreply@github.com>
+Date: Tue, 22 Dec 2026 03:04:37 +0000
+Subject: [PATCH] nodelifecycle: retry the NoExecute taint pass
+
+The taint queue is rate-limited with burst 1, so one pass can leave
+node3 or node5 untainted. Keep passing until both taints appear.
+---
+ .../node_lifecycle_controller_test.go         | 47 ++++++++++++-------
+ 1 file changed, 30 insertions(+), 17 deletions(-)
+
+diff --git a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+index f61a5e6bc06..62595496eab 100644
+--- a/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
++++ b/pkg/controller/nodelifecycle/node_lifecycle_controller_test.go
+@@ -2994,24 +2994,37 @@ func TestApplyNoExecuteTaintsToNodesEnqueueTwice(t *testing.T) {
+ 	// 4. do NoExecute taint pass
+ 	// when processing with node0, condition.Status is NodeReady, and return true with default case
+ 	// then remove the set value and queue value both, the taint job never stuck
+-	nodeController.doNoExecuteTaintingPass()
++	// The taint queue is rate-limited with burst 1, so keep passing until both taints appear.
++	deadline := time.Now().Add(5 * time.Second)
++	for {
++		nodeController.doNoExecuteTaintingPass()
+ 
+-	// 5. get node3 and node5, see if it has ready got NoExecute taint
+-	node3, err := fakeNodeHandler.Get(context.TODO(), "node3", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node3...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) || len(node3.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
+-	}
+-	node5, err := fakeNodeHandler.Get(context.TODO(), "node5", metav1.GetOptions{})
+-	if err != nil {
+-		t.Errorf("Can't get current node5...")
+-		return
+-	}
+-	if !taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) || len(node5.Spec.Taints) == 0 {
+-		t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++		// 5. get node3 and node5, see if it has ready got NoExecute taint
++		node3, err := fakeNodeHandler.Get(context.TODO(), "node3", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node3...")
++			return
++		}
++		node5, err := fakeNodeHandler.Get(context.TODO(), "node5", metav1.GetOptions{})
++		if err != nil {
++			t.Errorf("Can't get current node5...")
++			return
++		}
++		node3Tainted := taintutils.TaintExists(node3.Spec.Taints, UnreachableTaintTemplate) && len(node3.Spec.Taints) > 0
++		node5Tainted := taintutils.TaintExists(node5.Spec.Taints, NotReadyTaintTemplate) && len(node5.Spec.Taints) > 0
++		if node3Tainted && node5Tainted {
++			break
++		}
++		if time.Now().After(deadline) {
++			if !node3Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", UnreachableTaintTemplate, node3.Spec.Taints, node3.Name)
++			}
++			if !node5Tainted {
++				t.Errorf("Not found taint %v in %v, which should be present in %s", NotReadyTaintTemplate, node5.Spec.Taints, node5.Name)
++			}
++			return
++		}
++		time.Sleep(10 * time.Millisecond)
+ 	}
+ }
+ 

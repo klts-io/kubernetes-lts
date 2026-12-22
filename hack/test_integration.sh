@@ -24,13 +24,13 @@ KUBE_RUN_COPY_OUTPUT=y TERM=linux PATH=$(pwd)/third_party/etcd:${PATH} DBG_CODEG
 '
 }
 
-test-integration 2>&1 | tee "${TMPFILE}" | grep -v -E '^I\w+ ' && exit 0
+test-integration 2>&1 | tee "${TMPFILE}" | grep -a -v -E '^I\w+ ' && exit 0
 
 echo "-------print TMPFILE:"
 cat "${TMPFILE}"
 echo "-------TMPFILE end."
 
-RETRY_CASES=$(cat "${TMPFILE}" | grep -E '^FAIL\s+k8s.io/kubernetes' | awk '{print $2}' || echo "")
+RETRY_CASES=$(cat "${TMPFILE}" | grep -a -E '^FAIL\s+k8s\.io/' | awk '{print $2}' || echo "")
 
 if [[ -z "${RETRY_CASES}" ]]; then
     echo "!!! Test failed without FAIL cases; treating as a build or setup error"
@@ -60,8 +60,8 @@ for n in {1..5}; do
     echo "+++ Test retry ${n}, the case is as follows:"
     echo "${RETRY_CASES}"
     want=$(echo ${RETRY_CASES})
-    test-integration WHAT="${want}" 2>&1 | tee "${TMPFILE}" | grep -v -E '^I\w+ ' && exit 0
-    RETRY_CASES=$(cat "${TMPFILE}" | grep -E '^FAIL\s+k8s.io/kubernetes' | awk '{print $2}' || echo "")
+    test-integration WHAT="${want}" 2>&1 | tee "${TMPFILE}" | grep -a -v -E '^I\w+ ' && exit 0
+    RETRY_CASES=$(cat "${TMPFILE}" | grep -a -E '^FAIL\s+k8s\.io/' | awk '{print $2}' || echo "")
 done
 
 echo "!!! Test failed, the case is as follows:"
