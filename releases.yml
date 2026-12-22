@@ -468,6 +468,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - CVE-2023-3676
+      - CVE-2023-3955
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -491,6 +492,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - CVE-2023-3676
+      - CVE-2023-3955
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -514,6 +516,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - CVE-2023-3676
+      - CVE-2023-3955.1.21
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -537,6 +540,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - CVE-2023-3676
+      - CVE-2023-3955.1.21
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -563,6 +567,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444.1.19
       - CVE-2023-3676
+      - CVE-2023-3955.1.19
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -588,6 +593,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444.1.18
       - CVE-2023-3676
+      - CVE-2023-3955.1.18
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -610,6 +616,7 @@ releases:
       - CVE-2026-124275.1.16
       - CVE-2026-2270.1.27
       - CVE-2026-19444.1.18
+      - CVE-2023-3955.1.18
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/volume/csi
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -633,6 +640,7 @@ releases:
       - CVE-2026-124275.1.16
       - CVE-2026-2270.1.27
       - CVE-2026-19444.1.18
+      - CVE-2023-3955.1.16
     test_failures_tolerated:
       # - k8s.io/kubernetes/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions # Fix by fix-test.1.16
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -761,6 +769,23 @@ patches:
   - name: CVE-2023-3676
     patch:
       - patches/CVE-2023-3676.patch # Backport of kubernetes/kubernetes#120133
+
+  # CVSS Score 8.8, <= k8s1.24.16 (Windows kubelet only), https://github.com/kubernetes/kubernetes/issues/119595
+  - name: CVE-2023-3955
+    patch:
+      - patches/CVE-2023-3955.patch # Backport of kubernetes/kubernetes#120138
+  - name: CVE-2023-3955.1.21
+    patch:
+      - patches/CVE-2023-3955.1.21.patch # 1.20-1.21, disks are still initialized as MBR
+  - name: CVE-2023-3955.1.19
+    patch:
+      - patches/CVE-2023-3955.1.19.patch # mount code vendored from k8s.io/utils/mount
+  - name: CVE-2023-3955.1.18
+    patch:
+      - patches/CVE-2023-3955.1.18.patch # 1.17-1.18, vendored k8s.io/utils/mount with getDriveLetterByDiskNumber
+  - name: CVE-2023-3955.1.16
+    patch:
+      - patches/CVE-2023-3955.1.16.patch # in-tree pkg/util/mount, mount.Exec has no env support so use os/exec
 
   # CVSS Score 8.1, <= k8s1.28.11, https://www.cvedetails.com/cve/CVE-2024-10220/
   - name: CVE-2024-10220
