@@ -7,6 +7,9 @@ set -o pipefail
 source "kit/helper.sh"
 cd "${WORKDIR}"
 
+# Match release image builds: keep single-arch images as plain manifests.
+export BUILDX_NO_DEFAULT_ATTESTATIONS=1
+
 KUBE_BUILD_PLATFORMS=(
     linux/amd64
 )
