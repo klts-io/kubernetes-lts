@@ -22,13 +22,20 @@ fi
 
 DOCKER_CLI_EXPERIMENTAL=enabled
 
-docker images
+docker images --format '{{.Repository}}:{{.Tag}}'
 
 echo "REGISTRY: ${REGISTRY}"
 echo "TAG:      ${TAG}"
 
-IMAGES=$(docker images | awk '{print $1":"$2}' | grep -E "^${REGISTRY}/" | grep -E ":${TAG}$" || :)
+# Use --format. Newer Docker prints a table whose second column is the image ID,
+# so `docker images | awk '{print $1":"$2}'` no longer yields repository:tag.
+IMAGES=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E "^${REGISTRY}/" | grep -E ":${TAG}$" || :)
 echo "IMAGES:   ${IMAGES}"
+
+if [[ -z "${IMAGES}" ]]; then
+    echo "No images found for ${REGISTRY} tag ${TAG}"
+    exit 1
+fi
 
 declare -A IMAGE_ARCH=()
 
