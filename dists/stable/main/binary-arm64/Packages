@@ -1,0 +1,53 @@
+Package: kubeadm
+Priority: optional
+Section: misc
+Installed-Size: 65741
+Maintainer: Kubernetes Authors <kubernetes-dev+release@googlegroups.com>
+Architecture: arm64
+Version: 1.32.13-lts.3
+Depends: kubelet (>= 1.10.0), kubectl (>= 1.10.0), kubernetes-cni (>= 0.8.6), cri-tools (>= 1.13.0)
+Filename: pool/main/k/kubeadm/kubeadm_1.32.13-lts.3_arm64.deb
+Size: 10560160
+MD5sum: f884be90b512cf7eee86a904b40cdd18
+SHA1: 5b7253c8972bca7c1daeec7b6070db03787e1113
+SHA256: 0c313ef08fb1792fdadb3012ada42c979042051f10fe6347054d748dc886cd0c
+SHA512: 5ae010a870bf9e71cb044b6094546d8ca037cf1ee8ab7ed5825c02c687edf87acc56732ba3e6cef8eaa5ddd6edff181e5e48bf00f64f76977ce45fb552ab9d3d
+Description: Kubernetes Cluster Bootstrapping Tool
+ The Kubernetes command line tool for bootstrapping a Kubernetes cluster.
+Homepage: https://kubernetes.io
+
+Package: kubectl
+Priority: optional
+Section: misc
+Installed-Size: 53382
+Maintainer: Kubernetes Authors <kubernetes-dev+release@googlegroups.com>
+Architecture: arm64
+Version: 1.32.13-lts.3
+Filename: pool/main/k/kubectl/kubectl_1.32.13-lts.3_arm64.deb
+Size: 9736988
+MD5sum: 7d992359868ec56be4c6ed841d1c89ee
+SHA1: 7eccd4f5e52030a25e044ac1c5fb48d61d87629b
+SHA256: bf309f090c125fdb6db5852bdbd3945c121fcf88e5c6c7485ec42bde918369ba
+SHA512: 4a85260486aa0d24fd7e34f7895fa0c90b684fd0af804f4e1af3670e921fc268a70ff95f465914ff1309011dbfff3b55f49cc20af06d39203f672713b06874d4
+Description: Kubernetes Command Line Tool
+ The Kubernetes command line tool for interacting with the Kubernetes API.
+Homepage: https://kubernetes.io
+
+Package: kubelet
+Priority: optional
+Section: misc
+Installed-Size: 71822
+Maintainer: Kubernetes Authors <kubernetes-dev+release@googlegroups.com>
+Architecture: arm64
+Version: 1.32.13-lts.3
+Depends: iptables (>= 1.4.21), kubernetes-cni (>= 0.8.6), iproute2, socat, util-linux, mount, ebtables, ethtool, conntrack
+Filename: pool/main/k/kubelet/kubelet_1.32.13-lts.3_arm64.deb
+Size: 12998808
+MD5sum: a9fd7a1e407301db61eff26a3955e2b9
+SHA1: 27d57a50c6d51030abe6504bf006d91476b672bd
+SHA256: 8a6707cb5506db545c5772e8a6545ff0bd479ca72d342365c9a31daec8e50ca9
+SHA512: 6ff031e61355523806370629d113ec0215cdc20ffec951c22519f3fe62a560f0d81280391cbcf65856382c9bcb61df0c5a579142dafab553b2ddc4914b540188
+Description: Kubernetes Node Agent
+ The node agent of Kubernetes, the container cluster manager
+Homepage: https://kubernetes.io
+
