@@ -9,7 +9,7 @@ Subject: [PATCH] Removed parallel execution for test/subtest where
  1 file changed, 3 deletions(-)
 
 diff --git a/staging/src/k8s.io/apiserver/pkg/authentication/token/cache/cached_token_authenticator_test.go b/staging/src/k8s.io/apiserver/pkg/authentication/token/cache/cached_token_authenticator_test.go
-index 14f9a26eb419d..fab6381b2328e 100644
+index 14f9a26e..fab6381b 100644
 --- a/staging/src/k8s.io/apiserver/pkg/authentication/token/cache/cached_token_authenticator_test.go
 +++ b/staging/src/k8s.io/apiserver/pkg/authentication/token/cache/cached_token_authenticator_test.go
 @@ -552,7 +552,6 @@ func withAudit(ctx context.Context) context.Context {
@@ -36,3 +36,6 @@ index 14f9a26eb419d..fab6381b2328e 100644
  
  		b := make([]byte, size)
  		if _, err := rand.Read(b); err != nil {
+-- 
+2.43.0
+

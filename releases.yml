@@ -1274,6 +1274,7 @@ patches:
 
   - name: fix-allocsperrun-parallel
     patch:
+      # Vendored from https://github.com/kubernetes/kubernetes/pull/130437.patch
       - patches/fix-allocsperrun-parallel.patch
 
   # TestCreateConfigWithoutWebHooks reused TestCreateConfig's port 10200 (added in 1.32, fixed upstream in 1.33)
@@ -1283,6 +1284,7 @@ patches:
 
   - name: fix-kubeadm-preflight-host-url-construction
     patch:
+      # Vendored from https://github.com/kubernetes/kubernetes/commit/ced2a40b9e9acfad3934e30ce684f5d191277dc3.patch
       - patches/fix-kubeadm-preflight-host-url-construction.patch
 
   - name: fix-go1.25-compat.1.31

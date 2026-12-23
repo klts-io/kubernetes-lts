@@ -8,7 +8,7 @@ Subject: [PATCH] kubeadm preflight checks: fix host URL construction
  1 file changed, 2 insertions(+), 5 deletions(-)
 
 diff --git a/cmd/kubeadm/app/preflight/checks.go b/cmd/kubeadm/app/preflight/checks.go
-index e7eff98bcc1d8..9b14682ea7bb6 100644
+index e7eff98b..9b14682e 100644
 --- a/cmd/kubeadm/app/preflight/checks.go
 +++ b/cmd/kubeadm/app/preflight/checks.go
 @@ -464,11 +464,8 @@ func (subnet HTTPProxyCIDRCheck) Check() (warnings, errorList []error) {
@@ -25,3 +25,6 @@ index e7eff98bcc1d8..9b14682ea7bb6 100644
  
  	req, err := http.NewRequest("GET", url, nil)
  	if err != nil {
+-- 
+2.43.0
+
