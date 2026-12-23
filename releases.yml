@@ -615,6 +615,8 @@ releases:
       - CVE-2022-3294
       - CVE-2022-3162.1.18
       - CVE-2023-2727-2728.1.18
+      - bump-go-1-25-9.1.18
+      - fix-go1.25-compat.1.18
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -642,6 +644,8 @@ releases:
       - CVE-2022-3294
       - CVE-2022-3162.1.17
       - CVE-2023-2727-2728.1.17
+      - bump-go-1-25-9.1.17
+      - fix-go1.25-compat.1.17
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/volume/csi
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -670,6 +674,8 @@ releases:
       - CVE-2022-3294
       - CVE-2022-3162.1.16
       - CVE-2023-2727-2728.1.16
+      - bump-go-1-25-9.1.16
+      - fix-go1.25-compat.1.16
     test_failures_tolerated:
       # - k8s.io/kubernetes/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions # Fix by fix-test.1.16
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -1271,6 +1277,15 @@ patches:
   - name: bump-go-1-25-9.1.19
     patch:
       - patches/bump-go-1-25-9.1.19.patch
+  - name: bump-go-1-25-9.1.18
+    patch:
+      - patches/bump-go-1-25-9.1.18.patch
+  - name: bump-go-1-25-9.1.17
+    patch:
+      - patches/bump-go-1-25-9.1.17.patch
+  - name: bump-go-1-25-9.1.16
+    patch:
+      - patches/bump-go-1-25-9.1.16.patch
 
   - name: fix-allocsperrun-parallel
     patch:
@@ -1324,6 +1339,15 @@ patches:
   - name: fix-go1.25-compat.1.19
     patch:
       - patches/fix-go1.25-compat.1.19.patch
+  - name: fix-go1.25-compat.1.18
+    patch:
+      - patches/fix-go1.25-compat.1.18.patch
+  - name: fix-go1.25-compat.1.17
+    patch:
+      - patches/fix-go1.25-compat.1.17.patch
+  - name: fix-go1.25-compat.1.16
+    patch:
+      - patches/fix-go1.25-compat.1.16.patch
 
   - name: fix-scheduler-volumebinding.1.28
     patch:
