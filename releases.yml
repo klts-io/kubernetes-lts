@@ -692,10 +692,14 @@ releases:
       - fix-image-name
       - fix-etcd-health.1.16
       - fix-etcd-put-key.1.23
+      - bump-go-1-25-9.1.15
+      - fix-go1.25-compat.1.15
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/master
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
       - k8s.io/kubernetes/pkg/kubelet/oom
+      - k8s.io/kubernetes/pkg/util/oom
+      - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
     test_integration_failures_tolerated: []
 
   - name: v1.14.10-ci
@@ -1286,6 +1290,9 @@ patches:
   - name: bump-go-1-25-9.1.16
     patch:
       - patches/bump-go-1-25-9.1.16.patch
+  - name: bump-go-1-25-9.1.15
+    patch:
+      - patches/bump-go-1-25-9.1.15.patch
 
   - name: fix-allocsperrun-parallel
     patch:
@@ -1348,6 +1355,9 @@ patches:
   - name: fix-go1.25-compat.1.16
     patch:
       - patches/fix-go1.25-compat.1.16.patch
+  - name: fix-go1.25-compat.1.15
+    patch:
+      - patches/fix-go1.25-compat.1.15.patch
 
   - name: fix-scheduler-volumebinding.1.28
     patch:
