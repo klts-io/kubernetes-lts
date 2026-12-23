@@ -81,7 +81,7 @@ expect_field "docs only skips tests" run_tests False \
 expect_releases "single patch file" "v1.20.15-lts.3,v1.19.16-lts.4,v1.18.20-lts.3,v1.17.17-lts.3,v1.16.15-lts.3" \
   --event pull_request --changed-file patches/nokmem.1.20.patch
 
-expect_releases "inherited ci patch" "v1.32.13-lts.2" \
+expect_releases "inherited ci patch" "v1.32.13-lts.3" \
   --event pull_request --changed-file patches/bump-go-1-25-9.1.32.patch
 
 expect_releases "shared hack change" "${MUST_ALL}" \
@@ -105,8 +105,8 @@ expect_fail "unknown tag fails" \
 expect_releases "/test minor 1.28" "v1.28.15-lts.3,v1.28.15-lts.0" \
   --event issue_comment --comment-body "/test 1.28"
 
-expect_releases "/test exact and minor" "v1.32.13-lts.2,v1.28.15-lts.3,v1.28.15-lts.0" \
-  --event issue_comment --comment-body "/test v1.32.13-lts.2 1.28"
+expect_releases "/test exact and minor" "v1.32.13-lts.3,v1.28.15-lts.3,v1.28.15-lts.0" \
+  --event issue_comment --comment-body "/test v1.32.13-lts.3 1.28"
 
 expect_releases "/test all" "${MUST_ALL}" \
   --event issue_comment --comment-body "/test all"
@@ -132,13 +132,13 @@ src = pathlib.Path("releases.yml").read_text()
 pathlib.Path("${TMPDIR}/base-releases.yml").write_text(src)
 cfg = yaml.safe_load(src)
 for release in cfg["releases"]:
-    if release.get("name") == "v1.32.13-lts.2":
+    if release.get("name") == "v1.32.13-lts.3":
         release["patches"] = ["fix-scheduler-volumebinding.1.28"]
         break
 pathlib.Path("${TMPDIR}/head-releases.yml").write_text(yaml.safe_dump(cfg, sort_keys=False))
 PY
 
-expect_releases "releases.yml entry change" "v1.32.13-lts.2" \
+expect_releases "releases.yml entry change" "v1.32.13-lts.3" \
   --event pull_request \
   --changed-file releases.yml \
   --releases-yml "${TMPDIR}/head-releases.yml" \
@@ -157,13 +157,13 @@ for release in cfg["releases"]:
 pathlib.Path("${TMPDIR}/head-ci-releases.yml").write_text(yaml.safe_dump(cfg, sort_keys=False))
 PY
 
-expect_releases "base ci release change" "v1.31.14-lts.2" \
+expect_releases "base ci release change" "v1.31.14-lts.3" \
   --event push \
   --changed-file releases.yml \
   --releases-yml "${TMPDIR}/head-ci-releases.yml" \
   --base-releases-yml "${TMPDIR}/base-releases.yml"
 
-expect_releases "multi-version patch files" "v1.32.13-lts.2,v1.28.15-lts.3" \
+expect_releases "multi-version patch files" "v1.32.13-lts.3,v1.28.15-lts.3" \
   --event pull_request \
   --changed-file patches/bump-go-1-25-9.1.32.patch \
   --changed-file patches/fix-scheduler-volumebinding.1.28.patch

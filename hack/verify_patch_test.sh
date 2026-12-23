@@ -17,7 +17,7 @@ if [[ ! -f "${ROOT}/kit/helper.sh" ]]; then
   cat > "${ROOT}/kit/helper.sh" <<'EOF'
 ROOT="${ROOT:-$(pwd)}"
 function helper::config::list_releases() {
-  echo "v1.32.13-lts.2 v1.31.14-lts.2"
+  echo "v1.32.13-lts.3 v1.31.14-lts.3"
 }
 EOF
 fi
@@ -36,7 +36,7 @@ fail() {
 }
 
 all_output="$(VERIFY_PATCH_DRY_RUN=1 ./hack/verify_patch.sh)"
-if [[ "${all_output}" != *"v1.32.13-lts.2"* ]]; then
+if [[ "${all_output}" != *"v1.32.13-lts.3"* ]]; then
   fail "default verify-patch should list must releases, got: ${all_output}"
 fi
 echo "PASS: verify-patch default lists releases"
