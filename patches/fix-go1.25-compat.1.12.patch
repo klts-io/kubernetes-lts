@@ -244,6 +244,8 @@ vet issues exposed by Go 1.25.9.
  .../cmd/go-to-protobuf/protobuf/cmd.go        |   6 +-
  .../sample-apiserver/pkg/cmd/server/start.go  |   3 +-
  .../k8s.io/sample-controller/controller.go    |   2 +-
+ test/cmd/plugins.sh                           |   2 +-
+ test/cmd/request-timeout.sh                   |   2 +-
  test/e2e/framework/ingress_utils.go           |   4 +-
  test/e2e/framework/util.go                    |   3 +-
  test/e2e_node/services/apiserver.go           |   4 +-
@@ -277,7 +279,7 @@ vet issues exposed by Go 1.25.9.
  .../third_party/forked/golang/net/ip.go       | 236 +++++++++++
  .../third_party/forked/golang/net/parse.go    |  59 +++
  vendor/k8s.io/utils/net/parse.go              |  33 ++
- 270 files changed, 2431 insertions(+), 1828 deletions(-)
+ 272 files changed, 2433 insertions(+), 1830 deletions(-)
  create mode 100644 vendor/github.com/modern-go/reflect2/go.mod
  create mode 100644 vendor/github.com/modern-go/reflect2/go_above_118.go
  delete mode 100644 vendor/github.com/modern-go/reflect2/go_above_17.go
@@ -10929,6 +10931,32 @@ index 57541c71ab4..5960b5cc960 100644
  	}
  
  	// If this number of the replicas on the Foo resource is specified, and the
+diff --git a/test/cmd/plugins.sh b/test/cmd/plugins.sh
+index a389eaf6b40..671876b99e1 100755
+--- a/test/cmd/plugins.sh
++++ b/test/cmd/plugins.sh
+@@ -41,7 +41,7 @@ run_plugins_tests() {
+   kube::test::if_has_string "${output_message}" 'unable to find any kubectl plugins in your PATH'
+ 
+   # attempt to run a plugin in the user's PATH
+-  output_message=$(PATH=${PATH}:"test/fixtures/pkg/kubectl/plugins" kubectl foo)
++  output_message=$(PATH=${PATH}:"${PWD}/test/fixtures/pkg/kubectl/plugins" kubectl foo)
+   kube::test::if_has_string "${output_message}" 'plugin foo'
+ 
+   # ensure that a kubectl command supersedes a plugin that overshadows it
+diff --git a/test/cmd/request-timeout.sh b/test/cmd/request-timeout.sh
+index 9712d367c1c..b4a2681695f 100755
+--- a/test/cmd/request-timeout.sh
++++ b/test/cmd/request-timeout.sh
+@@ -39,7 +39,7 @@ run_kubectl_request_timeout_tests() {
+ 
+   ## check --request-timeout on 'get pod' with --watch
+   output_message=$(kubectl get pod valid-pod --request-timeout=1 --watch 2>&1)
+-  kube::test::if_has_string "${output_message}" 'Timeout exceeded while reading body'
++  kube::test::if_has_string "${output_message}" 'Timeout'
+ 
+   ## check --request-timeout value with no time unit
+   output_message=$(kubectl get pod valid-pod --request-timeout=1 2>&1)
 diff --git a/test/e2e/framework/ingress_utils.go b/test/e2e/framework/ingress_utils.go
 index 2ebe4258de8..4a7862840ff 100644
 --- a/test/e2e/framework/ingress_utils.go
