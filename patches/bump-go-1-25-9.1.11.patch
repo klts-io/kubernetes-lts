@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Wed, 23 Dec 2026 16:58:02 +0000
+Subject: [PATCH] build: bump Go to 1.25.9 for release-1.11
+
+---
+ build/build-image/cross/VERSION |  2 +-
+ build/root/WORKSPACE            | 22 +++++++++++-----------
+ test/images/Makefile            |  2 +-
+ 3 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/build/build-image/cross/VERSION b/build/build-image/cross/VERSION
+index 4432a8923a1..306a07c99c8 100644
+--- a/build/build-image/cross/VERSION
++++ b/build/build-image/cross/VERSION
+@@ -1 +1 @@
+-v1.10.8-1
++v1.33.0-go1.25.9-bullseye.0
+diff --git a/build/root/WORKSPACE b/build/root/WORKSPACE
+index 4362b7f94e0..58f9cba80ce 100644
+--- a/build/root/WORKSPACE
++++ b/build/root/WORKSPACE
+@@ -52,17 +52,17 @@ go_rules_dependencies()
+ go_download_sdk(
+     name = "go_sdk",
+     sdks = {
+-        "darwin_amd64": ("go1.10.8.darwin-amd64.tar.gz", "f41bc914a721ac98a187df824b3b40f0a7f35bfb3c6d31221bdd940d537d3c28"),
+-        "freebsd_386": ("go1.10.8.freebsd-386.tar.gz", "029219c9588fd6af498898e783963c7ce3489270304987c561990d8d01169d7b"),
+-        "freebsd_amd64": ("go1.10.8.freebsd-amd64.tar.gz", "fc1ab404793cb9322e6e7348c274bf7d3562cc8bfb7b17e3b7c6e5787c89da2b"),
+-        "linux_386": ("go1.10.8.linux-386.tar.gz", "10202da0b7f2a0f2c2ec4dd65375584dd829ce88ccc58e5fe1fa1352e69fecaf"),
+-        "linux_amd64": ("go1.10.8.linux-amd64.tar.gz", "d8626fb6f9a3ab397d88c483b576be41fa81eefcec2fd18562c87626dbb3c39e"),
+-        "linux_arm64": ("go1.10.8.linux-arm64.tar.gz", "0921a76e78022ec2ae217e85b04940e2e9912b4c3218d96a827deedb9abe1c7b"),
+-        "linux_arm": ("go1.10.8.linux-armv6l.tar.gz", "6fdbc67524fc4c15fc87014869dddce9ecda7958b78f3cb1bbc5b0a9b61bfb95"),
+-        "linux_ppc64le": ("go1.10.8.linux-ppc64le.tar.gz", "9054bcc7582ebb8a69ca43447a38e4b9ea11d08f05511cc7f13720e3a12ff299"),
+-        "linux_s390x": ("go1.10.8.linux-s390x.tar.gz", "6f71b189c6cf30f7736af21265e992990cb0374138b7a70b0880cf8579399a69"),
+-        "windows_386": ("go1.10.8.windows-386.zip", "9ded97d830bef3734ea6de70df0159656d6a63e01484175b34d72b8db326bda0"),
+-        "windows_amd64": ("go1.10.8.windows-amd64.zip", "ab63b55c349f75cce4b93aefa9b52828f50ebafb302da5057db0e686d7873d7a"),
++        "darwin_amd64": ("go1.25.9.darwin-amd64.tar.gz", "92cb78fba4796e218c1accb0ea0a214ef2094c382049a244ad6505505d015fbe"),
++        "freebsd_386": ("go1.25.9.freebsd-386.tar.gz", "2d67dbdfd09c6fcaa0e64485367ef43b8837ea200c663d6417183237bcddf83d"),
++        "freebsd_amd64": ("go1.25.9.freebsd-amd64.tar.gz", "9152d0c0badbfeb0c0e148e47c12bec28099d8cf2db60958810c879e0b679d07"),
++        "linux_386": ("go1.25.9.linux-386.tar.gz", "1e14a73bc2b19e370e0d4c57ba87aabfe8aef1e435e14d246742d48a13254f36"),
++        "linux_amd64": ("go1.25.9.linux-amd64.tar.gz", "00859d7bd6defe8bf84d9db9e57b9a4467b2887c18cd93ae7460e713db774bc1"),
++        "linux_arm64": ("go1.25.9.linux-arm64.tar.gz", "ec342e7389b7f489564ed5463c63b16cf8040023dabc7861256677165a8c0e2b"),
++        "linux_arm": ("go1.25.9.linux-armv6l.tar.gz", "7d4f0d266d871301e08ef4ac31c56e66048688893b2848392e5c600276351ee8"),
++        "linux_ppc64le": ("go1.25.9.linux-ppc64le.tar.gz", "b0c41c7da1fc8d39020d65296a0dc54167afd9f76d67064e22c31ce3d839a739"),
++        "linux_s390x": ("go1.25.9.linux-s390x.tar.gz", "0cf55136ac7eaccfc36d849054f849510ea289c2d959ffbed7b3866b4f484d17"),
++        "windows_386": ("go1.25.9.windows-386.zip", "bf40515f5f4d834fa9ead31ff75581e61a38ac27bf49840b95c5c998d321c0f6"),
++        "windows_amd64": ("go1.25.9.windows-amd64.zip", "a7a710e225467b34e9e09fb432b829c86c9b2da5821ee5418f7eb2e8ae1a22cc"),
+     },
+ )
+ 
+diff --git a/test/images/Makefile b/test/images/Makefile
+index fa4ed3e380c..23a301279a6 100644
+--- a/test/images/Makefile
++++ b/test/images/Makefile
+@@ -17,7 +17,7 @@ include  ../../hack/make-rules/Makefile.manifest
+ REGISTRY ?= gcr.io/kubernetes-e2e-test-images
+ GOARM=7
+ QEMUVERSION=v2.9.1
+-GOLANG_VERSION=1.10.8
++GOLANG_VERSION=1.25.9
+ export
+ 
+ ifndef WHAT
