@@ -819,16 +819,16 @@ patches:
   # CVSS Score 8.1, <= k8s1.28.11, https://www.cvedetails.com/cve/CVE-2024-10220/
   - name: CVE-2024-10220
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/124531.patch
+      - patches/CVE-2024-10220.patch
   - name: CVE-2024-10220.1.18
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/124531.patch
+      - patches/CVE-2024-10220.patch
       - patches/CVE-2024-10220.1.18.patch # Conflict resolution
 
   # CVSS Score 8.8, < k8s1.19, https://www.cvedetails.com/cve/CVE-2021-25741/
   - name: CVE-2021-25741
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/104340.patch
+      - patches/CVE-2021-25741.patch
   - name: CVE-2021-25741.1.18
     patch:
       - patches/CVE-2021-25741.1.18.patch # Conflict resolution
@@ -838,7 +838,7 @@ patches:
   # CVSS Score 7.5, < k8s1.18, https://www.cvedetails.com/cve/CVE-2021-3121/
   - name: CVE-2021-3121
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/101327.patch
+      - patches/CVE-2021-3121.patch
 
   # CVSS Score 7.2, <= k8s1.25.15 (Windows in-tree storage plugins), https://github.com/kubernetes/kubernetes/issues/121879
   - name: CVE-2023-5528
@@ -924,7 +924,7 @@ patches:
   # CVSS Score 6.0, < k8s1.21, https://www.cvedetails.com/cve/CVE-2020-8554/
   - name: CVE-2020-8554
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/97395.patch
+      - patches/CVE-2020-8554.patch
   - name: CVE-2020-8554.1.19
     patch:
       - patches/CVE-2020-8554.1.19.patch
@@ -935,7 +935,7 @@ patches:
   # CVSS Score 6.0, < k8s1.16, https://www.cvedetails.com/cve/CVE-2020-8559/
   - name: CVE-2020-8559
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/92971.patch
+      - patches/CVE-2020-8559.patch
   - name: CVE-2020-8559.1.13
     patch:
       - patches/CVE-2020-8559.1.13.patch # Remove test
@@ -946,7 +946,7 @@ patches:
   # CVSS Score 6.4, < k8s1.12, https://www.cvedetails.com/cve/CVE-2019-11248/
   - name: CVE-2019-11248
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/79184.patch
+      - patches/CVE-2019-11248.patch
   - name: CVE-2019-11248.1.11
     patch:
       - patches/CVE-2019-11248.1.11.patch # Conflict resolution
@@ -954,7 +954,7 @@ patches:
   # CVSS Score 6.5, < k8s1.13, https://www.cvedetails.com/cve/CVE-2019-11247/
   - name: CVE-2019-11247
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/80852.patch
+      - patches/CVE-2019-11247.patch
   - name: CVE-2019-11247.1.11
     patch:
       - patches/CVE-2019-11247.1.11.patch # Remove BUILD file
@@ -972,7 +972,7 @@ patches:
   # CVSS Score 6.2, <= k8s1.29.13 on supported lines, https://github.com/kubernetes/kubernetes/issues/130016
   - name: CVE-2025-0426
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/130014.patch
+      - patches/CVE-2025-0426.patch
 
   # CVSS Score >= 5.0
 
@@ -993,7 +993,7 @@ patches:
   # CVSS Score 5.9, <= k8s1.29.12 on supported lines, https://github.com/kubernetes/kubernetes/issues/129654
   - name: CVE-2024-9042
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/129603.patch
+      - patches/CVE-2024-9042.patch
 
   # CVSS Score 5.8, <= k8s1.31.14 on supported lines, https://github.com/kubernetes/kubernetes/issues/135525
   - name: CVE-2025-13281
@@ -1003,7 +1003,7 @@ patches:
   # CVSS Score 5.8, < k8s1.16, https://www.cvedetails.com/cve/CVE-2020-8558/
   - name: CVE-2020-8558
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/92040.patch
+      - patches/CVE-2020-8558.patch
   - name: CVE-2020-8558.1.12
     patch:
       - patches/CVE-2020-8558.1.12.patch # Conflict resolution
@@ -1011,28 +1011,28 @@ patches:
   # CVSS Score 5.8, < k8s1.11, https://www.cvedetails.com/cve/CVE-2019-1002101/
   - name: CVE-2019-1002101
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/75043.patch
+      - patches/CVE-2019-1002101.patch
   - name: CVE-2019-1002101.1.10
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/64573.patch
+      - patches/CVE-2019-1002101.pr64573.patch
       - patches/CVE-2019-1002101.1.10.patch # Conflict resolution
 
   # CVSS Score 5.0, < k8s1.13, https://www.cvedetails.com/cve/CVE-2019-11253/
   # TODO
   - name: CVE-2019-11253
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/83436.patch
+      - patches/CVE-2019-11253.patch
 
   # CVSS Score 5.0, < k8s1.17, https://www.cvedetails.com/cve/CVE-2019-11252/
   # TODO Change is too large
   - name: CVE-2019-11252
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/88684.patch
+      - patches/CVE-2019-11252.patch
 
   # CVSS Score 5.8, < k8s1.13, https://www.cvedetails.com/cve/CVE-2019-11249/
   - name: CVE-2019-11249
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/80871.patch
+      - patches/CVE-2019-11249.patch
   - name: CVE-2019-11249.1.12
     patch:
       - patches/CVE-2019-11249.1.12.patch # Conflict resolution
@@ -1044,14 +1044,14 @@ patches:
   # bump CNI version to 0.7.5, no need to fix
   - name: CVE-2019-9946
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/75464.patch
+      - patches/CVE-2019-9946.patch
 
   # CVSS Score >= 4.0
 
   # CVSS Score 4.0, < k8s1.15, https://www.cvedetails.com/cve/CVE-2020-8552/
   - name: CVE-2020-8552
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/87682.patch
+      - patches/CVE-2020-8552.patch
   - name: CVE-2020-8552.1.14
     patch:
       - patches/CVE-2020-8552.1.14.patch # Conflict resolution
@@ -1066,7 +1066,7 @@ patches:
   # TODO
   - name: CVE-2019-1002100
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/74106.patch
+      - patches/CVE-2019-1002100.patch
   - name: CVE-2019-1002100.1.10
     patch:
       - patches/CVE-2019-1002100.1.10.patch
@@ -1075,12 +1075,12 @@ patches:
   # TODO
   - name: CVE-2019-11254
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/87640.patch
+      - patches/CVE-2019-11254.patch
 
   # CVSS Score 4.3, < k8s1.13, https://www.cvedetails.com/cve/CVE-2019-11251/
   - name: CVE-2019-11251
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/82503.patch
+      - patches/CVE-2019-11251.patch
   - name: CVE-2019-11251.1.10
     patch:
       - patches/CVE-2019-11251.1.10.patch # Conflict resolution
@@ -1088,7 +1088,7 @@ patches:
   # CVSS Score 4.3, < k8s1.12, https://www.cvedetails.com/cve/CVE-2019-11246/
   - name: CVE-2019-11246
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/77262.patch
+      - patches/CVE-2019-11246.patch
   - name: CVE-2019-11246.1.11
     patch:
       - patches/CVE-2019-11246.1.11.patch # Conflict resolution
@@ -1099,12 +1099,12 @@ patches:
   # CVSS Score 4.6, < k8s1.13, https://www.cvedetails.com/cve/CVE-2019-11245/
   - name: CVE-2019-11245
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/78320.patch
+      - patches/CVE-2019-11245.patch
 
   # CVSS Score 4.3, <= k8s1.13, https://www.cvedetails.com/cve/CVE-2019-11243/
   - name: CVE-2019-11243
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/75771.patch
+      - patches/CVE-2019-11243.patch
 
   # CVSS Score >= 3.0
 
@@ -1112,13 +1112,13 @@ patches:
   # TODO
   - name: CVE-2020-8551
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/87940.patch
+      - patches/CVE-2020-8551.patch
 
   # CVSS Score 3.5, < k8s1.15, https://www.cvedetails.com/cve/CVE-2020-8555/
   # TODO
   - name: CVE-2020-8555
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/89839.patch
+      - patches/CVE-2020-8555.patch
   - name: CVE-2020-8555.1.14
     patch:
       - patches/CVE-2020-8555.1.14.patch # Conflict resolution
@@ -1127,7 +1127,7 @@ patches:
   # TODO
   - name: CVE-2019-11250
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/81330.patch
+      - patches/CVE-2019-11250.patch
 
   # CVSS Score >= 2.0
 
@@ -1135,31 +1135,31 @@ patches:
   # TODO
   - name: CVE-2020-8567
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/92924.patch
+      - patches/CVE-2020-8567.patch
 
   # CVSS Score 2.1, < k8s1.17, https://www.cvedetails.com/cve/CVE-2020-8566/
   # TODO
   - name: CVE-2020-8566
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/95330.patch
+      - patches/CVE-2020-8566.patch
 
   # CVSS Score 2.1, < k8s1.17, https://www.cvedetails.com/cve/CVE-2020-8565/
   # TODO
   - name: CVE-2020-8565
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/95355.patch
+      - patches/CVE-2020-8565.patch
 
   # CVSS Score 2.1, < k8s1.17, https://www.cvedetails.com/cve/CVE-2020-8564/
   # TODO
   - name: CVE-2020-8564
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/95348.patch
+      - patches/CVE-2020-8564.patch
 
   # CVSS Score 2.1, < k8s1.17, https://www.cvedetails.com/cve/CVE-2020-8563/
   # TODO
   - name: CVE-2020-8563
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/95241.patch
+      - patches/CVE-2020-8563.patch
 
   # CVSS Score >= 1.0
 
@@ -1185,7 +1185,7 @@ patches:
 
   - name: release-images-script
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/68096.patch
+      - patches/release-images-script.patch
 
   - name: no-delete-images.1.24
     patch:
@@ -1202,7 +1202,7 @@ patches:
 
   - name: fix-image-name
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/80047.patch
+      - patches/fix-image-name.patch
   - name: fix-image-name.1.12
     patch:
       - patches/fix-image-name.1.12.patch
@@ -1280,7 +1280,7 @@ patches:
   # TestCreateConfigWithoutWebHooks reused TestCreateConfig's port 10200 (added in 1.32, fixed upstream in 1.33)
   - name: fix-cloud-provider-options-test-port
     patch:
-      - https://github.com/kubernetes/kubernetes/pull/130716.patch
+      - patches/fix-cloud-provider-options-test-port.patch
 
   - name: fix-kubeadm-preflight-host-url-construction
     patch:
