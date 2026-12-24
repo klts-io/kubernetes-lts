@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<repomd xmlns="http://linux.duke.edu/metadata/repo" xmlns:rpm="http://linux.duke.edu/metadata/rpm">
+  <revision>1798096153</revision>
+  <data type="primary">
+    <checksum type="sha256">0f26590719e9866970b2f910c3cee2410de17798705d15e3f669657dda324019</checksum>
+    <open-checksum type="sha256">c1bb7c5d9b5f82fc0ae4e4846deda04cebb312a111426ec3d98b1141156b6313</open-checksum>
+    <location href="repodata/0f26590719e9866970b2f910c3cee2410de17798705d15e3f669657dda324019-primary.xml.gz"/>
+    <timestamp>1798096153</timestamp>
+    <size>1178</size>
+    <open-size>4941</open-size>
+  </data>
+  <data type="filelists">
+    <checksum type="sha256">61511089a937114d48027519e801ab59f22e071228cf1a1c7f404b9166783528</checksum>
+    <open-checksum type="sha256">5cc9241fecf8c463554e87daac3ac66dbb2147216388cdabadee05980edf26ce</open-checksum>
+    <location href="repodata/61511089a937114d48027519e801ab59f22e071228cf1a1c7f404b9166783528-filelists.xml.gz"/>
+    <timestamp>1798096153</timestamp>
+    <size>531</size>
+    <open-size>1413</open-size>
+  </data>
+  <data type="other">
+    <checksum type="sha256">00f61e279f86de44370c42edca77872e7b9ae8f2b4e4c3479e87e5139875cea5</checksum>
+    <open-checksum type="sha256">e9f35dd061e4a9e9bc59c1e283012fe39e63959749c9a3bcc5aa3dc8fc8ac116</open-checksum>
+    <location href="repodata/00f61e279f86de44370c42edca77872e7b9ae8f2b4e4c3479e87e5139875cea5-other.xml.gz"/>
+    <timestamp>1798096153</timestamp>
+    <size>333</size>
+    <open-size>640</open-size>
+  </data>
+  <data type="primary_db">
+    <checksum type="sha256">e1f572d22ac7e95f286afcbb7040796a1ab4382200d1265dff5c23a8933ae1c4</checksum>
+    <open-checksum type="sha256">bce087b175fb41161b65517c7fe2797210df8139a5ab2d622b96833c136c08f3</open-checksum>
+    <location href="repodata/e1f572d22ac7e95f286afcbb7040796a1ab4382200d1265dff5c23a8933ae1c4-primary.sqlite.bz2"/>
+    <timestamp>1798096153</timestamp>
+    <size>3060</size>
+    <open-size>106496</open-size>
+    <database_version>10</database_version>
+  </data>
+  <data type="filelists_db">
+    <checksum type="sha256">267ff29a04cf97be07e413af457cd882a8328120e5c4c645cea067bff182be95</checksum>
+    <open-checksum type="sha256">e664da8c74d18e5e764b609b5d1e44b438f34e3d7d5645448b50fd76961c56d2</open-checksum>
+    <location href="repodata/267ff29a04cf97be07e413af457cd882a8328120e5c4c645cea067bff182be95-filelists.sqlite.bz2"/>
+    <timestamp>1798096153</timestamp>
+    <size>1416</size>
+    <open-size>28672</open-size>
+    <database_version>10</database_version>
+  </data>
+  <data type="other_db">
+    <checksum type="sha256">c6d75d34137c3f6261744e1bcfe82ba25f4978a809f880a58e9c3b697a2dfe40</checksum>
+    <open-checksum type="sha256">cd839ebf83f5be80f0386c0a27dd2332e9a52466546ad4c8ef812aba1291d257</open-checksum>
+    <location href="repodata/c6d75d34137c3f6261744e1bcfe82ba25f4978a809f880a58e9c3b697a2dfe40-other.sqlite.bz2"/>
+    <timestamp>1798096153</timestamp>
+    <size>803</size>
+    <open-size>24576</open-size>
+    <database_version>10</database_version>
+  </data>
+</repomd>
