@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Thu, 24 Dec 2026 08:55:33 +0000
+Subject: [PATCH] build: bump Go to 1.26.11 for release-1.17
+
+---
+ build/build-image/cross/VERSION         | 2 +-
+ build/dependencies.yaml                 | 4 ++--
+ build/root/WORKSPACE                    | 2 +-
+ test/images/Makefile                    | 2 +-
+ test/images/sample-apiserver/Dockerfile | 2 +-
+ 5 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/build/build-image/cross/VERSION b/build/build-image/cross/VERSION
+index 306a07c99c8..284dbdb85e2 100644
+--- a/build/build-image/cross/VERSION
++++ b/build/build-image/cross/VERSION
+@@ -1 +1 @@
+-v1.33.0-go1.25.9-bullseye.0
++v1.35.0-go1.26.11-bullseye.0
+diff --git a/build/dependencies.yaml b/build/dependencies.yaml
+index c079ff48e09..54dc7c9d688 100644
+--- a/build/dependencies.yaml
++++ b/build/dependencies.yaml
+@@ -69,7 +69,7 @@ dependencies:
+       match: const etcdImage
+ 
+   - name: "golang"
+-    version: 1.25.9
++    version: 1.26.11
+     refPaths:
+     - path: build/build-image/cross/VERSION
+     - path: build/root/WORKSPACE
+@@ -114,7 +114,7 @@ dependencies:
+       match: tag =
+ 
+   - name: "k8s.gcr.io/kube-cross: dependents"
+-    version: v1.33.0-go1.25.9-bullseye.0
++    version: v1.35.0-go1.26.11-bullseye.0
+     refPaths:
+     - path: build/build-image/cross/VERSION
+ 
+diff --git a/build/root/WORKSPACE b/build/root/WORKSPACE
+index 004426d576f..d41038f513e 100644
+--- a/build/root/WORKSPACE
++++ b/build/root/WORKSPACE
+@@ -19,7 +19,7 @@ repo_infra_repositories()
+ load("@io_k8s_repo_infra//:repos.bzl", repo_infra_configure = "configure", repo_infra_go_repositories = "go_repositories")
+ 
+ repo_infra_configure(
+-    go_version = "1.25.9",
++    go_version = "1.26.11",
+     minimum_bazel_version = "2.2.0",
+ )
+ 
+diff --git a/test/images/Makefile b/test/images/Makefile
+index dff4c869cb9..b0d81684cc6 100644
+--- a/test/images/Makefile
++++ b/test/images/Makefile
+@@ -17,7 +17,7 @@ include  ../../hack/make-rules/Makefile.manifest
+ REGISTRY ?= gcr.io/kubernetes-e2e-test-images
+ GOARM ?= 7
+ QEMUVERSION=v2.9.1
+-GOLANG_VERSION=1.25.9
++GOLANG_VERSION=1.26.11
+ export
+ 
+ ifndef WHAT
+diff --git a/test/images/sample-apiserver/Dockerfile b/test/images/sample-apiserver/Dockerfile
+index b2aa6d68773..5fce1b3c474 100644
+--- a/test/images/sample-apiserver/Dockerfile
++++ b/test/images/sample-apiserver/Dockerfile
+@@ -12,7 +12,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
+-FROM k8s.gcr.io/kube-cross:v1.33.0-go1.25.9-bullseye.0 as build_k8s_1_10_sample_apiserver
++FROM k8s.gcr.io/kube-cross:v1.35.0-go1.26.11-bullseye.0 as build_k8s_1_10_sample_apiserver
+ 
+ ENV GOPATH /go
+ RUN mkdir -p ${GOPATH}/src ${GOPATH}/bin
