@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Wed, 23 Dec 2026 17:46:47 +0000
+Subject: [PATCH] build: bump Go to 1.25.9 for release-1.10
+
+---
+ build/build-image/cross/VERSION | 2 +-
+ build/root/WORKSPACE            | 2 +-
+ test/images/Makefile            | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/build/build-image/cross/VERSION b/build/build-image/cross/VERSION
+index 034db155c00..306a07c99c8 100644
+--- a/build/build-image/cross/VERSION
++++ b/build/build-image/cross/VERSION
+@@ -1 +1 @@
+-v1.9.3-2
++v1.33.0-go1.25.9-bullseye.0
+diff --git a/build/root/WORKSPACE b/build/root/WORKSPACE
+index cc875f5577f..a45cbea5cc6 100644
+--- a/build/root/WORKSPACE
++++ b/build/root/WORKSPACE
+@@ -46,7 +46,7 @@ load("@io_bazel_rules_docker//docker:docker.bzl", "docker_repositories", "docker
+ go_rules_dependencies()
+ 
+ go_register_toolchains(
+-    go_version = "1.9.3",
++    go_version = "1.25.9",
+ )
+ 
+ docker_repositories()
+diff --git a/test/images/Makefile b/test/images/Makefile
+index bbb15fb80d7..6aecf76e765 100644
+--- a/test/images/Makefile
++++ b/test/images/Makefile
+@@ -15,7 +15,7 @@
+ REGISTRY ?= gcr.io/kubernetes-e2e-test-images
+ GOARM=7
+ QEMUVERSION=v2.9.1
+-GOLANG_VERSION=1.9.3
++GOLANG_VERSION=1.25.9
+ export
+ 
+ ifndef WHAT

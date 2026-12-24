@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Paco Xu <paco.xu@daocloud.io>
+Date: Wed, 23 Dec 2026 15:59:10 +0000
+Subject: [PATCH] build: bump Go to 1.25.9 for release-1.13
+
+---
+ build/build-image/cross/VERSION         | 2 +-
+ build/root/WORKSPACE                    | 2 +-
+ test/images/Makefile                    | 2 +-
+ test/images/sample-apiserver/Dockerfile | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/build/build-image/cross/VERSION b/build/build-image/cross/VERSION
+index ce01498dd0b..306a07c99c8 100644
+--- a/build/build-image/cross/VERSION
++++ b/build/build-image/cross/VERSION
+@@ -1 +1 @@
+-v1.11.13-1
++v1.33.0-go1.25.9-bullseye.0
+diff --git a/build/root/WORKSPACE b/build/root/WORKSPACE
+index 07585685474..68bbbb309f1 100644
+--- a/build/root/WORKSPACE
++++ b/build/root/WORKSPACE
+@@ -49,7 +49,7 @@ load("@io_bazel_rules_docker//docker:docker.bzl", "docker_pull", "docker_reposit
+ go_rules_dependencies()
+ 
+ go_register_toolchains(
+-    go_version = "1.11.13",
++    go_version = "1.25.9",
+ )
+ 
+ docker_repositories()
+diff --git a/test/images/Makefile b/test/images/Makefile
+index 6f707ceebaa..23a301279a6 100644
+--- a/test/images/Makefile
++++ b/test/images/Makefile
+@@ -17,7 +17,7 @@ include  ../../hack/make-rules/Makefile.manifest
+ REGISTRY ?= gcr.io/kubernetes-e2e-test-images
+ GOARM=7
+ QEMUVERSION=v2.9.1
+-GOLANG_VERSION=1.11.13
++GOLANG_VERSION=1.25.9
+ export
+ 
+ ifndef WHAT
+diff --git a/test/images/sample-apiserver/Dockerfile b/test/images/sample-apiserver/Dockerfile
+index 2c1ca2d1add..b2aa6d68773 100644
+--- a/test/images/sample-apiserver/Dockerfile
++++ b/test/images/sample-apiserver/Dockerfile
+@@ -12,7 +12,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
+-FROM k8s.gcr.io/kube-cross:v1.10.4-1 as build_k8s_1_10_sample_apiserver
++FROM k8s.gcr.io/kube-cross:v1.33.0-go1.25.9-bullseye.0 as build_k8s_1_10_sample_apiserver
+ 
+ ENV GOPATH /go
+ RUN mkdir -p ${GOPATH}/src ${GOPATH}/bin
