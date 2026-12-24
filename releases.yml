@@ -398,6 +398,7 @@ releases:
       - CVE-2026-2270.1.27
       - CVE-2026-76654
       - CVE-2026-19444
+      - bump-golang-x-net.1.26
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -422,6 +423,7 @@ releases:
       - CVE-2026-2270.1.27
       - CVE-2026-76654
       - CVE-2026-19444
+      - bump-golang-x-net.1.25
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -446,6 +448,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - CVE-2023-5528
+      - bump-golang-x-net.1.24
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -472,6 +475,7 @@ releases:
       - CVE-2023-3955
       - CVE-2023-5528
       - CVE-2023-2727-2728.1.23
+      - bump-golang-x-net.1.23
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -498,6 +502,7 @@ releases:
       - CVE-2023-3955
       - CVE-2023-5528.1.22
       - CVE-2023-2727-2728.1.22
+      - bump-golang-x-net.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -526,6 +531,7 @@ releases:
       - CVE-2022-3294
       - CVE-2022-3162.1.21
       - CVE-2023-2727-2728.1.21
+      - bump-golang-x-net.1.21
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -554,6 +560,7 @@ releases:
       - CVE-2022-3294
       - CVE-2022-3162.1.20
       - CVE-2023-2727-2728.1.20
+      - bump-golang-x-net.1.20
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -585,6 +592,7 @@ releases:
       - CVE-2022-3294
       - CVE-2022-3162.1.19
       - CVE-2023-2727-2728.1.19
+      - bump-golang-x-net.1.19
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -617,6 +625,7 @@ releases:
       - CVE-2023-2727-2728.1.18
       - bump-go-1-25-9.1.18
       - fix-go1.25-compat.1.18
+      - bump-golang-x-net.1.18
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -646,6 +655,7 @@ releases:
       - CVE-2023-2727-2728.1.17
       - bump-go-1-25-9.1.17
       - fix-go1.25-compat.1.17
+      - bump-golang-x-net.1.17
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/volume/csi
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -676,6 +686,7 @@ releases:
       - CVE-2023-2727-2728.1.16
       - bump-go-1-25-9.1.16
       - fix-go1.25-compat.1.16
+      - bump-golang-x-net.1.16
     test_failures_tolerated:
       # - k8s.io/kubernetes/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions # Fix by fix-test.1.16
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -1313,6 +1324,41 @@ patches:
   - name: bump-go-1-25-9.1.16
     patch:
       - patches/bump-go-1-25-9.1.16.patch
+
+  # CVE-2023-44487 and CVE-2023-45288: pin vendored golang.org/x/net HTTP/2 server
+  - name: bump-golang-x-net.1.26
+    patch:
+      - patches/bump-golang-x-net.1.26.patch
+  - name: bump-golang-x-net.1.25
+    patch:
+      - patches/bump-golang-x-net.1.25.patch
+  - name: bump-golang-x-net.1.24
+    patch:
+      - patches/bump-golang-x-net.1.24.patch
+  - name: bump-golang-x-net.1.23
+    patch:
+      - patches/bump-golang-x-net.1.23.patch
+  - name: bump-golang-x-net.1.22
+    patch:
+      - patches/bump-golang-x-net.1.22.patch
+  - name: bump-golang-x-net.1.21
+    patch:
+      - patches/bump-golang-x-net.1.21.patch
+  - name: bump-golang-x-net.1.20
+    patch:
+      - patches/bump-golang-x-net.1.20.patch
+  - name: bump-golang-x-net.1.19
+    patch:
+      - patches/bump-golang-x-net.1.19.patch
+  - name: bump-golang-x-net.1.18
+    patch:
+      - patches/bump-golang-x-net.1.18.patch
+  - name: bump-golang-x-net.1.17
+    patch:
+      - patches/bump-golang-x-net.1.17.patch
+  - name: bump-golang-x-net.1.16
+    patch:
+      - patches/bump-golang-x-net.1.16.patch
   - name: bump-go-1-25-9.1.15
     patch:
       - patches/bump-go-1-25-9.1.15.patch
