@@ -78,7 +78,7 @@ expect_releases "docs only" "" \
 expect_field "docs only skips tests" run_tests False \
   --event pull_request --changed-file README.md
 
-expect_releases "single patch file" "v1.20.15-lts.3,v1.19.16-lts.4,v1.18.20-lts.3,v1.17.17-lts.3,v1.16.15-lts.3" \
+expect_releases "single patch file" "v1.20.15-lts.4,v1.19.16-lts.5,v1.18.20-lts.4,v1.17.17-lts.4,v1.16.15-lts.4" \
   --event pull_request --changed-file patches/nokmem.1.20.patch
 
 expect_releases "inherited ci patch" "v1.32.13-lts.3" \
@@ -96,16 +96,16 @@ expect_releases "unknown file" "" \
 expect_field "unknown file skips tests" run_tests False \
   --event pull_request --changed-file something-unknown.txt
 
-expect_releases "tag selects exact release" "v1.28.15-lts.3" \
-  --event push --tag v1.28.15-lts.3
+expect_releases "tag selects exact release" "v1.28.15-lts.4" \
+  --event push --tag v1.28.15-lts.4
 
 expect_fail "unknown tag fails" \
   --event push --tag v1.99.0-lts.0
 
-expect_releases "/test minor 1.28" "v1.28.15-lts.3,v1.28.15-lts.0" \
+expect_releases "/test minor 1.28" "v1.28.15-lts.4,v1.28.15-lts.0" \
   --event issue_comment --comment-body "/test 1.28"
 
-expect_releases "/test exact and minor" "v1.32.13-lts.3,v1.28.15-lts.3,v1.28.15-lts.0" \
+expect_releases "/test exact and minor" "v1.32.13-lts.3,v1.28.15-lts.4,v1.28.15-lts.0" \
   --event issue_comment --comment-body "/test v1.32.13-lts.3 1.28"
 
 expect_releases "/test all" "${MUST_ALL}" \
@@ -123,8 +123,8 @@ expect_releases "schedule runs all" "${MUST_ALL}" \
 expect_releases "dispatch default all" "${MUST_ALL}" \
   --event workflow_dispatch --dispatch-release all
 
-expect_releases "dispatch one release" "v1.21.14-lts.3" \
-  --event workflow_dispatch --dispatch-release v1.21.14-lts.3
+expect_releases "dispatch one release" "v1.21.14-lts.4" \
+  --event workflow_dispatch --dispatch-release v1.21.14-lts.4
 
 python3 - <<PY
 import pathlib, yaml
@@ -163,7 +163,7 @@ expect_releases "base ci release change" "v1.31.14-lts.3" \
   --releases-yml "${TMPDIR}/head-ci-releases.yml" \
   --base-releases-yml "${TMPDIR}/base-releases.yml"
 
-expect_releases "multi-version patch files" "v1.32.13-lts.3,v1.28.15-lts.3" \
+expect_releases "multi-version patch files" "v1.32.13-lts.3,v1.28.15-lts.4" \
   --event pull_request \
   --changed-file patches/bump-go-1-25-9.1.32.patch \
   --changed-file patches/fix-scheduler-volumebinding.1.28.patch
