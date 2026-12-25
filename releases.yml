@@ -257,6 +257,7 @@ releases:
       - CVE-2026-19444
       - bump-go-1-26-11.1.28
       - fix-go1.26-compat.1.28
+      - CVE-2026-128086.1.28
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -269,6 +270,7 @@ releases:
       - CVE-2026-126533.1.23
       - CVE-2026-124275
       - bump-go-1-26-11.1.34
+      - CVE-2026-128086.1.34
     test_failures_tolerated: []
 
   - name: v1.33.13-ci
@@ -283,6 +285,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - bump-go-1-26-11.1.33
+      - CVE-2026-128086.1.33
     test_failures_tolerated: []
 
   - name: v1.32.13-ci
@@ -300,6 +303,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - bump-go-1-26-11.1.32
+      - CVE-2026-128086.1.32
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -319,6 +323,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - bump-go-1-26-11.1.31
+      - CVE-2026-128086.1.31
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -340,6 +345,7 @@ releases:
       - CVE-2026-76654
       - CVE-2026-19444
       - bump-go-1-26-11.1.30
+      - CVE-2026-128086.1.30
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -362,6 +368,7 @@ releases:
       - CVE-2026-19444
       - bump-go-1-26-11.1.29
       - fix-go1.26-compat.1.29
+      - CVE-2026-128086.1.29
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -387,6 +394,7 @@ releases:
       - CVE-2026-19444
       - bump-go-1-26-11.1.27
       - fix-go1.26-compat.1.27
+      - CVE-2026-128086.1.27
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -412,6 +420,7 @@ releases:
       - bump-golang-x-net.1.26
       - bump-go-1-26-11.1.26
       - fix-go1.26-compat.1.26
+      - CVE-2026-128086.1.26
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -1078,6 +1087,38 @@ patches:
   - name: CVE-2026-76654
     patch:
       - patches/CVE-2026-76654.patch # Backport of kubernetes/kubernetes#142164
+
+  # CVSS Score 5.3, otel >= 1.0.0-RC1 and < 1.47.0, https://github.com/advisories/ghsa-rrfc-gjm9-cgrj
+  # kube-apiserver extracts the baggage header on the tracing path. v1.26-v1.28 also
+  # raise otelhttp, otelrestful, otelgrpc, and the OTLP exporter so the tree builds,
+  # and pin go-restful to v3.11.0 so kubelet routes keep the previous slash matching.
+  - name: CVE-2026-128086.1.34
+    patch:
+      - patches/CVE-2026-128086.1.34.patch
+  - name: CVE-2026-128086.1.33
+    patch:
+      - patches/CVE-2026-128086.1.33.patch
+  - name: CVE-2026-128086.1.32
+    patch:
+      - patches/CVE-2026-128086.1.32.patch
+  - name: CVE-2026-128086.1.31
+    patch:
+      - patches/CVE-2026-128086.1.31.patch
+  - name: CVE-2026-128086.1.30
+    patch:
+      - patches/CVE-2026-128086.1.30.patch
+  - name: CVE-2026-128086.1.29
+    patch:
+      - patches/CVE-2026-128086.1.29.patch
+  - name: CVE-2026-128086.1.28
+    patch:
+      - patches/CVE-2026-128086.1.28.patch
+  - name: CVE-2026-128086.1.27
+    patch:
+      - patches/CVE-2026-128086.1.27.patch
+  - name: CVE-2026-128086.1.26
+    patch:
+      - patches/CVE-2026-128086.1.26.patch
 
   # CVSS Score 5.9, <= k8s1.29.12 on supported lines, https://github.com/kubernetes/kubernetes/issues/129654
   - name: CVE-2024-9042
