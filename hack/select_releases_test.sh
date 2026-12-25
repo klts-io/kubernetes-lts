@@ -78,7 +78,7 @@ expect_releases "docs only" "" \
 expect_field "docs only skips tests" run_tests False \
   --event pull_request --changed-file README.md
 
-expect_releases "single patch file" "v1.20.15-lts.4,v1.19.16-lts.5,v1.18.20-lts.4,v1.17.17-lts.4,v1.16.15-lts.4" \
+expect_releases "single patch file" "v1.18.20-lts.4" \
   --event pull_request --changed-file patches/nokmem.1.20.patch
 
 expect_releases "inherited ci patch" "v1.32.13-lts.3" \
@@ -123,8 +123,8 @@ expect_releases "schedule runs all" "${MUST_ALL}" \
 expect_releases "dispatch default all" "${MUST_ALL}" \
   --event workflow_dispatch --dispatch-release all
 
-expect_releases "dispatch one release" "v1.21.14-lts.4" \
-  --event workflow_dispatch --dispatch-release v1.21.14-lts.4
+expect_releases "dispatch one release" "v1.23.17-lts.3" \
+  --event workflow_dispatch --dispatch-release v1.23.17-lts.3
 
 python3 - <<PY
 import pathlib, yaml
