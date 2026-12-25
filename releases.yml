@@ -258,6 +258,7 @@ releases:
       - bump-go-1-26-11.1.28
       - fix-go1.26-compat.1.28
       - CVE-2026-128086.1.28
+      - bump-golang-x-net-2026.1.28
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -271,6 +272,7 @@ releases:
       - CVE-2026-124275
       - bump-go-1-26-11.1.34
       - CVE-2026-128086.1.34
+      - bump-golang-x-net-2026.1.34
     test_failures_tolerated: []
 
   - name: v1.33.13-ci
@@ -286,6 +288,7 @@ releases:
       - CVE-2026-19444
       - bump-go-1-26-11.1.33
       - CVE-2026-128086.1.33
+      - bump-golang-x-net-2026.1.33
     test_failures_tolerated: []
 
   - name: v1.32.13-ci
@@ -304,6 +307,7 @@ releases:
       - CVE-2026-19444
       - bump-go-1-26-11.1.32
       - CVE-2026-128086.1.32
+      - bump-golang-x-net-2026.1.32
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -324,6 +328,7 @@ releases:
       - CVE-2026-19444
       - bump-go-1-26-11.1.31
       - CVE-2026-128086.1.31
+      - bump-golang-x-net-2026.1.31
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -346,6 +351,7 @@ releases:
       - CVE-2026-19444
       - bump-go-1-26-11.1.30
       - CVE-2026-128086.1.30
+      - bump-golang-x-net-2026.1.30
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -369,6 +375,7 @@ releases:
       - bump-go-1-26-11.1.29
       - fix-go1.26-compat.1.29
       - CVE-2026-128086.1.29
+      - bump-golang-x-net-2026.1.29
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -395,6 +402,7 @@ releases:
       - bump-go-1-26-11.1.27
       - fix-go1.26-compat.1.27
       - CVE-2026-128086.1.27
+      - bump-golang-x-net-2026.1.27
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
 
@@ -421,6 +429,7 @@ releases:
       - bump-go-1-26-11.1.26
       - fix-go1.26-compat.1.26
       - CVE-2026-128086.1.26
+      - bump-golang-x-net-2026.1.26
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -448,6 +457,7 @@ releases:
       - bump-golang-x-net.1.25
       - bump-go-1-26-11.1.25
       - fix-go1.26-compat.1.25
+      - bump-golang-x-net-2026.1.25
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -475,6 +485,7 @@ releases:
       - bump-golang-x-net.1.24
       - bump-go-1-26-11.1.24
       - fix-go1.26-compat.1.24
+      - bump-golang-x-net-2026.1.24
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -504,6 +515,7 @@ releases:
       - bump-golang-x-net.1.23
       - bump-go-1-26-11.1.23
       - fix-go1.26-compat.1.23
+      - bump-golang-x-net-2026.1.23
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -533,6 +545,7 @@ releases:
       - bump-golang-x-net.1.22
       - bump-go-1-26-11.1.22
       - fix-go1.26-compat.1.22
+      - bump-golang-x-net-2026.1.22
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -564,6 +577,7 @@ releases:
       - bump-golang-x-net.1.21
       - bump-go-1-26-11.1.21
       - fix-go1.26-compat.1.21
+      - bump-golang-x-net-2026.1.21
     test_failures_tolerated:
       - k8s.io/kubernetes/vendor/k8s.io/legacy-cloud-providers/azure
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/authentication/request/x509
@@ -595,6 +609,7 @@ releases:
       - bump-golang-x-net.1.20
       - bump-go-1-26-11.1.20
       - fix-go1.26-compat.1.20
+      - bump-golang-x-net-2026.1.20
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -629,6 +644,7 @@ releases:
       - bump-golang-x-net.1.19
       - bump-go-1-26-11.1.19
       - fix-go1.26-compat.1.19
+      - bump-golang-x-net-2026.1.19
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -664,6 +680,7 @@ releases:
       - bump-golang-x-net.1.18
       - bump-go-1-26-11.1.18
       - fix-go1.26-compat.1.18
+      - bump-golang-x-net-2026.1.18
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/kubelet/volumemanager/reconciler
       - k8s.io/kubernetes/pkg/volume/csi
@@ -696,6 +713,7 @@ releases:
       - bump-golang-x-net.1.17
       - bump-go-1-26-11.1.17
       - fix-go1.26-compat.1.17
+      - bump-golang-x-net-2026.1.17
     test_failures_tolerated:
       - k8s.io/kubernetes/pkg/volume/csi
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -729,6 +747,7 @@ releases:
       - bump-golang-x-net.1.16
       - bump-go-1-26-11.1.16
       - fix-go1.26-compat.1.16
+      - bump-golang-x-net-2026.1.16
     test_failures_tolerated:
       # - k8s.io/kubernetes/vendor/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions # Fix by fix-test.1.16
       - k8s.io/kubernetes/vendor/k8s.io/apiserver/pkg/server
@@ -1445,6 +1464,65 @@ patches:
   - name: bump-golang-x-net.1.16
     patch:
       - patches/bump-golang-x-net.1.16.patch
+
+  # 2026-10 golang.org/x/net HTTP/2 server fixes: CVE-2026-78659, CVE-2026-78663, CVE-2026-78669, CVE-2026-97032
+  - name: bump-golang-x-net-2026.1.34
+    patch:
+      - patches/bump-golang-x-net-2026.1.34.patch
+  - name: bump-golang-x-net-2026.1.33
+    patch:
+      - patches/bump-golang-x-net-2026.1.33.patch
+  - name: bump-golang-x-net-2026.1.32
+    patch:
+      - patches/bump-golang-x-net-2026.1.32.patch
+  - name: bump-golang-x-net-2026.1.31
+    patch:
+      - patches/bump-golang-x-net-2026.1.31.patch
+  - name: bump-golang-x-net-2026.1.30
+    patch:
+      - patches/bump-golang-x-net-2026.1.30.patch
+  - name: bump-golang-x-net-2026.1.29
+    patch:
+      - patches/bump-golang-x-net-2026.1.29.patch
+  - name: bump-golang-x-net-2026.1.28
+    patch:
+      - patches/bump-golang-x-net-2026.1.28.patch
+  - name: bump-golang-x-net-2026.1.27
+    patch:
+      - patches/bump-golang-x-net-2026.1.27.patch
+  - name: bump-golang-x-net-2026.1.26
+    patch:
+      - patches/bump-golang-x-net-2026.1.26.patch
+  - name: bump-golang-x-net-2026.1.25
+    patch:
+      - patches/bump-golang-x-net-2026.1.25.patch
+  - name: bump-golang-x-net-2026.1.24
+    patch:
+      - patches/bump-golang-x-net-2026.1.24.patch
+  - name: bump-golang-x-net-2026.1.23
+    patch:
+      - patches/bump-golang-x-net-2026.1.23.patch
+  - name: bump-golang-x-net-2026.1.22
+    patch:
+      - patches/bump-golang-x-net-2026.1.22.patch
+  - name: bump-golang-x-net-2026.1.21
+    patch:
+      - patches/bump-golang-x-net-2026.1.21.patch
+  - name: bump-golang-x-net-2026.1.20
+    patch:
+      - patches/bump-golang-x-net-2026.1.20.patch
+  - name: bump-golang-x-net-2026.1.19
+    patch:
+      - patches/bump-golang-x-net-2026.1.19.patch
+  - name: bump-golang-x-net-2026.1.18
+    patch:
+      - patches/bump-golang-x-net-2026.1.18.patch
+  - name: bump-golang-x-net-2026.1.17
+    patch:
+      - patches/bump-golang-x-net-2026.1.17.patch
+  - name: bump-golang-x-net-2026.1.16
+    patch:
+      - patches/bump-golang-x-net-2026.1.16.patch
   - name: bump-go-1-25-9.1.15
     patch:
       - patches/bump-go-1-25-9.1.15.patch
