@@ -5,6 +5,7 @@ set -o nounset
 set -o pipefail
 
 source "kit/helper.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/failed_packages.sh"
 export KUBE_ROOT=$(dirname "$(readlink -f "$0")")/..
 export TERM=linux
 echo "KUBE_ROOT directory: $KUBE_ROOT"
@@ -15,22 +16,25 @@ TMPFILE="${TMPDIR}/test-integration.log"
 
 # Etcd was added for testing in 1.21 and later
 function test-integration() {
-    ./build/shell.sh -c '
+    # WHAT is not forwarded into the build container, so pass it on the make line.
+    local what="${WHAT:-}"
+    ./build/shell.sh -c "
 # generate .make/go-pkgdeps.mk 
 go install ./cmd/...
 
 # run test-integration
-KUBE_RUN_COPY_OUTPUT=y TERM=linux PATH=$(pwd)/third_party/etcd:${PATH} DBG_CODEGEN=1 make test-integration
-'
+KUBE_RUN_COPY_OUTPUT=y TERM=linux PATH=\$(pwd)/third_party/etcd:\${PATH} DBG_CODEGEN=1 make test-integration WHAT='${what}'
+"
 }
 
-test-integration 2>&1 | tee "${TMPFILE}" | grep -v -E '^I\w+ ' && exit 0
+# grep -a: test logs can contain NUL bytes, which otherwise hide FAIL lines.
+test-integration 2>&1 | tee "${TMPFILE}" | grep -a -v -E '^I\w+ ' && exit 0
 
 echo "-------print TMPFILE:"
 cat "${TMPFILE}"
 echo "-------TMPFILE end."
 
-RETRY_CASES=$(cat "${TMPFILE}" | grep -E '^FAIL\s+k8s.io/kubernetes' | awk '{print $2}' || echo "")
+RETRY_CASES=$(collect_failed_packages "${TMPFILE}")
 
 if [[ -z "${RETRY_CASES}" ]]; then
     echo "!!! Test failed without FAIL cases; treating as a build or setup error"
@@ -47,9 +51,7 @@ if [[ "${FAILURES_TOLERATED}" != "" ]]; then
     echo "+++ Failures tolerated, the case is as follows:"
     echo "${FAILURES_TOLERATED}"
 
-    for tolerate in ${FAILURES_TOLERATED}; do
-        RETRY_CASES=$(echo "${RETRY_CASES}" | grep -v -E "^${tolerate}$" || echo "")
-    done
+    RETRY_CASES=$(drop_tolerated_packages "${RETRY_CASES}" ${FAILURES_TOLERATED})
     if [[ "${RETRY_CASES}" == "" ]]; then
         exit 0
     fi
@@ -60,8 +62,8 @@ for n in {1..5}; do
     echo "+++ Test retry ${n}, the case is as follows:"
     echo "${RETRY_CASES}"
     want=$(echo ${RETRY_CASES})
-    test-integration WHAT="${want}" 2>&1 | tee "${TMPFILE}" | grep -v -E '^I\w+ ' && exit 0
-    RETRY_CASES=$(cat "${TMPFILE}" | grep -E '^FAIL\s+k8s.io/kubernetes' | awk '{print $2}' || echo "")
+    test-integration WHAT="${want}" 2>&1 | tee "${TMPFILE}" | grep -a -v -E '^I\w+ ' && exit 0
+    RETRY_CASES=$(collect_failed_packages "${TMPFILE}")
 done
 
 echo "!!! Test failed, the case is as follows:"

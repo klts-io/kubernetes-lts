@@ -1,0 +1,565 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Thu, 24 Dec 2026 11:20:33 +0000
+Subject: [PATCH] go1.26: fix printf and Eventf vet failures
+
+---
+ pkg/controller/daemon/daemon_controller.go    |  2 +-
+ pkg/controller/deployment/rollback.go         |  4 +--
+ pkg/controller/deployment/sync.go             |  2 +-
+ .../attachdetach/reconciler/reconciler.go     |  4 +--
+ pkg/kubelet/cm/container_manager_linux.go     |  2 +-
+ pkg/kubelet/cm/cpumanager/cpu_manager_test.go |  4 +--
+ pkg/kubelet/eviction/eviction_manager.go      |  2 +-
+ pkg/kubelet/images/image_gc_manager.go        |  4 +--
+ pkg/kubelet/kubelet.go                        |  8 ++---
+ pkg/kubelet/kubelet_node_status.go            |  2 +-
+ pkg/kubelet/network/dns/dns.go                |  2 +-
+ pkg/kubelet/oom/oom_watcher_linux.go          |  2 +-
+ pkg/proxy/healthcheck/proxier_health.go       |  2 +-
+ pkg/proxy/healthcheck/service_health.go       |  2 +-
+ pkg/proxy/util/utils.go                       |  2 +-
+ pkg/scheduler/scheduler.go                    |  2 +-
+ .../operationexecutor/operation_generator.go  | 32 +++++++++----------
+ .../schema/objectmeta/coerce_test.go          |  4 +--
+ .../test/integration/table_test.go            |  4 +--
+ .../client-go/tools/record/event_test.go      |  2 +-
+ .../controllers/route/route_controller.go     |  2 +-
+ .../k8s.io/legacy-cloud-providers/aws/aws.go  |  2 +-
+ .../gce/gce_instances.go                      |  2 +-
+ test/e2e/framework/skipper/skipper.go         |  2 +-
+ test/e2e/framework/statefulset/rest.go        |  2 +-
+ test/e2e/framework/test_context.go            |  2 +-
+ 26 files changed, 50 insertions(+), 50 deletions(-)
+
+diff --git a/pkg/controller/daemon/daemon_controller.go b/pkg/controller/daemon/daemon_controller.go
+index 45298ac9047..86ab2568513 100644
+--- a/pkg/controller/daemon/daemon_controller.go
++++ b/pkg/controller/daemon/daemon_controller.go
+@@ -834,7 +834,7 @@ func (dsc *DaemonSetsController) podsShouldBeOnNode(
+ 				msg := fmt.Sprintf("Found failed daemon pod %s/%s on node %s, will try to kill it", pod.Namespace, pod.Name, node.Name)
+ 				klog.V(2).Infof(msg)
+ 				// Emit an event so that it's discoverable to users.
+-				dsc.eventRecorder.Eventf(ds, v1.EventTypeWarning, FailedDaemonPodReason, msg)
++				dsc.eventRecorder.Eventf(ds, v1.EventTypeWarning, FailedDaemonPodReason, "%s", msg)
+ 				podsToDelete = append(podsToDelete, pod.Name)
+ 			} else {
+ 				daemonPodsRunning = append(daemonPodsRunning, pod)
+diff --git a/pkg/controller/deployment/rollback.go b/pkg/controller/deployment/rollback.go
+index 95708d923ad..fe5b0b31df7 100644
+--- a/pkg/controller/deployment/rollback.go
++++ b/pkg/controller/deployment/rollback.go
+@@ -102,11 +102,11 @@ func (dc *DeploymentController) rollbackToTemplate(d *apps.Deployment, rs *apps.
+ }
+ 
+ func (dc *DeploymentController) emitRollbackWarningEvent(d *apps.Deployment, reason, message string) {
+-	dc.eventRecorder.Eventf(d, v1.EventTypeWarning, reason, message)
++	dc.eventRecorder.Eventf(d, v1.EventTypeWarning, reason, "%s", message)
+ }
+ 
+ func (dc *DeploymentController) emitRollbackNormalEvent(d *apps.Deployment, message string) {
+-	dc.eventRecorder.Eventf(d, v1.EventTypeNormal, deploymentutil.RollbackDone, message)
++	dc.eventRecorder.Eventf(d, v1.EventTypeNormal, deploymentutil.RollbackDone, "%s", message)
+ }
+ 
+ // updateDeploymentAndClearRollbackTo sets .spec.rollbackTo to nil and update the input deployment
+diff --git a/pkg/controller/deployment/sync.go b/pkg/controller/deployment/sync.go
+index c1e3d18c05b..807aae82c5c 100644
+--- a/pkg/controller/deployment/sync.go
++++ b/pkg/controller/deployment/sync.go
+@@ -270,7 +270,7 @@ func (dc *DeploymentController) getNewReplicaSet(d *apps.Deployment, rsList, old
+ 			// these reasons as well. Related issue: https://github.com/kubernetes/kubernetes/issues/18568
+ 			_, _ = dc.client.AppsV1().Deployments(d.Namespace).UpdateStatus(context.TODO(), d, metav1.UpdateOptions{})
+ 		}
+-		dc.eventRecorder.Eventf(d, v1.EventTypeWarning, deploymentutil.FailedRSCreateReason, msg)
++		dc.eventRecorder.Eventf(d, v1.EventTypeWarning, deploymentutil.FailedRSCreateReason, "%s", msg)
+ 		return nil, err
+ 	}
+ 	if !alreadyExists && newReplicasCount > 0 {
+diff --git a/pkg/controller/volume/attachdetach/reconciler/reconciler.go b/pkg/controller/volume/attachdetach/reconciler/reconciler.go
+index 19eead5d022..9057c8b153e 100644
+--- a/pkg/controller/volume/attachdetach/reconciler/reconciler.go
++++ b/pkg/controller/volume/attachdetach/reconciler/reconciler.go
+@@ -336,7 +336,7 @@ func (rc *reconciler) reportMultiAttachError(volumeToAttach cache.VolumeToAttach
+ 		// We did not find any pods that requests the volume. The pod must have been deleted already.
+ 		simpleMsg, _ := volumeToAttach.GenerateMsg("Multi-Attach error", "Volume is already exclusively attached to one node and can't be attached to another")
+ 		for _, pod := range volumeToAttach.ScheduledPods {
+-			rc.recorder.Eventf(pod, v1.EventTypeWarning, kevents.FailedAttachVolume, simpleMsg)
++			rc.recorder.Eventf(pod, v1.EventTypeWarning, kevents.FailedAttachVolume, "%s", simpleMsg)
+ 		}
+ 		// Log detailed message to system admin
+ 		nodeList := strings.Join(otherNodesStr, ", ")
+@@ -373,7 +373,7 @@ func (rc *reconciler) reportMultiAttachError(volumeToAttach cache.VolumeToAttach
+ 			msg = fmt.Sprintf("Volume is already used by %d pod(s) in different namespaces", otherPods)
+ 		}
+ 		simpleMsg, _ := volumeToAttach.GenerateMsg("Multi-Attach error", msg)
+-		rc.recorder.Eventf(scheduledPod, v1.EventTypeWarning, kevents.FailedAttachVolume, simpleMsg)
++		rc.recorder.Eventf(scheduledPod, v1.EventTypeWarning, kevents.FailedAttachVolume, "%s", simpleMsg)
+ 	}
+ 
+ 	// Log all pods for system admin
+diff --git a/pkg/kubelet/cm/container_manager_linux.go b/pkg/kubelet/cm/container_manager_linux.go
+index e7bed73fc69..df0691b730f 100644
+--- a/pkg/kubelet/cm/container_manager_linux.go
++++ b/pkg/kubelet/cm/container_manager_linux.go
+@@ -825,7 +825,7 @@ func isProcessRunningInHost(pid int) (bool, error) {
+ 	klog.V(10).InfoS("Found init PID namespace", "namespace", initPidNs)
+ 	processPidNs, err := os.Readlink(fmt.Sprintf("/proc/%d/ns/pid", pid))
+ 	if err != nil {
+-		return false, fmt.Errorf("failed to find pid namespace of process %q", pid)
++		return false, fmt.Errorf("failed to find pid namespace of process %d", pid)
+ 	}
+ 	klog.V(10).InfoS("Process info", "pid", pid, "namespace", processPidNs)
+ 	return initPidNs == processPidNs, nil
+diff --git a/pkg/kubelet/cm/cpumanager/cpu_manager_test.go b/pkg/kubelet/cm/cpumanager/cpu_manager_test.go
+index 51c6ad99251..92706e854aa 100644
+--- a/pkg/kubelet/cm/cpumanager/cpu_manager_test.go
++++ b/pkg/kubelet/cm/cpumanager/cpu_manager_test.go
+@@ -644,12 +644,12 @@ func TestCPUManagerGenerate(t *testing.T) {
+ 				}
+ 				if rawMgr.policy.Name() == string(PolicyNone) {
+ 					if rawMgr.topology != nil {
+-						t.Errorf("Expected topology to be nil for 'none' policy. Have: %q", rawMgr.topology)
++						t.Errorf("Expected topology to be nil for 'none' policy. Have: %v", rawMgr.topology)
+ 					}
+ 				}
+ 				if rawMgr.policy.Name() != string(PolicyNone) {
+ 					if rawMgr.topology == nil {
+-						t.Errorf("Expected topology to be non-nil for policy '%v'. Have: %q", rawMgr.policy.Name(), rawMgr.topology)
++						t.Errorf("Expected topology to be non-nil for policy '%v'. Have: %v", rawMgr.policy.Name(), rawMgr.topology)
+ 					}
+ 				}
+ 			}
+diff --git a/pkg/kubelet/eviction/eviction_manager.go b/pkg/kubelet/eviction/eviction_manager.go
+index db43a652cf0..451b7c9c517 100644
+--- a/pkg/kubelet/eviction/eviction_manager.go
++++ b/pkg/kubelet/eviction/eviction_manager.go
+@@ -566,7 +566,7 @@ func (m *managerImpl) evictPod(pod *v1.Pod, gracePeriodOverride int64, evictMsg
+ 		Reason:  Reason,
+ 	}
+ 	// record that we are evicting the pod
+-	m.recorder.AnnotatedEventf(pod, annotations, v1.EventTypeWarning, Reason, evictMsg)
++	m.recorder.AnnotatedEventf(pod, annotations, v1.EventTypeWarning, Reason, "%s", evictMsg)
+ 	// this is a blocking call and should only return when the pod and its containers are killed.
+ 	err := m.killPodFunc(pod, status, &gracePeriodOverride)
+ 	if err != nil {
+diff --git a/pkg/kubelet/images/image_gc_manager.go b/pkg/kubelet/images/image_gc_manager.go
+index ac1651d2518..ff9aedf6fe8 100644
+--- a/pkg/kubelet/images/image_gc_manager.go
++++ b/pkg/kubelet/images/image_gc_manager.go
+@@ -293,7 +293,7 @@ func (im *realImageGCManager) GarbageCollect() error {
+ 	// Check valid capacity.
+ 	if capacity == 0 {
+ 		err := goerrors.New("invalid capacity 0 on image filesystem")
+-		im.recorder.Eventf(im.nodeRef, v1.EventTypeWarning, events.InvalidDiskCapacity, err.Error())
++		im.recorder.Eventf(im.nodeRef, v1.EventTypeWarning, events.InvalidDiskCapacity, "%s", err.Error())
+ 		return err
+ 	}
+ 
+@@ -309,7 +309,7 @@ func (im *realImageGCManager) GarbageCollect() error {
+ 
+ 		if freed < amountToFree {
+ 			err := fmt.Errorf("failed to garbage collect required amount of images. Wanted to free %d bytes, but freed %d bytes", amountToFree, freed)
+-			im.recorder.Eventf(im.nodeRef, v1.EventTypeWarning, events.FreeDiskSpaceFailed, err.Error())
++			im.recorder.Eventf(im.nodeRef, v1.EventTypeWarning, events.FreeDiskSpaceFailed, "%s", err.Error())
+ 			return err
+ 		}
+ 	}
+diff --git a/pkg/kubelet/kubelet.go b/pkg/kubelet/kubelet.go
+index 8abcc7b3906..8fec402de44 100644
+--- a/pkg/kubelet/kubelet.go
++++ b/pkg/kubelet/kubelet.go
+@@ -1277,7 +1277,7 @@ func (kl *Kubelet) StartGarbageCollection() {
+ 	go wait.Until(func() {
+ 		if err := kl.containerGC.GarbageCollect(); err != nil {
+ 			klog.ErrorS(err, "Container garbage collection failed")
+-			kl.recorder.Eventf(kl.nodeRef, v1.EventTypeWarning, events.ContainerGCFailed, err.Error())
++			kl.recorder.Eventf(kl.nodeRef, v1.EventTypeWarning, events.ContainerGCFailed, "%s", err.Error())
+ 			loggedContainerGCFailure = true
+ 		} else {
+ 			var vLevel klog.Level = 4
+@@ -1302,7 +1302,7 @@ func (kl *Kubelet) StartGarbageCollection() {
+ 			if prevImageGCFailed {
+ 				klog.ErrorS(err, "Image garbage collection failed multiple times in a row")
+ 				// Only create an event for repeated failures
+-				kl.recorder.Eventf(kl.nodeRef, v1.EventTypeWarning, events.ImageGCFailed, err.Error())
++				kl.recorder.Eventf(kl.nodeRef, v1.EventTypeWarning, events.ImageGCFailed, "%s", err.Error())
+ 			} else {
+ 				klog.ErrorS(err, "Image garbage collection failed once. Stats initialization may not have completed yet")
+ 			}
+@@ -1421,7 +1421,7 @@ func (kl *Kubelet) Run(updates <-chan kubetypes.PodUpdate) {
+ 	}
+ 
+ 	if err := kl.initializeModules(); err != nil {
+-		kl.recorder.Eventf(kl.nodeRef, v1.EventTypeWarning, events.KubeletSetupFailed, err.Error())
++		kl.recorder.Eventf(kl.nodeRef, v1.EventTypeWarning, events.KubeletSetupFailed, "%s", err.Error())
+ 		klog.ErrorS(err, "failed to intialize internal modules")
+ 		os.Exit(1)
+ 	}
+@@ -1797,7 +1797,7 @@ func (kl *Kubelet) deletePod(pod *v1.Pod) error {
+ // rejectPod records an event about the pod with the given reason and message,
+ // and updates the pod to the failed phase in the status manage.
+ func (kl *Kubelet) rejectPod(pod *v1.Pod, reason, message string) {
+-	kl.recorder.Eventf(pod, v1.EventTypeWarning, reason, message)
++	kl.recorder.Eventf(pod, v1.EventTypeWarning, reason, "%s", message)
+ 	kl.statusManager.SetPodStatus(pod, v1.PodStatus{
+ 		Phase:   v1.PodFailed,
+ 		Reason:  reason,
+diff --git a/pkg/kubelet/kubelet_node_status.go b/pkg/kubelet/kubelet_node_status.go
+index e44c8a1567e..1eea58504b3 100644
+--- a/pkg/kubelet/kubelet_node_status.go
++++ b/pkg/kubelet/kubelet_node_status.go
+@@ -557,7 +557,7 @@ func (kl *Kubelet) recordNodeStatusEvent(eventType, event string) {
+ 
+ // recordEvent records an event for this node, the Kubelet's nodeRef is passed to the recorder
+ func (kl *Kubelet) recordEvent(eventType, event, message string) {
+-	kl.recorder.Eventf(kl.nodeRef, eventType, event, message)
++	kl.recorder.Eventf(kl.nodeRef, eventType, event, "%s", message)
+ }
+ 
+ // record if node schedulable change.
+diff --git a/pkg/kubelet/network/dns/dns.go b/pkg/kubelet/network/dns/dns.go
+index 57f93ba2e26..338fdba35ed 100644
+--- a/pkg/kubelet/network/dns/dns.go
++++ b/pkg/kubelet/network/dns/dns.go
+@@ -361,7 +361,7 @@ func (c *Configurer) GetPodDNS(pod *v1.Pod) (*runtimeapi.DNSConfig, error) {
+ 		}
+ 		// clusterDNS is not known. Pod with ClusterDNSFirst Policy cannot be created.
+ 		nodeErrorMsg := fmt.Sprintf("kubelet does not have ClusterDNS IP configured and cannot create Pod using %q policy. Falling back to %q policy.", v1.DNSClusterFirst, v1.DNSDefault)
+-		c.recorder.Eventf(c.nodeRef, v1.EventTypeWarning, "MissingClusterDNS", nodeErrorMsg)
++		c.recorder.Eventf(c.nodeRef, v1.EventTypeWarning, "MissingClusterDNS", "%s", nodeErrorMsg)
+ 		c.recorder.Eventf(pod, v1.EventTypeWarning, "MissingClusterDNS", "pod: %q. %s", format.Pod(pod), nodeErrorMsg)
+ 		// Fallback to DNSDefault.
+ 		fallthrough
+diff --git a/pkg/kubelet/oom/oom_watcher_linux.go b/pkg/kubelet/oom/oom_watcher_linux.go
+index e5c7ab47a22..8d0327b26f7 100644
+--- a/pkg/kubelet/oom/oom_watcher_linux.go
++++ b/pkg/kubelet/oom/oom_watcher_linux.go
+@@ -78,7 +78,7 @@ func (ow *realWatcher) Start(ref *v1.ObjectReference) error {
+ 				if event.ProcessName != "" && event.Pid != 0 {
+ 					eventMsg = fmt.Sprintf("%s, victim process: %s, pid: %d", eventMsg, event.ProcessName, event.Pid)
+ 				}
+-				ow.recorder.Eventf(ref, v1.EventTypeWarning, systemOOMEvent, eventMsg)
++				ow.recorder.Eventf(ref, v1.EventTypeWarning, systemOOMEvent, "%s", eventMsg)
+ 			}
+ 		}
+ 		klog.ErrorS(nil, "Unexpectedly stopped receiving OOM notifications")
+diff --git a/pkg/proxy/healthcheck/proxier_health.go b/pkg/proxy/healthcheck/proxier_health.go
+index ba8cefaaa60..42e61d34f0f 100644
+--- a/pkg/proxy/healthcheck/proxier_health.go
++++ b/pkg/proxy/healthcheck/proxier_health.go
+@@ -99,7 +99,7 @@ func (hs *proxierHealthServer) Run() error {
+ 		msg := fmt.Sprintf("failed to start proxier healthz on %s: %v", hs.addr, err)
+ 		// TODO(thockin): move eventing back to caller
+ 		if hs.recorder != nil {
+-			hs.recorder.Eventf(hs.nodeRef, api.EventTypeWarning, "FailedToStartProxierHealthcheck", msg)
++			hs.recorder.Eventf(hs.nodeRef, api.EventTypeWarning, "FailedToStartProxierHealthcheck", "%s", msg)
+ 		}
+ 		return fmt.Errorf("%v", msg)
+ 	}
+diff --git a/pkg/proxy/healthcheck/service_health.go b/pkg/proxy/healthcheck/service_health.go
+index 3684e7d3ce7..9f56a7a41fd 100644
+--- a/pkg/proxy/healthcheck/service_health.go
++++ b/pkg/proxy/healthcheck/service_health.go
+@@ -111,7 +111,7 @@ func (hcs *server) SyncServices(newServices map[types.NamespacedName]uint16) err
+ 						Namespace: nsn.Namespace,
+ 						Name:      nsn.Name,
+ 						UID:       types.UID(nsn.String()),
+-					}, api.EventTypeWarning, "FailedToStartServiceHealthcheck", msg)
++					}, api.EventTypeWarning, "FailedToStartServiceHealthcheck", "%s", msg)
+ 			}
+ 			klog.Error(msg)
+ 			continue
+diff --git a/pkg/proxy/util/utils.go b/pkg/proxy/util/utils.go
+index 2c93946a53b..b696873aa31 100644
+--- a/pkg/proxy/util/utils.go
++++ b/pkg/proxy/util/utils.go
+@@ -267,7 +267,7 @@ func LogAndEmitIncorrectIPVersionEvent(recorder record.EventRecorder, fieldName,
+ 				Name:      svcName,
+ 				Namespace: svcNamespace,
+ 				UID:       svcUID,
+-			}, v1.EventTypeWarning, "KubeProxyIncorrectIPVersion", errMsg)
++			}, v1.EventTypeWarning, "KubeProxyIncorrectIPVersion", "%s", errMsg)
+ 	}
+ }
+ 
+diff --git a/pkg/scheduler/scheduler.go b/pkg/scheduler/scheduler.go
+index eedcdcc37e2..1e0f788fcc2 100755
+--- a/pkg/scheduler/scheduler.go
++++ b/pkg/scheduler/scheduler.go
+@@ -334,7 +334,7 @@ func (sched *Scheduler) recordSchedulingFailure(fwk framework.Framework, podInfo
+ 
+ 	pod := podInfo.Pod
+ 	msg := truncateMessage(err.Error())
+-	fwk.EventRecorder().Eventf(pod, nil, v1.EventTypeWarning, "FailedScheduling", "Scheduling", msg)
++	fwk.EventRecorder().Eventf(pod, nil, v1.EventTypeWarning, "FailedScheduling", "Scheduling", "%s", msg)
+ 	if err := updatePod(sched.client, pod, &v1.PodCondition{
+ 		Type:    v1.PodScheduled,
+ 		Status:  v1.ConditionFalse,
+diff --git a/pkg/volume/util/operationexecutor/operation_generator.go b/pkg/volume/util/operationexecutor/operation_generator.go
+index 3498718f8ac..bc8973dd4d6 100644
+--- a/pkg/volume/util/operationexecutor/operation_generator.go
++++ b/pkg/volume/util/operationexecutor/operation_generator.go
+@@ -364,7 +364,7 @@ func (og *operationGenerator) GenerateAttachVolumeFunc(
+ 		// Successful attach event is useful for user debugging
+ 		simpleMsg, _ := volumeToAttach.GenerateMsg("AttachVolume.Attach succeeded", "")
+ 		for _, pod := range volumeToAttach.ScheduledPods {
+-			og.recorder.Eventf(pod, v1.EventTypeNormal, kevents.SuccessfulAttachVolume, simpleMsg)
++			og.recorder.Eventf(pod, v1.EventTypeNormal, kevents.SuccessfulAttachVolume, "%s", simpleMsg)
+ 		}
+ 		klog.Infof(volumeToAttach.GenerateMsgDetailed("AttachVolume.Attach succeeded", ""))
+ 
+@@ -383,7 +383,7 @@ func (og *operationGenerator) GenerateAttachVolumeFunc(
+ 	eventRecorderFunc := func(err *error) {
+ 		if *err != nil {
+ 			for _, pod := range volumeToAttach.ScheduledPods {
+-				og.recorder.Eventf(pod, v1.EventTypeWarning, kevents.FailedAttachVolume, (*err).Error())
++				og.recorder.Eventf(pod, v1.EventTypeWarning, kevents.FailedAttachVolume, "%s", (*err).Error())
+ 			}
+ 		}
+ 	}
+@@ -732,7 +732,7 @@ func (og *operationGenerator) GenerateMountVolumeFunc(
+ 
+ 	eventRecorderFunc := func(err *error) {
+ 		if *err != nil {
+-			og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FailedMountVolume, (*err).Error())
++			og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FailedMountVolume, "%s", (*err).Error())
+ 		}
+ 	}
+ 
+@@ -752,7 +752,7 @@ func (og *operationGenerator) checkForFailedMount(volumeToMount VolumeToMount, m
+ 
+ 	if volumetypes.IsFilesystemMismatchError(mountError) {
+ 		simpleMsg, _ := volumeToMount.GenerateMsg("MountVolume failed", mountError.Error())
+-		og.recorder.Eventf(pv, v1.EventTypeWarning, kevents.FailedMountOnFilesystemMismatch, simpleMsg)
++		og.recorder.Eventf(pv, v1.EventTypeWarning, kevents.FailedMountOnFilesystemMismatch, "%s", simpleMsg)
+ 	}
+ }
+ 
+@@ -1014,7 +1014,7 @@ func (og *operationGenerator) GenerateMapVolumeFunc(
+ 	affinityErr := checkNodeAffinity(og, volumeToMount)
+ 	if affinityErr != nil {
+ 		eventErr, detailedErr := volumeToMount.GenerateError("MapVolume.NodeAffinity check failed", affinityErr)
+-		og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FailedMountVolume, eventErr.Error())
++		og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FailedMountVolume, "%s", eventErr.Error())
+ 		return volumetypes.GeneratedOperations{}, detailedErr
+ 	}
+ 	blockVolumeMapper, newMapperErr := blockVolumePlugin.NewBlockVolumeMapper(
+@@ -1023,7 +1023,7 @@ func (og *operationGenerator) GenerateMapVolumeFunc(
+ 		volume.VolumeOptions{})
+ 	if newMapperErr != nil {
+ 		eventErr, detailedErr := volumeToMount.GenerateError("MapVolume.NewBlockVolumeMapper initialization failed", newMapperErr)
+-		og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FailedMapVolume, eventErr.Error())
++		og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FailedMapVolume, "%s", eventErr.Error())
+ 		return volumetypes.GeneratedOperations{}, detailedErr
+ 	}
+ 
+@@ -1168,13 +1168,13 @@ func (og *operationGenerator) GenerateMapVolumeFunc(
+ 		// Device mapping for global map path succeeded
+ 		simpleMsg, detailedMsg := volumeToMount.GenerateMsg("MapVolume.MapPodDevice succeeded", fmt.Sprintf("globalMapPath %q", globalMapPath))
+ 		verbosity := klog.Level(4)
+-		og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeNormal, kevents.SuccessfulMountVolume, simpleMsg)
++		og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeNormal, kevents.SuccessfulMountVolume, "%s", simpleMsg)
+ 		klog.V(verbosity).Infof(detailedMsg)
+ 
+ 		// Device mapping for pod device map path succeeded
+ 		simpleMsg, detailedMsg = volumeToMount.GenerateMsg("MapVolume.MapPodDevice succeeded", fmt.Sprintf("volumeMapPath %q", volumeMapPath))
+ 		verbosity = klog.Level(1)
+-		og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeNormal, kevents.SuccessfulMountVolume, simpleMsg)
++		og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeNormal, kevents.SuccessfulMountVolume, "%s", simpleMsg)
+ 		klog.V(verbosity).Infof(detailedMsg)
+ 
+ 		resizeOptions := volume.NodeResizeOptions{
+@@ -1209,7 +1209,7 @@ func (og *operationGenerator) GenerateMapVolumeFunc(
+ 
+ 	eventRecorderFunc := func(err *error) {
+ 		if *err != nil {
+-			og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FailedMapVolume, (*err).Error())
++			og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FailedMapVolume, "%s", (*err).Error())
+ 		}
+ 	}
+ 
+@@ -1618,7 +1618,7 @@ func (og *operationGenerator) GenerateExpandVolumeFunc(
+ 				return volumetypes.NewOperationContext(detailedErr, detailedErr, migrated)
+ 			}
+ 			successMsg := fmt.Sprintf("ExpandVolume succeeded for volume %s", util.GetPersistentVolumeClaimQualifiedName(pvc))
+-			og.recorder.Eventf(pvc, v1.EventTypeNormal, kevents.VolumeResizeSuccess, successMsg)
++			og.recorder.Eventf(pvc, v1.EventTypeNormal, kevents.VolumeResizeSuccess, "%s", successMsg)
+ 		} else {
+ 			err := util.MarkForFSResize(pvc, og.kubeClient)
+ 			if err != nil {
+@@ -1640,7 +1640,7 @@ func (og *operationGenerator) GenerateExpandVolumeFunc(
+ 
+ 	eventRecorderFunc := func(err *error) {
+ 		if *err != nil {
+-			og.recorder.Eventf(pvc, v1.EventTypeWarning, kevents.VolumeResizeFailed, (*err).Error())
++			og.recorder.Eventf(pvc, v1.EventTypeWarning, kevents.VolumeResizeFailed, "%s", (*err).Error())
+ 		}
+ 	}
+ 
+@@ -1749,7 +1749,7 @@ func (og *operationGenerator) GenerateExpandInUseVolumeFunc(
+ 
+ 	eventRecorderFunc := func(err *error) {
+ 		if *err != nil {
+-			og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.VolumeResizeFailed, (*err).Error())
++			og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.VolumeResizeFailed, "%s", (*err).Error())
+ 		}
+ 	}
+ 
+@@ -1821,8 +1821,8 @@ func (og *operationGenerator) nodeExpandVolume(
+ 			if volumeToMount.VolumeSpec.ReadOnly {
+ 				simpleMsg, detailedMsg := volumeToMount.GenerateMsg("MountVolume.NodeExpandVolume failed", "requested read-only file system")
+ 				klog.Warningf(detailedMsg)
+-				og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FileSystemResizeFailed, simpleMsg)
+-				og.recorder.Eventf(pvc, v1.EventTypeWarning, kevents.FileSystemResizeFailed, simpleMsg)
++				og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeWarning, kevents.FileSystemResizeFailed, "%s", simpleMsg)
++				og.recorder.Eventf(pvc, v1.EventTypeWarning, kevents.FileSystemResizeFailed, "%s", simpleMsg)
+ 				return true, nil
+ 			}
+ 			rsOpts.VolumeSpec = volumeToMount.VolumeSpec
+@@ -1847,8 +1847,8 @@ func (og *operationGenerator) nodeExpandVolume(
+ 				return false, nil
+ 			}
+ 			simpleMsg, detailedMsg := volumeToMount.GenerateMsg("MountVolume.NodeExpandVolume succeeded", "")
+-			og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeNormal, kevents.FileSystemResizeSuccess, simpleMsg)
+-			og.recorder.Eventf(pvc, v1.EventTypeNormal, kevents.FileSystemResizeSuccess, simpleMsg)
++			og.recorder.Eventf(volumeToMount.Pod, v1.EventTypeNormal, kevents.FileSystemResizeSuccess, "%s", simpleMsg)
++			og.recorder.Eventf(pvc, v1.EventTypeNormal, kevents.FileSystemResizeSuccess, "%s", simpleMsg)
+ 			klog.Infof(detailedMsg)
+ 			// File system resize succeeded, now update the PVC's Capacity to match the PV's
+ 			err = util.MarkFSResizeFinished(pvc, pvSpecCap, og.kubeClient)
+diff --git a/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/objectmeta/coerce_test.go b/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/objectmeta/coerce_test.go
+index 8f844752d43..88589b10b42 100644
+--- a/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/objectmeta/coerce_test.go
++++ b/staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/objectmeta/coerce_test.go
+@@ -183,7 +183,7 @@ func TestGetObjectMetaNils(t *testing.T) {
+ 		t.Errorf("expected null json generateName value to be read as \"\" string, but got: %q", o.GenerateName)
+ 	}
+ 	if o.Generation != 0 {
+-		t.Errorf("expected null json generation value to be read as zero, but got: %q", o.Generation)
++		t.Errorf("expected null json generation value to be read as zero, but got: %d", o.Generation)
+ 	}
+ 	if got, expected := o.Labels, map[string]string{"foo": ""}; !reflect.DeepEqual(got, expected) {
+ 		t.Errorf("unexpected labels, expected=%#v, got=%#v", expected, got)
+@@ -203,7 +203,7 @@ func TestGetObjectMetaNils(t *testing.T) {
+ 		t.Errorf("expected generatedName to be %q, got %q", expected, got)
+ 	}
+ 	if got, expected := o.Generation, pod.ObjectMeta.Generation; got != expected {
+-		t.Errorf("expected generation to be %q, got %q", expected, got)
++		t.Errorf("expected generation to be %d, got %d", expected, got)
+ 	}
+ 	if got, expected := o.Labels, pod.ObjectMeta.Labels; !reflect.DeepEqual(got, expected) {
+ 		t.Errorf("expected labels to be %v, got %v", expected, got)
+diff --git a/staging/src/k8s.io/apiextensions-apiserver/test/integration/table_test.go b/staging/src/k8s.io/apiextensions-apiserver/test/integration/table_test.go
+index 9e9f7cd67a0..f4fbd282a56 100644
+--- a/staging/src/k8s.io/apiextensions-apiserver/test/integration/table_test.go
++++ b/staging/src/k8s.io/apiextensions-apiserver/test/integration/table_test.go
+@@ -252,7 +252,7 @@ func TestTableGet(t *testing.T) {
+ 				// Validate extra column for v1
+ 				if i == 1 {
+ 					if got, expected := tbl.Rows[0].Cells[6], int64(5); got != expected {
+-						t.Errorf("expected cell[6] to equal %q, got %q", expected, got)
++						t.Errorf("expected cell[6] to equal %d, got %q", expected, got)
+ 					}
+ 				}
+ 			}
+@@ -350,7 +350,7 @@ func TestTableGet(t *testing.T) {
+ 				// Validate extra column for v1
+ 				if i == 1 {
+ 					if got, expected := tbl.Rows[0].Cells[6], int64(5); got != expected {
+-						t.Errorf("expected cell[6] to equal %q, got %q", expected, got)
++						t.Errorf("expected cell[6] to equal %d, got %q", expected, got)
+ 					}
+ 				}
+ 			}
+diff --git a/staging/src/k8s.io/client-go/tools/record/event_test.go b/staging/src/k8s.io/client-go/tools/record/event_test.go
+index 60182bb3bcb..c9c5692bfb0 100644
+--- a/staging/src/k8s.io/client-go/tools/record/event_test.go
++++ b/staging/src/k8s.io/client-go/tools/record/event_test.go
+@@ -533,7 +533,7 @@ func TestLotsOfEvents(t *testing.T) {
+ 			APIVersion: "version",
+ 		}
+ 		// we need to vary the reason to prevent aggregation
+-		go recorder.Eventf(ref, v1.EventTypeNormal, "Reason-"+strconv.Itoa(i), strconv.Itoa(i))
++		go recorder.Eventf(ref, v1.EventTypeNormal, "Reason-"+strconv.Itoa(i), "%s", strconv.Itoa(i))
+ 	}
+ 	// Make sure no events were dropped by either of the listeners.
+ 	for i := 0; i < maxQueuedEvents; i++ {
+diff --git a/staging/src/k8s.io/cloud-provider/controllers/route/route_controller.go b/staging/src/k8s.io/cloud-provider/controllers/route/route_controller.go
+index a594b1c71c1..4c59815ec45 100644
+--- a/staging/src/k8s.io/cloud-provider/controllers/route/route_controller.go
++++ b/staging/src/k8s.io/cloud-provider/controllers/route/route_controller.go
+@@ -203,7 +203,7 @@ func (rc *RouteController) reconcile(nodes []*v1.Node, routes []*cloudprovider.R
+ 									Name:      string(nodeName),
+ 									UID:       types.UID(nodeName),
+ 									Namespace: "",
+-								}, v1.EventTypeWarning, "FailedToCreateRoute", msg)
++								}, v1.EventTypeWarning, "FailedToCreateRoute", "%s", msg)
+ 							klog.V(4).Infof(msg)
+ 							return err
+ 						}
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/aws/aws.go b/staging/src/k8s.io/legacy-cloud-providers/aws/aws.go
+index 1c8b439018f..3e96b2a0450 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/aws/aws.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/aws/aws.go
+@@ -2187,7 +2187,7 @@ func (c *Cloud) applyUnSchedulableTaint(nodeName types.NodeName, reason string)
+ 		klog.Errorf("Error applying taint to node %s with error %v", nodeName, err)
+ 		return
+ 	}
+-	c.eventRecorder.Eventf(node, v1.EventTypeWarning, volumeAttachmentStuck, reason)
++	c.eventRecorder.Eventf(node, v1.EventTypeWarning, volumeAttachmentStuck, "%s", reason)
+ }
+ 
+ // waitForAttachmentStatus polls until the attachment status is the expected value
+diff --git a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_instances.go b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_instances.go
+index 027c45dddce..7c0c15ad392 100644
+--- a/staging/src/k8s.io/legacy-cloud-providers/gce/gce_instances.go
++++ b/staging/src/k8s.io/legacy-cloud-providers/gce/gce_instances.go
+@@ -217,7 +217,7 @@ func (g *Cloud) InstanceShutdown(ctx context.Context, node *v1.Node) (bool, erro
+ 
+ func nodeAddressesFromInstance(instance *compute.Instance) ([]v1.NodeAddress, error) {
+ 	if len(instance.NetworkInterfaces) < 1 {
+-		return nil, fmt.Errorf("could not find network interfaces for instanceID %q", instance.Id)
++		return nil, fmt.Errorf("could not find network interfaces for instanceID %d", instance.Id)
+ 	}
+ 	nodeAddresses := []v1.NodeAddress{}
+ 
+diff --git a/test/e2e/framework/skipper/skipper.go b/test/e2e/framework/skipper/skipper.go
+index dbe0214a9fa..9f0c687559f 100644
+--- a/test/e2e/framework/skipper/skipper.go
++++ b/test/e2e/framework/skipper/skipper.go
+@@ -131,7 +131,7 @@ func Skipf(format string, args ...interface{}) {
+ // SkipUnlessAtLeast skips if the value is less than the minValue.
+ func SkipUnlessAtLeast(value int, minValue int, message string) {
+ 	if value < minValue {
+-		skipInternalf(1, message)
++		skipInternalf(1, "%s", message)
+ 	}
+ }
+ 
+diff --git a/test/e2e/framework/statefulset/rest.go b/test/e2e/framework/statefulset/rest.go
+index d6356db7d4b..ab3943042b5 100644
+--- a/test/e2e/framework/statefulset/rest.go
++++ b/test/e2e/framework/statefulset/rest.go
+@@ -49,7 +49,7 @@ func CreateStatefulSet(c clientset.Interface, manifestPath, ns string) *appsv1.S
+ 	svc, err := e2emanifest.SvcFromManifest(mkpath("service.yaml"))
+ 	framework.ExpectNoError(err)
+ 
+-	framework.Logf(fmt.Sprintf("creating " + ss.Name + " service"))
++	framework.Logf(fmt.Sprintf("%s", "creating " + ss.Name + " service"))
+ 	_, err = c.CoreV1().Services(ns).Create(context.TODO(), svc, metav1.CreateOptions{})
+ 	framework.ExpectNoError(err)
+ 
+diff --git a/test/e2e/framework/test_context.go b/test/e2e/framework/test_context.go
+index cce5ad97fec..56f93fd30b6 100644
+--- a/test/e2e/framework/test_context.go
++++ b/test/e2e/framework/test_context.go
+@@ -349,7 +349,7 @@ func RegisterClusterFlags(flags *flag.FlagSet) {
+ 	flags.StringVar(&cloudConfig.Cluster, "gke-cluster", "", "GKE name of cluster being used, if applicable")
+ 	flags.StringVar(&cloudConfig.NodeInstanceGroup, "node-instance-group", "", "Name of the managed instance group for nodes. Valid only for gce, gke or aws. If there is more than one group: comma separated list of groups.")
+ 	flags.StringVar(&cloudConfig.Network, "network", "e2e", "The cloud provider network for this e2e cluster.")
+-	flags.IntVar(&cloudConfig.NumNodes, "num-nodes", DefaultNumNodes, fmt.Sprintf("Number of nodes in the cluster. If the default value of '%q' is used the number of schedulable nodes is auto-detected.", DefaultNumNodes))
++	flags.IntVar(&cloudConfig.NumNodes, "num-nodes", DefaultNumNodes, fmt.Sprintf("Number of nodes in the cluster. If the default value of '%d' is used the number of schedulable nodes is auto-detected.", DefaultNumNodes))
+ 	flags.StringVar(&cloudConfig.ClusterIPRange, "cluster-ip-range", "10.64.0.0/14", "A CIDR notation IP range from which to assign IPs in the cluster.")
+ 	flags.StringVar(&cloudConfig.NodeTag, "node-tag", "", "Network tags used on node instances. Valid only for gce, gke")
+ 	flags.StringVar(&cloudConfig.MasterTag, "master-tag", "", "Network tags used on master instances. Valid only for gce, gke")

@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Thu, 24 Dec 2026 08:57:40 +0000
+Subject: [PATCH] build: bump Go to 1.26.11 for release-1.11
+
+---
+ build/build-image/cross/VERSION |  2 +-
+ build/root/WORKSPACE            | 22 +++++++++++-----------
+ test/images/Makefile            |  2 +-
+ 3 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/build/build-image/cross/VERSION b/build/build-image/cross/VERSION
+index 306a07c99c8..284dbdb85e2 100644
+--- a/build/build-image/cross/VERSION
++++ b/build/build-image/cross/VERSION
+@@ -1 +1 @@
+-v1.33.0-go1.25.9-bullseye.0
++v1.35.0-go1.26.11-bullseye.0
+diff --git a/build/root/WORKSPACE b/build/root/WORKSPACE
+index 58f9cba80ce..b4e93e30614 100644
+--- a/build/root/WORKSPACE
++++ b/build/root/WORKSPACE
+@@ -52,17 +52,17 @@ go_rules_dependencies()
+ go_download_sdk(
+     name = "go_sdk",
+     sdks = {
+-        "darwin_amd64": ("go1.25.9.darwin-amd64.tar.gz", "92cb78fba4796e218c1accb0ea0a214ef2094c382049a244ad6505505d015fbe"),
+-        "freebsd_386": ("go1.25.9.freebsd-386.tar.gz", "2d67dbdfd09c6fcaa0e64485367ef43b8837ea200c663d6417183237bcddf83d"),
+-        "freebsd_amd64": ("go1.25.9.freebsd-amd64.tar.gz", "9152d0c0badbfeb0c0e148e47c12bec28099d8cf2db60958810c879e0b679d07"),
+-        "linux_386": ("go1.25.9.linux-386.tar.gz", "1e14a73bc2b19e370e0d4c57ba87aabfe8aef1e435e14d246742d48a13254f36"),
+-        "linux_amd64": ("go1.25.9.linux-amd64.tar.gz", "00859d7bd6defe8bf84d9db9e57b9a4467b2887c18cd93ae7460e713db774bc1"),
+-        "linux_arm64": ("go1.25.9.linux-arm64.tar.gz", "ec342e7389b7f489564ed5463c63b16cf8040023dabc7861256677165a8c0e2b"),
+-        "linux_arm": ("go1.25.9.linux-armv6l.tar.gz", "7d4f0d266d871301e08ef4ac31c56e66048688893b2848392e5c600276351ee8"),
+-        "linux_ppc64le": ("go1.25.9.linux-ppc64le.tar.gz", "b0c41c7da1fc8d39020d65296a0dc54167afd9f76d67064e22c31ce3d839a739"),
+-        "linux_s390x": ("go1.25.9.linux-s390x.tar.gz", "0cf55136ac7eaccfc36d849054f849510ea289c2d959ffbed7b3866b4f484d17"),
+-        "windows_386": ("go1.25.9.windows-386.zip", "bf40515f5f4d834fa9ead31ff75581e61a38ac27bf49840b95c5c998d321c0f6"),
+-        "windows_amd64": ("go1.25.9.windows-amd64.zip", "a7a710e225467b34e9e09fb432b829c86c9b2da5821ee5418f7eb2e8ae1a22cc"),
++        "darwin_amd64": ("go1.26.11.darwin-amd64.tar.gz", "394baae971332f2bc783d6e2004ae57101479bd3b06ed8209a3fe3570d4ce498"),
++        "freebsd_386": ("go1.26.11.freebsd-386.tar.gz", "327d83b11eea2bfef749f701d5862e85299bf98239a8a2b7a29bc2f6eea693cf"),
++        "freebsd_amd64": ("go1.26.11.freebsd-amd64.tar.gz", "4e04c98d485bc363da3e0ef5c3d99eb0e2432bd3481680007296ef4fd99ee6da"),
++        "linux_386": ("go1.26.11.linux-386.tar.gz", "e1d145019e9fef787d1e1aaa089bfd0f211fcc75a47b83253b30355c4e30d64b"),
++        "linux_amd64": ("go1.26.11.linux-amd64.tar.gz", "9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec"),
++        "linux_arm64": ("go1.26.11.linux-arm64.tar.gz", "6c2f29b458b5add0835f18b776f69c8881a6d88428f1484a6da55755e620757e"),
++        "linux_arm": ("go1.26.11.linux-armv6l.tar.gz", "257f2826168ae0eb763eff74d83227dcef0ab9ed16fbf32e21c2678c7e436db5"),
++        "linux_ppc64le": ("go1.26.11.linux-ppc64le.tar.gz", "d0e8ef5248235b37c8eeac5af51b6cf114db3640226ed82b44d4af0d6341a490"),
++        "linux_s390x": ("go1.26.11.linux-s390x.tar.gz", "7d991c350ab49393c4c66e2ddb33c60e5c32bb1446d270afc810efcd275563ac"),
++        "windows_386": ("go1.26.11.windows-386.zip", "d09b412a788d32c1c2225e98f74a428dba6132bfe23dd5b95beb37412c0c3a64"),
++        "windows_amd64": ("go1.26.11.windows-amd64.zip", "71ae086f0137e665f855a811cc119152b6a783e0bbc1b906e709f46d80141eb0"),
+     },
+ )
+ 
+diff --git a/test/images/Makefile b/test/images/Makefile
+index 23a301279a6..a108f8873f7 100644
+--- a/test/images/Makefile
++++ b/test/images/Makefile
+@@ -17,7 +17,7 @@ include  ../../hack/make-rules/Makefile.manifest
+ REGISTRY ?= gcr.io/kubernetes-e2e-test-images
+ GOARM=7
+ QEMUVERSION=v2.9.1
+-GOLANG_VERSION=1.25.9
++GOLANG_VERSION=1.26.11
+ export
+ 
+ ifndef WHAT

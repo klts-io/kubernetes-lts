@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Thu, 24 Dec 2026 08:57:59 +0000
+Subject: [PATCH] build: bump Go to 1.26.11 for release-1.10
+
+---
+ build/build-image/cross/VERSION | 2 +-
+ build/root/WORKSPACE            | 2 +-
+ test/images/Makefile            | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/build/build-image/cross/VERSION b/build/build-image/cross/VERSION
+index 306a07c99c8..284dbdb85e2 100644
+--- a/build/build-image/cross/VERSION
++++ b/build/build-image/cross/VERSION
+@@ -1 +1 @@
+-v1.33.0-go1.25.9-bullseye.0
++v1.35.0-go1.26.11-bullseye.0
+diff --git a/build/root/WORKSPACE b/build/root/WORKSPACE
+index a45cbea5cc6..b83be390f6e 100644
+--- a/build/root/WORKSPACE
++++ b/build/root/WORKSPACE
+@@ -46,7 +46,7 @@ load("@io_bazel_rules_docker//docker:docker.bzl", "docker_repositories", "docker
+ go_rules_dependencies()
+ 
+ go_register_toolchains(
+-    go_version = "1.25.9",
++    go_version = "1.26.11",
+ )
+ 
+ docker_repositories()
+diff --git a/test/images/Makefile b/test/images/Makefile
+index 6aecf76e765..0e8d9afd867 100644
+--- a/test/images/Makefile
++++ b/test/images/Makefile
+@@ -15,7 +15,7 @@
+ REGISTRY ?= gcr.io/kubernetes-e2e-test-images
+ GOARM=7
+ QEMUVERSION=v2.9.1
+-GOLANG_VERSION=1.25.9
++GOLANG_VERSION=1.26.11
+ export
+ 
+ ifndef WHAT
