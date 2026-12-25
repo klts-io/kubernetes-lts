@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Cursor Agent <cursoragent@cursor.com>
-Date: Fri, 25 Dec 2026 03:29:44 +0000
+Date: Fri, 25 Dec 2026 04:12:50 +0000
 Subject: [PATCH] Bump golang.org/x/net to v0.64.0 for HTTP/2 server fixes
 
 kube-apiserver serves HTTP/2 with golang.org/x/net/http2 before authentication.
@@ -13,7 +13,7 @@ matching companion module requirements.
  go.work.sum                                   |     2 +-
  staging/src/k8s.io/api/go.mod                 |     4 +-
  staging/src/k8s.io/api/go.sum                 |    20 +-
- .../src/k8s.io/apiextensions-apiserver/go.mod |    17 +-
+ .../src/k8s.io/apiextensions-apiserver/go.mod |    16 +-
  .../src/k8s.io/apiextensions-apiserver/go.sum |    38 +-
  staging/src/k8s.io/apimachinery/go.mod        |     5 +-
  staging/src/k8s.io/apimachinery/go.sum        |    24 +-
@@ -29,7 +29,7 @@ matching companion module requirements.
  staging/src/k8s.io/cluster-bootstrap/go.sum   |    22 +-
  .../src/k8s.io/code-generator/examples/go.mod |     8 +-
  .../src/k8s.io/code-generator/examples/go.sum |    20 +-
- staging/src/k8s.io/code-generator/go.mod      |    11 +-
+ staging/src/k8s.io/code-generator/go.mod      |    12 +-
  staging/src/k8s.io/code-generator/go.sum      |    34 +-
  staging/src/k8s.io/component-base/go.mod      |     8 +-
  staging/src/k8s.io/component-base/go.sum      |    26 +-
@@ -53,7 +53,7 @@ matching companion module requirements.
  staging/src/k8s.io/kms/go.sum                 |    22 +-
  .../k8s.io/kms/internal/plugins/_mock/go.mod  |     6 +-
  .../k8s.io/kms/internal/plugins/_mock/go.sum  |    12 +-
- staging/src/k8s.io/kube-aggregator/go.mod     |    17 +-
+ staging/src/k8s.io/kube-aggregator/go.mod     |    16 +-
  staging/src/k8s.io/kube-aggregator/go.sum     |    38 +-
  .../src/k8s.io/kube-controller-manager/go.mod |     4 +-
  .../src/k8s.io/kube-controller-manager/go.sum |    20 +-
@@ -62,20 +62,20 @@ matching companion module requirements.
  staging/src/k8s.io/kube-scheduler/go.mod      |     4 +-
  staging/src/k8s.io/kube-scheduler/go.sum      |    20 +-
  staging/src/k8s.io/kubectl/go.mod             |    12 +-
- staging/src/k8s.io/kubectl/go.sum             |    31 +-
+ staging/src/k8s.io/kubectl/go.sum             |    30 +-
  staging/src/k8s.io/kubelet/go.mod             |     8 +-
  staging/src/k8s.io/kubelet/go.sum             |    24 +-
- staging/src/k8s.io/metrics/go.mod             |    15 +-
+ staging/src/k8s.io/metrics/go.mod             |    14 +-
  staging/src/k8s.io/metrics/go.sum             |    36 +-
  staging/src/k8s.io/mount-utils/go.mod         |     2 +-
  staging/src/k8s.io/mount-utils/go.sum         |     4 +-
  .../src/k8s.io/pod-security-admission/go.mod  |    12 +-
  .../src/k8s.io/pod-security-admission/go.sum  |    30 +-
- staging/src/k8s.io/sample-apiserver/go.mod    |    17 +-
+ staging/src/k8s.io/sample-apiserver/go.mod    |    16 +-
  staging/src/k8s.io/sample-apiserver/go.sum    |    38 +-
  staging/src/k8s.io/sample-cli-plugin/go.mod   |    10 +-
  staging/src/k8s.io/sample-cli-plugin/go.sum   |    28 +-
- staging/src/k8s.io/sample-controller/go.mod   |    15 +-
+ staging/src/k8s.io/sample-controller/go.mod   |    14 +-
  staging/src/k8s.io/sample-controller/go.sum   |    36 +-
  vendor/golang.org/x/crypto/bcrypt/bcrypt.go   |     2 +-
  .../x/crypto/chacha20/chacha_arm64.s          |     2 +-
@@ -410,7 +410,7 @@ matching companion module requirements.
  .../x/tools/internal/versions/features.go     |     8 +-
  .../x/tools/internal/versions/types.go        |     5 -
  vendor/modules.txt                            |    41 +-
- 402 files changed, 57264 insertions(+), 109355 deletions(-)
+ 402 files changed, 57259 insertions(+), 109355 deletions(-)
  create mode 100644 vendor/golang.org/x/crypto/chacha20/chacha_loong64.go
  create mode 100644 vendor/golang.org/x/crypto/chacha20/chacha_loong64.s
  rename vendor/golang.org/x/crypto/internal/poly1305/{sum_amd64.go => sum_asm.go} (93%)
@@ -724,7 +724,7 @@ index ccd9d557464..4b6bdf449f7 100644
  golang.org/x/xerrors v0.0.0-20191011141410-1b5146add898/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
  golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
 diff --git a/staging/src/k8s.io/apiextensions-apiserver/go.mod b/staging/src/k8s.io/apiextensions-apiserver/go.mod
-index 9d0d57a186f..af2e0f808dc 100644
+index 9d0d57a186f..4dc9ce55a5d 100644
 --- a/staging/src/k8s.io/apiextensions-apiserver/go.mod
 +++ b/staging/src/k8s.io/apiextensions-apiserver/go.mod
 @@ -21,7 +21,7 @@ require (
@@ -736,7 +736,7 @@ index 9d0d57a186f..af2e0f808dc 100644
  	google.golang.org/grpc v1.68.1
  	google.golang.org/protobuf v1.36.5
  	gopkg.in/evanphx/json-patch.v4 v4.12.0
-@@ -107,16 +107,17 @@ require (
+@@ -107,16 +107,16 @@ require (
  	go.uber.org/multierr v1.11.0 // indirect
  	go.uber.org/zap v1.27.0 // indirect
  	go.yaml.in/yaml/v3 v3.0.5 // indirect
@@ -757,12 +757,11 @@ index 9d0d57a186f..af2e0f808dc 100644
  	golang.org/x/time v0.9.0 // indirect
 -	golang.org/x/tools v0.26.0 // indirect
 +	golang.org/x/tools v0.52.0 // indirect
-+	golang.org/x/tools/go/packages/packagestest v0.1.1-deprecated // indirect
  	google.golang.org/genproto v0.0.0-20240123012728-ef4313101c80 // indirect
  	google.golang.org/genproto/googleapis/api v0.0.0-20241209162323-e6fa225c2576 // indirect
  	google.golang.org/genproto/googleapis/rpc v0.0.0-20241209162323-e6fa225c2576 // indirect
 diff --git a/staging/src/k8s.io/apiextensions-apiserver/go.sum b/staging/src/k8s.io/apiextensions-apiserver/go.sum
-index a27236bf26f..3d7c48e8efa 100644
+index a27236bf26f..6a16472657d 100644
 --- a/staging/src/k8s.io/apiextensions-apiserver/go.sum
 +++ b/staging/src/k8s.io/apiextensions-apiserver/go.sum
 @@ -396,8 +396,8 @@ go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
@@ -842,8 +841,8 @@ index a27236bf26f..3d7c48e8efa 100644
 -golang.org/x/tools v0.26.0/go.mod h1:TPVVj70c7JJ3WCazhD8OdXcZg/og+b9+tH/KxylGwH0=
 +golang.org/x/tools v0.52.0 h1:ryxg4U63oaUYk7uOLTF37n43f4qgtGvqV4Ioit1BaEs=
 +golang.org/x/tools v0.52.0/go.mod h1:ItcP5UNaVGG+Yc4eIYmaFLNJ4soEopkx5Y2d4lcEurs=
-+golang.org/x/tools/go/expect v0.1.0-deprecated h1:jY2C5HGYR5lqex3gEniOQL0r7Dq5+VGVgY1nudX5lXY=
-+golang.org/x/tools/go/expect v0.1.0-deprecated/go.mod h1:eihoPOH+FgIqa3FpoTwguz/bVUSGBlGQU67vpBeOrBY=
++golang.org/x/tools/go/expect v0.1.1-deprecated h1:jpBZDwmgPhXsKZC6WhL20P4b/wmnpsEAGHaNy0n/rJM=
++golang.org/x/tools/go/expect v0.1.1-deprecated/go.mod h1:eihoPOH+FgIqa3FpoTwguz/bVUSGBlGQU67vpBeOrBY=
 +golang.org/x/tools/go/packages/packagestest v0.1.1-deprecated h1:1h2MnaIAIXISqTFKdENegdpAgUXz6NrPEsbIeWaBRvM=
 +golang.org/x/tools/go/packages/packagestest v0.1.1-deprecated/go.mod h1:RVAQXBGNv1ib0J382/DPCRS/BPnsGebyM1Gj5VSDpG8=
  golang.org/x/xerrors v0.0.0-20190717185122-a985d3407aa7/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
@@ -1451,7 +1450,7 @@ index a3c77918025..12c08c6b55c 100644
  golang.org/x/xerrors v0.0.0-20191011141410-1b5146add898/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
  golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
 diff --git a/staging/src/k8s.io/code-generator/go.mod b/staging/src/k8s.io/code-generator/go.mod
-index b7d3208936d..ade69306dfc 100644
+index b7d3208936d..109d82c0b43 100644
 --- a/staging/src/k8s.io/code-generator/go.mod
 +++ b/staging/src/k8s.io/code-generator/go.mod
 @@ -11,7 +11,7 @@ require (
@@ -1463,7 +1462,7 @@ index b7d3208936d..ade69306dfc 100644
  	k8s.io/apimachinery v0.0.0
  	k8s.io/gengo/v2 v2.0.0-20250207200755-1244d31929d7
  	k8s.io/klog/v2 v2.130.1
-@@ -36,10 +36,11 @@ require (
+@@ -36,10 +36,12 @@ require (
  	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
  	github.com/modern-go/reflect2 v1.0.2 // indirect
  	github.com/x448/float16 v0.8.4 // indirect
@@ -1475,12 +1474,13 @@ index b7d3208936d..ade69306dfc 100644
 +	golang.org/x/net v0.64.0 // indirect
 +	golang.org/x/sync v0.25.0 // indirect
 +	golang.org/x/tools v0.52.0 // indirect
++	golang.org/x/tools/go/expect v0.1.1-deprecated // indirect
 +	golang.org/x/tools/go/packages/packagestest v0.1.1-deprecated // indirect
  	google.golang.org/protobuf v1.36.5 // indirect
  	gopkg.in/inf.v0 v0.9.1 // indirect
  	gopkg.in/yaml.v3 v3.0.1 // indirect
 diff --git a/staging/src/k8s.io/code-generator/go.sum b/staging/src/k8s.io/code-generator/go.sum
-index 5e658ac1962..e0ee380014b 100644
+index 5e658ac1962..0c193607d96 100644
 --- a/staging/src/k8s.io/code-generator/go.sum
 +++ b/staging/src/k8s.io/code-generator/go.sum
 @@ -86,40 +86,44 @@ go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
@@ -1536,8 +1536,8 @@ index 5e658ac1962..e0ee380014b 100644
 -golang.org/x/tools v0.26.0/go.mod h1:TPVVj70c7JJ3WCazhD8OdXcZg/og+b9+tH/KxylGwH0=
 +golang.org/x/tools v0.52.0 h1:ryxg4U63oaUYk7uOLTF37n43f4qgtGvqV4Ioit1BaEs=
 +golang.org/x/tools v0.52.0/go.mod h1:ItcP5UNaVGG+Yc4eIYmaFLNJ4soEopkx5Y2d4lcEurs=
-+golang.org/x/tools/go/expect v0.1.0-deprecated h1:jY2C5HGYR5lqex3gEniOQL0r7Dq5+VGVgY1nudX5lXY=
-+golang.org/x/tools/go/expect v0.1.0-deprecated/go.mod h1:eihoPOH+FgIqa3FpoTwguz/bVUSGBlGQU67vpBeOrBY=
++golang.org/x/tools/go/expect v0.1.1-deprecated h1:jpBZDwmgPhXsKZC6WhL20P4b/wmnpsEAGHaNy0n/rJM=
++golang.org/x/tools/go/expect v0.1.1-deprecated/go.mod h1:eihoPOH+FgIqa3FpoTwguz/bVUSGBlGQU67vpBeOrBY=
 +golang.org/x/tools/go/packages/packagestest v0.1.1-deprecated h1:1h2MnaIAIXISqTFKdENegdpAgUXz6NrPEsbIeWaBRvM=
 +golang.org/x/tools/go/packages/packagestest v0.1.1-deprecated/go.mod h1:RVAQXBGNv1ib0J382/DPCRS/BPnsGebyM1Gj5VSDpG8=
  golang.org/x/xerrors v0.0.0-20190717185122-a985d3407aa7/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
@@ -2362,7 +2362,7 @@ index 73cd5767b45..25e793b452a 100644
  golang.org/x/tools v0.0.0-20191119224855-298f0cb1881e/go.mod h1:b+2E5dAYhXwXZwtnZ6UAqBI28+e2cm9otk0dWdXHAEo=
  golang.org/x/tools v0.0.0-20200619180055-7c47624df98f/go.mod h1:EkVYQZoAsY45+roYkvgYkIh4xh/qjgUK9TdY2XT94GE=
 diff --git a/staging/src/k8s.io/kube-aggregator/go.mod b/staging/src/k8s.io/kube-aggregator/go.mod
-index 94eb981d90e..77425296c6a 100644
+index 94eb981d90e..0e3a33a4f3f 100644
 --- a/staging/src/k8s.io/kube-aggregator/go.mod
 +++ b/staging/src/k8s.io/kube-aggregator/go.mod
 @@ -16,7 +16,7 @@ require (
@@ -2374,7 +2374,7 @@ index 94eb981d90e..77425296c6a 100644
  	k8s.io/api v0.0.0
  	k8s.io/apimachinery v0.0.0
  	k8s.io/apiserver v0.0.0
-@@ -88,16 +88,17 @@ require (
+@@ -88,16 +88,16 @@ require (
  	go.uber.org/multierr v1.11.0 // indirect
  	go.uber.org/zap v1.27.0 // indirect
  	go.yaml.in/yaml/v3 v3.0.5 // indirect
@@ -2395,7 +2395,6 @@ index 94eb981d90e..77425296c6a 100644
  	golang.org/x/time v0.9.0 // indirect
 -	golang.org/x/tools v0.26.0 // indirect
 +	golang.org/x/tools v0.52.0 // indirect
-+	golang.org/x/tools/go/expect v0.1.1-deprecated // indirect
  	google.golang.org/genproto/googleapis/api v0.0.0-20241209162323-e6fa225c2576 // indirect
  	google.golang.org/genproto/googleapis/rpc v0.0.0-20241209162323-e6fa225c2576 // indirect
  	google.golang.org/grpc v1.68.1 // indirect
@@ -2708,10 +2707,10 @@ index 13035e454c2..e37531a9413 100644
  	gopkg.in/inf.v0 v0.9.1 // indirect
  	gopkg.in/yaml.v3 v3.0.1 // indirect
 diff --git a/staging/src/k8s.io/kubectl/go.sum b/staging/src/k8s.io/kubectl/go.sum
-index e7852ad0166..4e1a529c6e6 100644
+index e7852ad0166..22dc4efb5ef 100644
 --- a/staging/src/k8s.io/kubectl/go.sum
 +++ b/staging/src/k8s.io/kubectl/go.sum
-@@ -176,44 +176,45 @@ go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
+@@ -176,44 +176,44 @@ go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
  golang.org/x/crypto v0.0.0-20190308221718-c2843e01d9a2/go.mod h1:djNgcEr1/C05ACkg1iLfiJU5Ep61QUkGW8qpdssI0+w=
  golang.org/x/crypto v0.0.0-20191011191535-87dc89f01550/go.mod h1:yigFU9vqHzYiE8UmvKecakEJjdnWj3jj499lnFckfCI=
  golang.org/x/crypto v0.0.0-20200622213623-75b288015ac9/go.mod h1:LzIPMQfyMNhhGPhUkYOs5KpL4U8rLKemX1yGLhDgUto=
@@ -2768,7 +2767,6 @@ index e7852ad0166..4e1a529c6e6 100644
 -golang.org/x/tools v0.26.0/go.mod h1:TPVVj70c7JJ3WCazhD8OdXcZg/og+b9+tH/KxylGwH0=
 +golang.org/x/tools v0.52.0 h1:ryxg4U63oaUYk7uOLTF37n43f4qgtGvqV4Ioit1BaEs=
 +golang.org/x/tools v0.52.0/go.mod h1:ItcP5UNaVGG+Yc4eIYmaFLNJ4soEopkx5Y2d4lcEurs=
-+golang.org/x/tools/go/expect v0.1.1-deprecated/go.mod h1:eihoPOH+FgIqa3FpoTwguz/bVUSGBlGQU67vpBeOrBY=
  golang.org/x/xerrors v0.0.0-20190717185122-a985d3407aa7/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
  golang.org/x/xerrors v0.0.0-20191011141410-1b5146add898/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
  golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
@@ -2851,10 +2849,10 @@ index 32a3414d455..ba9275ffb6e 100644
  golang.org/x/xerrors v0.0.0-20191011141410-1b5146add898/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
  golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
 diff --git a/staging/src/k8s.io/metrics/go.mod b/staging/src/k8s.io/metrics/go.mod
-index 2eaa06ec135..2cf2397c760 100644
+index 2eaa06ec135..2006584c7a7 100644
 --- a/staging/src/k8s.io/metrics/go.mod
 +++ b/staging/src/k8s.io/metrics/go.mod
-@@ -36,15 +36,16 @@ require (
+@@ -36,15 +36,15 @@ require (
  	github.com/spf13/pflag v1.0.5 // indirect
  	github.com/x448/float16 v0.8.4 // indirect
  	go.yaml.in/yaml/v3 v3.0.5 // indirect
@@ -2874,7 +2872,6 @@ index 2eaa06ec135..2cf2397c760 100644
  	golang.org/x/time v0.9.0 // indirect
 -	golang.org/x/tools v0.26.0 // indirect
 +	golang.org/x/tools v0.52.0 // indirect
-+	golang.org/x/tools/go/expect v0.1.1-deprecated // indirect
  	google.golang.org/protobuf v1.36.5 // indirect
  	gopkg.in/evanphx/json-patch.v4 v4.12.0 // indirect
  	gopkg.in/inf.v0 v0.9.1 // indirect
@@ -3066,10 +3063,10 @@ index b09e5b6d16c..494fbddcb4f 100644
  golang.org/x/xerrors v0.0.0-20191011141410-1b5146add898/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
  golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
 diff --git a/staging/src/k8s.io/sample-apiserver/go.mod b/staging/src/k8s.io/sample-apiserver/go.mod
-index 769e3b766a0..313f867ea42 100644
+index 769e3b766a0..22dc73b6c0c 100644
 --- a/staging/src/k8s.io/sample-apiserver/go.mod
 +++ b/staging/src/k8s.io/sample-apiserver/go.mod
-@@ -82,17 +82,18 @@ require (
+@@ -82,17 +82,17 @@ require (
  	go.uber.org/multierr v1.11.0 // indirect
  	go.uber.org/zap v1.27.0 // indirect
  	go.yaml.in/yaml/v3 v3.0.5 // indirect
@@ -3092,7 +3089,6 @@ index 769e3b766a0..313f867ea42 100644
  	golang.org/x/time v0.9.0 // indirect
 -	golang.org/x/tools v0.26.0 // indirect
 +	golang.org/x/tools v0.52.0 // indirect
-+	golang.org/x/tools/go/expect v0.1.1-deprecated // indirect
  	google.golang.org/genproto/googleapis/api v0.0.0-20241209162323-e6fa225c2576 // indirect
  	google.golang.org/genproto/googleapis/rpc v0.0.0-20241209162323-e6fa225c2576 // indirect
  	google.golang.org/grpc v1.68.1 // indirect
@@ -3254,10 +3250,10 @@ index f8d147b840f..8f7cd9ec6fd 100644
  golang.org/x/xerrors v0.0.0-20191011141410-1b5146add898/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
  golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
 diff --git a/staging/src/k8s.io/sample-controller/go.mod b/staging/src/k8s.io/sample-controller/go.mod
-index 2b43bbd280c..b81c482aa6a 100644
+index 2b43bbd280c..d3b5a6f8f32 100644
 --- a/staging/src/k8s.io/sample-controller/go.mod
 +++ b/staging/src/k8s.io/sample-controller/go.mod
-@@ -36,14 +36,15 @@ require (
+@@ -36,14 +36,14 @@ require (
  	github.com/pkg/errors v0.9.1 // indirect
  	github.com/spf13/pflag v1.0.5 // indirect
  	github.com/x448/float16 v0.8.4 // indirect
@@ -3276,7 +3272,6 @@ index 2b43bbd280c..b81c482aa6a 100644
 +	golang.org/x/term v0.48.0 // indirect
 +	golang.org/x/text v0.44.0 // indirect
 +	golang.org/x/tools v0.52.0 // indirect
-+	golang.org/x/tools/go/expect v0.1.1-deprecated // indirect
  	google.golang.org/protobuf v1.36.5 // indirect
  	gopkg.in/evanphx/json-patch.v4 v4.12.0 // indirect
  	gopkg.in/inf.v0 v0.9.1 // indirect
