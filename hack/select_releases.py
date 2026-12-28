@@ -64,6 +64,15 @@ def must_releases(cfg: dict[str, Any]) -> list[str]:
     return names
 
 
+def publishable_releases(cfg: dict[str, Any]) -> list[str]:
+    """Releases with a must flag. Intermediate -ci bases have none."""
+    return [
+        str(release["name"])
+        for release in cfg.get("releases") or []
+        if "must" in release and release.get("name")
+    ]
+
+
 def release_map(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
     mapping: dict[str, dict[str, Any]] = {}
     for release in cfg.get("releases") or []:
@@ -138,6 +147,13 @@ def relevant_release(release: dict[str, Any] | None) -> dict[str, Any]:
     return data
 
 
+def release_definition(release: dict[str, Any] | None) -> dict[str, Any]:
+    """The release content, so that only flipping must is not a change."""
+    data = relevant_release(release)
+    data.pop("must", None)
+    return data
+
+
 def releases_for_patch_names(
     patch_names: set[str],
     must: list[str],
@@ -164,7 +180,12 @@ def releases_for_chain_member(
     return selected
 
 
-def parse_selector(selector: str, must: list[str]) -> list[str]:
+def parse_selector(selector: str, must: list[str], publishable: list[str]) -> list[str]:
+    """Resolve selector tokens to releases.
+
+    all and minor versions stay within the must set. An exact name or a patch
+    version also reaches must: false releases, such as ended lines.
+    """
     tokens = [token for token in re.split(r"[\s,]+", selector.strip()) if token]
     if not tokens:
         return []
@@ -173,13 +194,13 @@ def parse_selector(selector: str, must: list[str]) -> list[str]:
 
     selected: list[str] = []
     unknown: list[str] = []
-    must_lower = {name.lower(): name for name in must}
+    by_name = {name.lower(): name for name in publishable}
 
     for token in tokens:
         raw = token.strip()
         lower = raw.lower()
-        if lower in must_lower:
-            name = must_lower[lower]
+        if lower in by_name:
+            name = by_name[lower]
             if name not in selected:
                 selected.append(name)
             continue
@@ -196,7 +217,7 @@ def parse_selector(selector: str, must: list[str]) -> list[str]:
 
         if patch:
             prefix = f"v{major}.{minor}.{patch}-lts."
-            hits = [name for name in must if name.lower().startswith(prefix)]
+            hits = [name for name in publishable if name.lower().startswith(prefix)]
         else:
             prefix = f"v{major}.{minor}."
             hits = [name for name in must if name.lower().startswith(prefix)]
@@ -212,7 +233,8 @@ def parse_selector(selector: str, must: list[str]) -> list[str]:
         raise SystemExit(
             "unknown release selector: "
             + ", ".join(unknown)
-            + "; use a must release name, a minor like 1.28, or all"
+            + "; use a release name, a patch version like 1.28.15, "
+            "a minor with a must release like 1.28, or all"
         )
     return selected
 
@@ -264,6 +286,7 @@ def select_from_files(
     base_cfg: dict[str, Any] | None,
 ) -> tuple[list[str], str, bool]:
     must = must_releases(cfg)
+    publishable = publishable_releases(cfg)
     mapping = release_map(cfg)
     patches = patch_map(cfg)
     selected: set[str] = set()
@@ -306,6 +329,25 @@ def select_from_files(
                 if relevant_release(mapping.get(name)) != relevant_release(base_mapping.get(name)):
                     changed_release_names.add(name)
             selected.update(releases_for_chain_member(changed_release_names, must, mapping))
+
+            on_demand = [name for name in publishable if name not in must]
+            changed_on_demand = {
+                name
+                for name in on_demand
+                if release_definition(mapping.get(name)) != release_definition(base_mapping.get(name))
+            }
+            selected.update(changed_on_demand)
+            # Base-only edits do not select must: false releases, so a bulk
+            # bump of ended lines does not start their full test matrix.
+            untested = releases_for_chain_member(
+                changed_release_names - set(on_demand), on_demand, mapping
+            ) - changed_on_demand
+            if untested:
+                reasons.append(
+                    "not tested by default (must: false), use /test <release>: "
+                    + ", ".join(name for name in on_demand if name in untested)
+                )
+
             # A release that is no longer must should still be noticed if it used to be tested.
             removed_must = [name for name in base_must if name not in must]
             if removed_must:
@@ -336,9 +378,11 @@ def select_from_files(
         unknown.append(path)
 
     if shared:
-        return must, "; ".join(reasons) or "shared files changed", True
+        selected.update(must)
 
-    ordered = [name for name in must if name in selected]
+    ordered = [name for name in publishable if name in selected]
+    if shared:
+        return ordered, "; ".join(reasons) or "shared files changed", True
     if ordered:
         reason = "; ".join(reasons) or "matched changed releases"
         if unknown:
@@ -347,7 +391,7 @@ def select_from_files(
 
     if unknown:
         return [], "unable to map changed files to releases: " + ", ".join(unknown), False
-    return [], "documentation-only change", False
+    return [], "; ".join(reasons) or "documentation-only change", False
 
 
 def emit(result: dict[str, Any]) -> None:
@@ -404,6 +448,7 @@ def main() -> int:
     args = parse_args()
     cfg = load_config(Path(args.releases_yml))
     must = must_releases(cfg)
+    publishable = publishable_releases(cfg)
     checkout_ref = args.checkout_ref or args.head_sha or os.environ.get("GITHUB_SHA", "")
     event = args.event
 
@@ -423,7 +468,7 @@ def main() -> int:
             return 0
         selector = re.sub(r"^/test\s*", "", body).strip()
         if selector:
-            releases = parse_selector(selector, must)
+            releases = parse_selector(selector, must, publishable)
             emit(
                 build_result(
                     releases,
@@ -443,7 +488,7 @@ def main() -> int:
 
     if event == "workflow_dispatch":
         selector = (args.dispatch_release or args.selector or "all").strip() or "all"
-        releases = parse_selector(selector, must)
+        releases = parse_selector(selector, must, publishable)
         emit(
             build_result(
                 releases,
@@ -458,16 +503,16 @@ def main() -> int:
 
     if event == "push" and args.tag:
         tag = args.tag.strip()
-        if tag not in must:
+        if tag not in publishable:
             raise SystemExit(
-                f"tag {tag} is not a must release in {args.releases_yml}"
+                f"tag {tag} is not a release in {args.releases_yml}"
             )
         emit(build_result([tag], f"release tag {tag}", checkout_ref, True, True, True))
         return 0
 
     selector = (args.selector or "").strip()
     if selector:
-        releases = parse_selector(selector, must)
+        releases = parse_selector(selector, must, publishable)
         emit(
             build_result(
                 releases,

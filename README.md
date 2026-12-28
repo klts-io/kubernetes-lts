@@ -42,6 +42,8 @@ Status: 🟢 Maintained · 🟡 Maintained, ends in 2027 · 🔴 Ended
 
 1.18 is maintained through 2027 Q2, recorded here as 2027-06-30. 1.23 is maintained through 2027-12-31. Ended versions remain downloadable; they are no longer in the active `must: true` set.
 
+KLTS supports only the last patch version of each minor line. If you run an earlier patch version, such as v1.20.2, move to the KLTS release of the same minor line, such as v1.20.15-lts.4. Special builds of earlier patch versions are no longer provided.
+
 ### CVE Source
 
 - [CVEs that were cherry-pick approved and merged after pull requests](https://github.com/kubernetes/kubernetes/pulls?q=is%3Apr+is%3Amerged+label%3Acherry-pick-approved+CVE)
@@ -104,6 +106,7 @@ Verify runs only the LTS releases affected by a change:
 - Pull requests and merges to `main` select releases from the changed files in `releases.yml`, `patches/`, and shared build files.
 - Documentation-only changes run patch format checks and skip version tests.
 - A `/test` comment on a pull request can override the selection, for example `/test 1.28`, `/test v1.28.15-lts.4`, or `/test all`.
+- A `must: false` release runs when its own `releases.yml` entry is added or changed, when its tag is pushed, or when `/test` or the workflow dispatch names it, for example `/test v1.20.15-lts.4` or `/test 1.20.15`. A minor version such as `1.28` and `all` select only `must: true` releases.
 - Pushing a `v*` release tag verifies that exact release. Image, package, and source publish workflows stay tag-scoped.
 - Use the Verify workflow dispatch input `release` to run one release, several releases, or `all`.
 - A weekday schedule still runs the full `must: true` set.
