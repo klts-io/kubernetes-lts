@@ -106,8 +106,10 @@ while IFS= read -r item; do
         continue
     fi
 
-    severity="$(grep -oiE '(rated|CVSS Rating:)[^A-Za-z]*(critical|high|medium|low)' "${TMP}/content.txt" |
-        head -n 1 | grep -oiE '(critical|high|medium|low)$' | tr 'A-Z' 'a-z' || true)"
+    # The rating is either "rated **High** (...)" or follows the CVSS link, as
+    # in "CVSS Rating: [CVSS:3.1/...](...) - Medium (5.8)".
+    severity="$(grep -iE '(^|[^a-z])rated[^a-z]|CVSS' "${TMP}/content.txt" |
+        grep -oiwE 'critical|high|medium|low' | head -n 1 | tr '[:upper:]' '[:lower:]' || true)"
 
     title="${id}: ${summary}"
     title="${title:0:250}"
