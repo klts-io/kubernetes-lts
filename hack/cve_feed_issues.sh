@@ -128,7 +128,9 @@ while IFS= read -r item; do
         echo "<details>"
         echo "<summary>Advisory text from the official CVE feed</summary>"
         echo
-        head -c 55000 "${TMP}/content.txt"
+        # Code spans keep the acknowledged people from being notified.
+        head -c 55000 "${TMP}/content.txt" |
+            sed -E 's#(^|[^[:alnum:]_./`@-])@([[:alnum:]][[:alnum:]/-]*)#\1`@\2`#g'
         echo
         echo
         echo "</details>"
