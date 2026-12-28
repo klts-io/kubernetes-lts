@@ -163,6 +163,78 @@ expect_releases "base ci release change" "v1.31.14-lts.3" \
   --releases-yml "${TMPDIR}/head-ci-releases.yml" \
   --base-releases-yml "${TMPDIR}/base-releases.yml"
 
+python3 - <<PY
+import copy, pathlib, yaml
+cfg = yaml.safe_load(pathlib.Path("releases.yml").read_text())
+
+def write(name, data):
+    pathlib.Path("${TMPDIR}/" + name).write_text(yaml.safe_dump(data, sort_keys=False))
+
+special = copy.deepcopy(cfg)
+special["releases"][:0] = [
+    {"name": "v1.20.2-lts.9", "base_release": "v1.20.2-ci", "must": False, "patches": []},
+    {"name": "v1.20.2-ci", "base_release": "v1.20.2", "patches": ["no-delete-images.1.24"]},
+]
+write("special.yml", special)
+
+special_ci = copy.deepcopy(special)
+special_ci["releases"][1]["patches"].append("nokmem.1.20")
+write("special-ci.yml", special_ci)
+
+ended = copy.deepcopy(cfg)
+for release in ended["releases"]:
+    if release["name"] == "v1.32.13-lts.3":
+        release["must"] = False
+write("ended.yml", ended)
+PY
+
+expect_releases "new must:false release is tested" "v1.20.2-lts.9" \
+  --event pull_request --changed-file releases.yml \
+  --releases-yml "${TMPDIR}/special.yml" \
+  --base-releases-yml "${TMPDIR}/base-releases.yml"
+
+expect_releases "new must:false release is kept with shared changes" "v1.20.2-lts.9,${MUST_ALL}" \
+  --event pull_request --changed-file releases.yml --changed-file Makefile \
+  --releases-yml "${TMPDIR}/special.yml" \
+  --base-releases-yml "${TMPDIR}/base-releases.yml"
+
+expect_releases "base-only change skips must:false release" "" \
+  --event pull_request --changed-file releases.yml \
+  --releases-yml "${TMPDIR}/special-ci.yml" \
+  --base-releases-yml "${TMPDIR}/special.yml"
+
+expect_field "base-only change names the skipped release" reason \
+  "not tested by default (must: false), use /test <release>: v1.20.2-lts.9; releases.yml entries changed" \
+  --event pull_request --changed-file releases.yml \
+  --releases-yml "${TMPDIR}/special-ci.yml" \
+  --base-releases-yml "${TMPDIR}/special.yml"
+
+expect_releases "ending maintenance does not test the release" "" \
+  --event pull_request --changed-file releases.yml \
+  --releases-yml "${TMPDIR}/ended.yml" \
+  --base-releases-yml "${TMPDIR}/base-releases.yml"
+
+expect_releases "tag selects must:false release" "v1.20.2-lts.9" \
+  --event push --tag v1.20.2-lts.9 --releases-yml "${TMPDIR}/special.yml"
+
+expect_fail "ci base is not a release tag" \
+  --event push --tag v1.20.2-ci --releases-yml "${TMPDIR}/special.yml"
+
+expect_releases "/test exact must:false release" "v1.20.2-lts.9" \
+  --event issue_comment --comment-body "/test v1.20.2-lts.9" --releases-yml "${TMPDIR}/special.yml"
+
+expect_releases "/test patch version reaches must:false release" "v1.20.2-lts.9" \
+  --event issue_comment --comment-body "/test 1.20.2" --releases-yml "${TMPDIR}/special.yml"
+
+expect_fail "/test minor stays within must releases" \
+  --event issue_comment --comment-body "/test 1.20" --releases-yml "${TMPDIR}/special.yml"
+
+expect_releases "dispatch must:false release" "v1.20.2-lts.9" \
+  --event workflow_dispatch --dispatch-release v1.20.2-lts.9 --releases-yml "${TMPDIR}/special.yml"
+
+expect_releases "schedule skips must:false release" "${MUST_ALL}" \
+  --event schedule --releases-yml "${TMPDIR}/special.yml"
+
 expect_releases "multi-version patch files" "v1.32.13-lts.3,v1.28.15-lts.4" \
   --event pull_request \
   --changed-file patches/bump-go-1-25-9.1.32.patch \
