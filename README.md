@@ -42,6 +42,22 @@ Status: 🟢 Maintained · 🟡 Maintained, ends in 2027 · 🔴 Ended
 
 1.18 is maintained through 2027 Q2, recorded here as 2027-06-30. 1.23 is maintained through 2027-12-31. Ended versions remain downloadable; they are no longer in the active `must: true` set.
 
+### Special versions
+
+KLTS maintains the last patch version of each minor line, such as v1.20.15. If you run an earlier patch version, move to the KLTS release of the same minor line first.
+
+If you cannot move, open a [special version request](https://github.com/klts-io/kubernetes-lts/issues/new?template=special-version.yaml). Requests are handled case by case, and a maintainer must accept one before work starts. An accepted request records:
+
+- an owner who adapts and tests the patches
+- the fixes in scope
+- an end date for support
+
+Special versions are not covered by the maintenance windows above and get no scheduled CI runs. This table lists the ones published so far.
+
+| Version | Status | Last published | Use instead |
+|-|-|-|-|
+|[v1.20.2-lts.2](https://github.com/klts-io/kubernetes-lts/releases/tag/v1.20.2-lts.2)|🔴 Ended|2022-03-21|v1.20.15-lts.4|
+
 ### CVE Source
 
 - [CVEs that were cherry-pick approved and merged after pull requests](https://github.com/kubernetes/kubernetes/pulls?q=is%3Apr+is%3Amerged+label%3Acherry-pick-approved+CVE)
@@ -97,6 +113,30 @@ make build-binaries
 #### Official patch release
 For details about Kubernetes patch releases, see [patch release](https://kubernetes.io/releases/patch-releases/).
 
+### Add a special version
+
+A special version is a normal `releases.yml` entry on an earlier upstream tag. It needs no branch, because the publish workflows run from the release tag.
+
+1. Add two entries to `releases.yml`. Keep `must: false`, and put the owner, end date, and issue link in the comment.
+
+``` yaml
+  - name: v1.20.2-lts.3
+    base_release: v1.20.2-ci
+    must: false # special version; owner @someone, ends YYYY-MM-DD, issue link
+    patches: []
+
+  - name: v1.20.2-ci
+    base_release: v1.20.2
+    patches:
+      - no-delete-images.1.24
+```
+
+2. Start from the patch list of the last patch version in the same minor line. Patches that conflict need their own variant, for example `patches/<name>.1.20.2.patch`.
+3. Check that the patches apply with `make verify-patch RELEASES="v1.20.2-lts.3"`.
+4. Open a pull request. CI tests the new `-lts` entry. In a later pull request that changes only the `-ci` entry or a patch file, comment `/test v1.20.2-lts.3` to test it.
+5. After the merge, a maintainer pushes the `v1.20.2-lts.3` tag, which publishes the images, packages, and source.
+6. Create the GitHub release with release notes, and update the [special versions](#special-versions) table.
+
 ### CI verification
 
 Verify runs only the LTS releases affected by a change:
@@ -104,6 +144,7 @@ Verify runs only the LTS releases affected by a change:
 - Pull requests and merges to `main` select releases from the changed files in `releases.yml`, `patches/`, and shared build files.
 - Documentation-only changes run patch format checks and skip version tests.
 - A `/test` comment on a pull request can override the selection, for example `/test 1.28`, `/test v1.28.15-lts.4`, or `/test all`.
+- A `must: false` release runs when its own `releases.yml` entry is added or changed, when its tag is pushed, or when `/test` or the workflow dispatch names it, for example `/test v1.20.15-lts.4` or `/test 1.20.15`. A minor version such as `1.28` and `all` select only `must: true` releases.
 - Pushing a `v*` release tag verifies that exact release. Image, package, and source publish workflows stay tag-scoped.
 - Use the Verify workflow dispatch input `release` to run one release, several releases, or `all`.
 - A weekday schedule still runs the full `must: true` set.

@@ -1,0 +1,46 @@
+name: Special Version Request
+description: Request KLTS support for a patch version other than the last one of its minor line
+labels:
+  - kind/feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        KLTS maintains the last patch version of each minor line. Special versions are accepted case by case. See [Special versions](https://github.com/klts-io/kubernetes-lts#special-versions).
+
+  - type: input
+    id: version
+    attributes:
+      label: Which Kubernetes version do you need?
+      placeholder: v1.20.2
+    validations:
+      required: true
+
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why can't you move to the last patch version of this minor line?
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Which fixes do you need?
+      description: List the CVEs, bug fixes, or pull requests.
+    validations:
+      required: true
+
+  - type: input
+    id: end-date
+    attributes:
+      label: Until when do you need support?
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+
+  - type: input
+    id: owner
+    attributes:
+      label: Who will adapt and test the patches?
+      description: A GitHub username. Leave empty if you are looking for an owner.
