@@ -57,9 +57,12 @@ gh issue list --state all --limit 10000 --json title --jq '.[].title' >"${TMP}/t
 function affected_section() {
     awk '
         done { next }
+        # Only a heading counts, not "one of the affected versions listed below".
         !found {
-            i = index(tolower($0), "affected versions")
-            if (i) { found = 1; print substr($0, i + 17) }
+            if (match(tolower($0), /^[#* ]*affected versions/)) {
+                found = 1
+                print substr($0, RLENGTH + 1)
+            }
             next
         }
         /^(#+ |\*\*[A-Za-z])/ { done = 1; next }
