@@ -184,7 +184,7 @@ def parse_selector(selector: str, must: list[str], publishable: list[str]) -> li
     """Resolve selector tokens to releases.
 
     all and minor versions stay within the must set. An exact name or a patch
-    version also reaches must: false releases, such as special versions.
+    version also reaches must: false releases, such as ended lines.
     """
     tokens = [token for token in re.split(r"[\s,]+", selector.strip()) if token]
     if not tokens:
